@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A3D62">
+<title>Dashboard · OSSS 2027</title>
+<style>
+@font-face{font-family:'Baloo 2';src:url('fonts/baloo-var.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Nunito';src:url('fonts/nunito-var.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{
+  --navy:#0A3D62; --navy-deep:#072C47; --blue:#1CB0F6; --blue-dark:#0B6FC2; --blue-soft:#DDF4FF; --blue-pale:#F1FAFF;
+  --gold:#FFC800; --gold-dark:#E5A400; --gold-soft:#FFF6D6; --green:#58CC02; --green-dark:#46A302; --green-soft:#D7FFB8;
+  --ink:#25313B; --body:#4A5A68; --muted:#7C8894; --line:#E5E9EE; --bg:#F7FAFF;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Baloo 2',cursive;margin:0;line-height:1.15}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+
+/* topbar */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:9px}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:12.5px;box-shadow:0 2px 0 var(--navy-deep)}
+.logo .t{font-family:'Baloo 2';font-weight:800;font-size:14px;line-height:1.05}
+.logo .s{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-b{width:40px;height:40px;border-radius:11px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:#5B6672;position:relative}
+.icon-b svg{width:18px;height:18px}
+.icon-b .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#FF4B4B;border:2px solid #fff}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--blue-soft);color:var(--blue-dark);display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:15px;border:2px solid #C6EBFF;cursor:pointer}
+.menu{position:absolute;right:0;top:52px;background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(10,61,98,.14);padding:6px;min-width:190px;display:none}
+.menu.show{display:block}
+.menu a,.menu button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;background:none;font-family:inherit;font-size:13.5px;font-weight:800;color:#3C4A56;border-radius:9px;cursor:pointer;text-align:left}
+.menu a:hover,.menu button:hover{background:var(--blue-pale)}
+.menu .sep{height:1px;background:var(--line);margin:5px 4px}
+
+main{padding:22px 0 90px}
+.hello{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.hello h1{font-size:27px;font-weight:800}
+.hello p{font-size:13.5px;color:var(--muted);font-weight:700;margin-top:3px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px}
+
+.card{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:18px}
+.card h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.rowh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* hero status */
+.status{
+  background:linear-gradient(150deg,#0B4A7F,#0A3D62 60%,#072C47);color:#fff;
+  border-radius:18px;padding:22px;position:relative;overflow:hidden;box-shadow:0 6px 0 #06243A;
+}
+.status::after{content:'';position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,200,0,.13)}
+.status .k{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#9FD8F9;position:relative}
+.status h2{font-size:23px;margin-top:6px;position:relative}
+.status p{font-size:13px;color:#C7DCEB;margin-top:6px;position:relative;line-height:1.55}
+.cd{display:flex;gap:8px;margin-top:16px;position:relative}
+.cd div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:7px 11px;text-align:center;min-width:58px}
+.cd b{display:block;font-family:'Baloo 2';font-weight:800;font-size:19px;line-height:1;color:#FFD84D}
+.cd span{font-size:9.5px;font-weight:800;color:#9FD8F9;text-transform:uppercase;letter-spacing:.4px}
+.status .acts{display:flex;gap:8px;margin-top:16px;position:relative;flex-wrap:wrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:'Baloo 2';font-weight:800;font-size:14px;border:0;border-radius:11px;padding:11px 16px;cursor:pointer;min-height:44px;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:none!important}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-dark)}
+.btn-g{background:var(--gold);color:#4A3200;box-shadow:0 3px 0 var(--gold-dark)}
+.btn-o{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn-w{background:#fff;color:var(--navy);border:0;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn-sm{min-height:36px;padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn[disabled]{background:#E7ECF1;color:#A9B4BF;box-shadow:0 3px 0 #D6DEE6;cursor:not-allowed;transform:none}
+
+/* tryout */
+.try{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tcard{
+  border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:6px;background:#fff;
+}
+.tcard:hover{border-color:#C6EBFF;background:var(--blue-pale)}
+.tcard .badge{font-family:'Baloo 2';font-weight:800;font-size:11px;padding:3px 9px;border-radius:999px;align-self:flex-start}
+.tcard.a .badge{background:var(--gold-soft);color:#8A6400}
+.tcard.b .badge{background:var(--blue-soft);color:var(--blue-dark)}
+.tcard .t{font-family:'Baloo 2';font-weight:800;font-size:15px;margin-top:2px}
+.tcard .s{font-size:12px;color:var(--muted);font-weight:700}
+.bar{height:8px;border-radius:99px;background:#EDF1F5;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+
+/* child */
+.child{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--line);border-radius:13px;margin-top:10px}
+.child .av{width:42px;height:42px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:var(--blue-dark);flex:none}
+.child .b{flex:1;min-width:0}
+.child .b .t{font-family:'Baloo 2';font-weight:800;font-size:14px}
+.child .b .s{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:1px}
+.chip{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.chip.wait{background:var(--gold-soft);color:#8A6400}
+.chip.ok{background:var(--green-soft);color:var(--green-dark)}
+.chip.off{background:#EDF1F5;color:#8A97A3}
+.copy-mini{border:0;background:var(--blue-soft);color:var(--blue-dark);font-family:'Baloo 2';font-weight:800;font-size:10.5px;padding:3px 9px;border-radius:99px;cursor:pointer;margin:0 3px;vertical-align:middle}
+.copy-mini:active{transform:translateY(1px)}
+.empty{text-align:center;padding:22px 10px}
+.empty .ic{width:56px;height:56px;border-radius:50%;background:var(--blue-pale);display:grid;place-items:center;margin:0 auto 10px;color:var(--blue-dark)}
+.empty .ic svg{width:26px;height:26px}
+.empty p{font-size:12.5px;color:var(--muted);font-weight:700;max-width:280px;margin:4px auto 12px}
+
+/* list */
+.li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F2F6FA;font-size:13px}
+.li:last-child{border-bottom:0}
+.li .t{font-weight:800;color:var(--ink)}
+.li .s{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
+
+/* bottom nav */
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:60;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;font-size:10.5px;font-weight:800;color:#8A97A3;border-radius:10px}
+.bnav a.on{color:var(--blue-dark)}
+.bnav svg{width:20px;height:20px}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,42,68,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:80}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:420px;max-height:88dvh;overflow:auto}
+.modal h3{font-size:19px}
+.modal .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:4px}
+label.fl{display:block;font-family:'Baloo 2';font-weight:800;font-size:12.5px;color:#5B6672;margin:12px 0 6px}
+.inp{width:100%;border:2px solid var(--line);border-radius:11px;padding:11px 13px;font-family:inherit;font-size:14px;font-weight:700;outline:0;min-height:46px}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(28,176,246,.13)}
+select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%237C8894' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center}
+.err{background:#FFE0E0;color:#C62828;border-radius:9px;padding:9px 11px;font-size:12px;font-weight:800;margin-top:10px;display:none}
+.err.show{display:block}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#233A4C;color:#fff;padding:11px 17px;border-radius:11px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .bnav{display:flex}
+  main{padding-bottom:96px}
+  .try{grid-template-columns:1fr}
+  .hello h1{font-size:23px}
+  .status h2{font-size:20px}
+  .cd div{min-width:52px;padding:6px 8px}
+  .cd b{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="index.html">
+      <div class="mark">OSSS</div>
+      <div>
+        <div class="t">Olimpiade Sains</div>
+        <div class="s">Sulawesi Selatan 2027</div>
+      </div>
+    </a>
+    <div class="top-r">
+      <button class="icon-b" onclick="toastMsg('Belum ada notifikasi baru.')" aria-label="Notifikasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div style="position:relative">
+        <div class="avatar" id="avatar" onclick="toggleMenu()">A</div>
+        <div class="menu" id="menu">
+          <a href="index.html">Beranda situs</a>
+          <a href="app.html">Try Out</a>
+          <div class="sep"></div>
+          <button onclick="logout()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/></svg>
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hello">
+      <div>
+        <h1>Halo, <span id="uName">Sahabat</span> 👋</h1>
+        <p id="greet">Selamat datang di ruang peserta OSSS 2027.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="col">
+
+        <div class="status">
+          <div class="k">Pendaftaran lomba</div>
+          <h2>Pendaftaran sedang dibuka</h2>
+          <p>Daftarkan anak sekarang. Biaya Rp20.000 per peserta — kode peserta terbit otomatis setelah pembayaran berhasil.</p>
+          <div class="cd">
+            <div><b id="cdD">--</b><span>hari</span></div>
+            <div><b id="cdH">--</b><span>jam</span></div>
+            <div><b id="cdM">--</b><span>menit</span></div>
+            <div><b id="cdS">--</b><span>detik</span></div>
+          </div>
+          <div class="acts">
+            <button class="btn btn-g" onclick="startReg()">Daftarkan Anak</button>
+            <a class="btn btn-w" href="index.html#jadwal">Lihat jadwal</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="rowh">
+            <div>
+              <h3>Try Out Gratis</h3>
+              <div class="sub">Tanpa batas. Bisa dikerjakan sekarang, tanpa menunggu pendaftaran.</div>
+            </div>
+          </div>
+          <div class="try">
+            <a class="tcard a" href="app.html" id="tryA">
+              <span class="badge">Kategori A</span>
+              <div class="t">TK / RA</div>
+              <div class="s">20 soal · 20 menit</div>
+              <div class="bar"><i id="barA" style="width:0%"></i></div>
+              <div class="s" style="margin-top:2px" id="stA">Belum pernah dikerjakan</div>
+            </a>
+            <a class="tcard b" href="app.html" id="tryB">
+              <span class="badge">Kategori B</span>
+              <div class="t">SD / MI Kelas 1</div>
+              <div class="s">25 soal · 25 menit</div>
+              <div class="bar"><i id="barB" style="width:0%"></i></div>
+              <div class="s" style="margin-top:2px" id="stB">Belum pernah dikerjakan</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="rowh">
+            <h3>Anak Saya</h3>
+            <button class="btn btn-p btn-sm" onclick="openAdd()">+ Tambah Anak</button>
+          </div>
+          <div id="childList"></div>
+        </div>
+
+        <div class="card" id="resultCard" style="display:none">
+          <div class="rowh" style="margin-bottom:6px">
+            <h3>Hasil Lomba</h3>
+            <span class="chip ok">Diumumkan</span>
+          </div>
+          <div id="resultList"></div>
+        </div>
+
+        <div class="card">
+          <h3>Pengumuman</h3>
+          <div id="newsList"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="col">
+        <div class="card">
+          <h3>Jadwal Penting</h3>
+          <div class="li"><div><div class="t">Pendaftaran dibuka</div><div class="s">Sedang berlangsung</div></div></div>
+          <div class="li"><div><div class="t">Batas pendaftaran</div><div class="s">31 Mei 2027</div></div></div>
+          <div class="li"><div><div class="t">Try out &amp; simulasi</div><div class="s">Mei 2027</div></div></div>
+          <div class="li"><div><div class="t">Hari pelaksanaan</div><div class="s">Diumumkan panitia</div></div></div>
+        </div>
+
+        <div class="card" style="background:var(--blue-pale);border-color:#D6EDFB">
+          <h3 style="font-size:15px">Butuh bantuan?</h3>
+          <p class="sub" style="margin-top:6px;line-height:1.55">
+            Ada kendala saat try out atau pertanyaan soal pendaftaran? Tim panitia siap membantu.
+          </p>
+          <a class="btn btn-p btn-sm" style="margin-top:12px;width:100%" href="#" onclick="toastMsg('Membuka WhatsApp panitia…');return false">Hubungi Panitia</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- bottom nav (mobile) -->
+<nav class="bnav">
+  <a class="on" href="dashboard.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    Beranda
+  </a>
+  <a href="app.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg>
+    Latihan
+  </a>
+  <a href="#" onclick="toastMsg('Halaman akun akan aktif di tahap berikutnya.');return false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>
+    Akun
+  </a>
+</nav>
+
+<!-- modal tambah anak -->
+<div class="ov" id="ov" onclick="if(event.target===this)closeAdd()">
+  <div class="modal">
+    <h3>Tambah anak</h3>
+    <div class="sub">Data ini dipakai saat pendaftaran lomba nanti.</div>
+
+    <label class="fl" for="cName">Nama lengkap anak</label>
+    <input class="inp" id="cName" placeholder="Contoh: Aisyah Putri">
+
+    <label class="fl" for="cSchool">Sekolah</label>
+    <input class="inp" id="cSchool" placeholder="Contoh: TK Pertiwi Makassar">
+
+    <label class="fl" for="cGrade">Kelas / kategori</label>
+    <select class="inp" id="cGrade">
+      <option value="TK">TK / RA — Kategori A</option>
+      <option value="SD1">SD / MI Kelas 1 — Kategori B</option>
+    </select>
+
+    <div class="err" id="cErr"></div>
+
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-o" style="flex:1" onclick="closeAdd()">Batal</button>
+      <button class="btn btn-p" style="flex:1" onclick="saveChild()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="store.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const SESSION = 'osss_user';
+const CHILDREN = 'osss_children';
+
+/* ---------- guard ---------- */
+let user = null;
+try { user = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch(e){}
+if(!user || !user.email){ location.replace('auth.html'); }
+
+/* ---------- greeting ---------- */
+const firstName = (user.name || 'Sahabat').split(' ')[0];
+$('#uName').textContent = firstName;
+$('#avatar').textContent = firstName.charAt(0).toUpperCase();
+$('#greet').textContent = 'Selamat datang kembali, ' + firstName + '. Semoga harimu menyenangkan!';
+
+/* ---------- menu ---------- */
+function toggleMenu(){ $('#menu').classList.toggle('show'); }
+document.addEventListener('click', e => {
+  if(!e.target.closest('#menu') && !e.target.closest('#avatar')) $('#menu').classList.remove('show');
+});
+function logout(){
+  localStorage.removeItem(SESSION);
+  location.href = 'index.html';
+}
+
+/* ---------- countdown ke penutupan pendaftaran ---------- */
+const OPEN = new Date('2027-05-31T23:59:59+08:00').getTime();
+function tick(){
+  let d = Math.max(0, OPEN - Date.now());
+  const day = Math.floor(d/86400000); d -= day*86400000;
+  const hr = Math.floor(d/3600000); d -= hr*3600000;
+  const mn = Math.floor(d/60000); d -= mn*60000;
+  const sc = Math.floor(d/1000);
+  const set = (id,v) => { const el = document.getElementById(id); if(el) el.textContent = String(v).padStart(2,'0'); };
+  set('cdD', day); set('cdH', hr); set('cdM', mn); set('cdS', sc);
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- anak ---------- */
+function getChildren(){
+  try { return JSON.parse(localStorage.getItem(CHILDREN) || '[]'); } catch(e){ return []; }
+}
+function setChildren(list){ localStorage.setItem(CHILDREN, JSON.stringify(list)); }
+function getRegs(){
+  try { return JSON.parse(localStorage.getItem('osss_registrations') || '[]'); } catch(e){ return []; }
+}
+
+const SESS = { S1:'Sesi 1 · 08.00', S2:'Sesi 2 · 09.00', S3:'Sesi 3 · 13.00', S4:'Sesi 4 · 14.00' };
+
+function renderChildren(){
+  const list = getChildren();
+  const regs = getRegs();
+  const ev = (window.Store ? Store.event() : { open: false });
+  const box = $('#childList');
+
+  if(!list.length){
+    box.innerHTML = `
+      <div class="empty">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></div>
+        <p>Belum ada anak terdaftar. Tambahkan profil anak dulu, lalu daftarkan ke lomba.</p>
+        <button class="btn btn-p btn-sm" onclick="openAdd()">+ Tambah Anak</button>
+      </div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(c => {
+    const reg = regs.find(r => r.childId === c.id && r.status === 'paid');
+    const att = (reg && window.Store) ? Store.attemptByReg(reg.id) : null;
+    const cat = c.grade === 'TK' ? 'TK / RA' : 'SD Kelas 1';
+
+    const codeLine = reg
+      ? `<div class="s" style="color:var(--blue-dark);margin-top:3px">Kode <b style="font-family:ui-monospace,monospace;letter-spacing:1px">${reg.code}</b> <button class="copy-mini" onclick="copyCode('${reg.code}')" title="Salin kode">salin</button> · ${SESS[reg.sessionId] || ''}</div>`
+      : '';
+
+    let action;
+    if(reg && att){
+      action = `<span class="chip ok">Selesai</span>`;
+    } else if(reg && ev.open){
+      action = `<a class="chip ok" href="app.html?code=${encodeURIComponent(reg.code)}" style="text-decoration:none">Masuk Ujian</a>`;
+    } else if(reg){
+      action = `<span class="chip ok">Terdaftar</span>`;
+    } else {
+      action = `<a class="chip wait" href="daftar.html?child=${encodeURIComponent(c.id)}" style="text-decoration:none">Daftarkan →</a>`;
+    }
+
+    return `
+      <div class="child">
+        <div class="av">${(c.name||'?').charAt(0).toUpperCase()}</div>
+        <div class="b">
+          <div class="t">${escapeHtml(c.name)}</div>
+          <div class="s">${escapeHtml(c.school || '—')} · ${cat}</div>
+          ${codeLine}
+        </div>
+        ${action}
+      </div>`;
+  }).join('');
+}
+
+/* ---------- progress try out ---------- */
+function renderTryouts(){
+  if(!window.Store) return;
+  [['A','TK'],['B','SD1']].forEach(([k, cat]) => {
+    const s = Store.tryoutStats(cat);
+    const bar = document.getElementById('bar'+k);
+    const st = document.getElementById('st'+k);
+    if(!bar || !st) return;
+    if(s.attempts){
+      bar.style.width = Math.max(4, s.best) + '%';
+      st.textContent = `${s.attempts}× latihan · terbaik ${s.best}%`;
+    }
+  });
+}
+
+/* ---------- hasil & sertifikat ---------- */
+function renderResults(){
+  const card = $('#resultCard');
+  if(!card) return;
+  if(!window.Store) { card.style.display = 'none'; return; }
+  const ev = Store.event();
+  if(!ev.publish){ card.style.display = 'none'; return; }
+
+  const rows = getChildren().map(c => {
+    const reg = Store.regByChild(c.id);
+    if(!reg) return null;
+    const att = Store.attemptByReg(reg.id);
+    const rank = Store.ranking(reg.category).find(r => r.regId === reg.id) || null;
+    return { c, reg, att, rank };
+  }).filter(Boolean);
+
+  if(!rows.length){ card.style.display = 'none'; return; }
+  card.style.display = '';
+
+  $('#resultList').innerHTML = rows.map(({ c, reg, att, rank }) => {
+    const pct = att ? Math.round(att.correct / att.total * 100) : null;
+    const medal = rank && rank.rank <= 3 ? ['🥇','🥈','🥉'][rank.rank - 1] : '';
+    const detail = att
+      ? `Nilai <b>${pct}</b> · ${att.correct}/${att.total} benar`
+      : 'Belum mengerjakan ujian';
+    const rankLine = rank
+      ? `<div class="s" style="color:var(--blue-dark)">${medal} Peringkat ${rank.rank} · Kategori ${reg.category === 'TK' ? 'A' : 'B'}</div>`
+      : '';
+    const btn = att
+      ? `<a class="btn btn-p btn-sm" href="sertifikat.html?code=${encodeURIComponent(reg.code)}">Sertifikat</a>`
+      : '';
+    return `<div class="child">
+      <div class="av">${(c.name||'?').charAt(0).toUpperCase()}</div>
+      <div class="b">
+        <div class="t">${escapeHtml(c.name)}</div>
+        <div class="s">${detail}</div>
+        ${rankLine}
+      </div>
+      ${btn}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- pengumuman ---------- */
+function renderNews(){
+  const box = $('#newsList');
+  if(!box) return;
+  const ev = window.Store ? Store.event() : { announcement: '' };
+  const items = [];
+  if(ev.announcement) items.push({ ic:'📣', bg:'var(--gold-soft)', t: ev.announcement, s:'Pengumuman panitia' });
+  if(ev.open) items.push({ ic:'🔓', bg:'var(--green-soft)', t:'Ujian sudah dibuka', s:'Masuk dengan kode peserta di kartu anak' });
+  items.push({ ic:'🧪', bg:'var(--blue-soft)', t:'Try out gratis tanpa batas', s:'Latihan kapan saja, hasil langsung keluar' });
+  if(ev.publish) items.push({ ic:'🏆', bg:'var(--gold-soft)', t:'Hasil lomba sudah diumumkan', s:'Lihat peringkat dan unduh sertifikat' });
+
+  box.innerHTML = items.map(i => `
+    <div class="li">
+      <div style="width:34px;height:34px;border-radius:10px;background:${i.bg};display:grid;place-items:center;flex:none">${i.ic}</div>
+      <div><div class="t">${escapeHtml(i.t)}</div><div class="s">${escapeHtml(i.s)}</div></div>
+    </div>`).join('');
+}
+
+function startReg(){
+  const list = getChildren();
+  if(!list.length){ openAdd(); return; }
+  const regs = getRegs();
+  const target = list.find(c => !regs.some(r => r.childId === c.id && r.status === 'paid')) || list[0];
+  location.href = 'daftar.html?child=' + encodeURIComponent(target.id);
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function openAdd(){
+  $('#cName').value = ''; $('#cSchool').value = ''; $('#cGrade').value = 'TK';
+  $('#cErr').classList.remove('show');
+  $('#ov').classList.add('show');
+  setTimeout(()=>$('#cName').focus(), 120);
+}
+function closeAdd(){ $('#ov').classList.remove('show'); }
+
+function saveChild(){
+  const name = $('#cName').value.trim();
+  const school = $('#cSchool').value.trim();
+  const grade = $('#cGrade').value;
+  const e = $('#cErr');
+  if(name.length < 3){ e.textContent = 'Nama anak minimal 3 karakter.'; e.classList.add('show'); return; }
+  if(!school){ e.textContent = 'Nama sekolah wajib diisi.'; e.classList.add('show'); return; }
+
+  const list = getChildren();
+  list.push({ id: 'c' + Date.now(), name, school, grade, added: Date.now() });
+  setChildren(list);
+  renderChildren();
+  closeAdd();
+  toastMsg('Profil ' + name.split(' ')[0] + ' tersimpan.');
+}
+
+/* ---------- salin kode peserta ---------- */
+function copyCode(code){
+  if(!code) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code)
+      .then(() => toastMsg('Kode disalin: ' + code))
+      .catch(() => fallbackCopy(code));
+  } else {
+    fallbackCopy(code);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toastMsg('Kode disalin: ' + text); }
+  catch(e){ toastMsg('Salin manual: ' + text); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- toast ---------- */
+let tmr;
+function toastMsg(m){
+  const t = $('#toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(tmr); tmr = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+renderChildren();
+renderTryouts();
+renderResults();
+renderNews();
+</script>
+</body>
+</html>

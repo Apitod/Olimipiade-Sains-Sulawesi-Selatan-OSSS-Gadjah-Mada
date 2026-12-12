@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A3D62">
+<title>Masuk · OSSS 2027</title>
+<style>
+@font-face{font-family:'Baloo 2';src:url('fonts/baloo-var.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Nunito';src:url('fonts/nunito-var.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{
+  --navy:#0A3D62; --navy-deep:#072C47; --blue:#1CB0F6; --blue-dark:#0B6FC2; --blue-soft:#DDF4FF; --blue-pale:#F1FAFF;
+  --gold:#FFC800; --gold-dark:#E5A400; --green:#58CC02;
+  --ink:#25313B; --body:#4A5A68; --muted:#7C8894; --line:#E5E9EE; --bg:#F7FAFF;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Baloo 2',cursive;margin:0;line-height:1.15}
+a{color:inherit;text-decoration:none}
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh}
+
+/* left panel */
+.side{
+  background:linear-gradient(160deg,#0B4A7F 0%,#0A3D62 55%,#072C47 100%);
+  color:#fff;padding:40px;display:flex;flex-direction:column;position:relative;overflow:hidden;
+}
+.side::after{content:'';position:absolute;right:-80px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,200,0,.12)}
+.side::before{content:'';position:absolute;left:-60px;bottom:-70px;width:240px;height:240px;border-radius:50%;background:rgba(28,176,246,.16)}
+.brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.mark{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:14px;letter-spacing:.4px}
+.brand .t{font-family:'Baloo 2';font-weight:800;font-size:15px;line-height:1.1}
+.brand .s{font-size:10.5px;font-weight:800;color:#8FB9D4;letter-spacing:.4px;text-transform:uppercase}
+.side-mid{margin:auto 0;position:relative;z-index:1;max-width:400px}
+.side-mid h2{font-size:34px;line-height:1.1}
+.side-mid h2 span{color:var(--gold)}
+.side-mid p{margin-top:14px;color:#C7DCEB;font-size:15px;line-height:1.7}
+.side-list{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.side-list div{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;color:#DCEBF5}
+.side-list svg{width:18px;height:18px;color:var(--gold);flex:none;margin-top:2px}
+.side-foot{position:relative;z-index:1;font-size:12px;color:#7E9DB4;font-weight:700}
+.mascot{position:absolute;right:24px;bottom:24px;width:150px;opacity:.95;z-index:0}
+
+/* right panel */
+.form-side{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.card{width:100%;max-width:420px}
+.card h1{font-size:28px;font-weight:800}
+.card .sub{color:var(--muted);font-size:13.5px;font-weight:700;margin-top:5px;line-height:1.5}
+.tabs{display:flex;background:#EDF2F7;border-radius:12px;padding:4px;margin:20px 0 18px}
+.tabs button{
+  flex:1;border:0;background:none;font-family:'Baloo 2';font-weight:800;font-size:14px;color:#6B7A88;
+  padding:10px;border-radius:9px;cursor:pointer;transition:all .15s;
+}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(10,61,98,.1)}
+label.fl{display:block;font-family:'Baloo 2';font-weight:800;font-size:12.5px;color:#5B6672;margin:12px 0 6px}
+.inp{
+  width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;
+  font-size:14.5px;font-weight:700;color:var(--ink);outline:0;min-height:50px;background:#fff;
+}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(28,176,246,.13)}
+.inp::placeholder{color:#A9B4BF;font-weight:600}
+.pw{position:relative}
+.pw .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--muted);padding:8px;border-radius:8px}
+.pw .eye:hover{background:var(--blue-pale);color:var(--blue-dark)}
+.pw .eye svg{width:18px;height:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 16px;font-size:12.5px;font-weight:700;color:#5B6672}
+.chk{display:flex;align-items:flex-start;gap:8px;cursor:pointer;line-height:1.45;font-size:12.5px;color:#5B6672;font-weight:700}
+.chk input{width:16px;height:16px;accent-color:var(--blue);margin-top:2px;flex:none}
+.link{background:none;border:0;color:var(--blue-dark);font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:0}
+.link:hover{text-decoration:underline}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  font-family:'Baloo 2';font-weight:800;font-size:16px;border:0;border-radius:13px;
+  padding:14px;cursor:pointer;min-height:52px;transition:transform .05s;
+}
+.btn:active{transform:translateY(3px);box-shadow:none!important}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-dark)}
+.btn-o{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.err{background:#FFE0E0;color:#C62828;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:800;margin-bottom:12px;display:none}
+.err.show{display:block}
+.ok{background:#E9FBDC;color:#2F7A00;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:800;margin-bottom:12px;display:none}
+.ok.show{display:block}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:#A9B4BF;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.divider::before,.divider::after{content:'';height:1px;background:var(--line);flex:1}
+.demo{background:var(--blue-pale);border:2px dashed #D6EDFB;border-radius:12px;padding:11px;font-size:11.5px;font-weight:700;color:#4A6B84;text-align:center;line-height:1.5;margin-top:14px}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:18px}
+.back:hover{color:var(--blue-dark)}
+.back svg{width:15px;height:15px}
+
+@media(max-width:900px){
+  .auth{grid-template-columns:1fr}
+  .side{display:none}
+  .form-side{padding:24px 18px 40px;align-items:flex-start}
+  .m-top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .m-top .mark{width:38px;height:38px;font-size:12.5px;background:var(--navy);color:#fff}
+  .m-top .t{font-family:'Baloo 2';font-weight:800;font-size:14px}
+  .m-top .s{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+}
+@media(min-width:901px){ .m-top{display:none} }
+</style>
+</head>
+<body>
+<div class="auth">
+  <!-- LEFT -->
+  <aside class="side">
+    <a class="brand" href="index.html">
+      <div class="mark">OSSS</div>
+      <div>
+        <div class="t">Olimpiade Sains</div>
+        <div class="s">Sulawesi Selatan 2027</div>
+      </div>
+    </a>
+
+    <div class="side-mid">
+      <h2>Satu akun untuk<br><span>seluruh perjalanan</span> lomba.</h2>
+      <p>Daftarkan anak, pantau status pembayaran, latihan try out, dan masuk ujian — semuanya dari satu tempat.</p>
+      <div class="side-list">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Satu akun bisa untuk beberapa anak</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Kode peserta &amp; kartu digital otomatis</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Try out gratis tanpa batas</div>
+      </div>
+    </div>
+
+    <div class="side-foot">Diselenggarakan oleh Gadjah Mada · 2027</div>
+
+    <svg class="mascot" viewBox="0 0 240 240" aria-hidden="true">
+      <circle cx="66" cy="104" r="28" fill="#2E6E9E"/>
+      <circle cx="174" cy="104" r="28" fill="#2E6E9E"/>
+      <ellipse cx="120" cy="176" rx="58" ry="40" fill="#3D82B4"/>
+      <circle cx="120" cy="106" r="54" fill="#4E95C6"/>
+      <path d="M120 138q-4 28 8 40" stroke="#4E95C6" stroke-width="20" fill="none" stroke-linecap="round"/>
+      <circle cx="101" cy="98" r="6" fill="#0A3D62"/><circle cx="139" cy="98" r="6" fill="#0A3D62"/>
+      <circle cx="103" cy="95" r="2" fill="#fff"/><circle cx="141" cy="95" r="2" fill="#fff"/>
+      <path d="M108 118q12 11 24 0" stroke="#0A3D62" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M94 66l26-13 26 13-26 11z" fill="#FFC800"/>
+    </svg>
+  </aside>
+
+  <!-- RIGHT -->
+  <main class="form-side">
+    <div class="card">
+      <div class="m-top">
+        <div class="mark">OSSS</div>
+        <div>
+          <div class="t">Olimpiade Sains</div>
+          <div class="s">Sulawesi Selatan 2027</div>
+        </div>
+      </div>
+
+      <a class="back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Kembali ke beranda
+      </a>
+
+      <h1 id="ttl">Masuk ke akunmu</h1>
+      <p class="sub" id="sub">Lanjutkan pendaftaran, pantau status, atau kerjakan try out.</p>
+
+      <div class="tabs">
+        <button id="tabLogin" class="on" onclick="showTab('login')">Masuk</button>
+        <button id="tabReg" onclick="showTab('reg')">Daftar</button>
+      </div>
+
+      <div class="err" id="err"></div>
+      <div class="ok" id="okmsg"></div>
+
+      <!-- LOGIN -->
+      <form id="formLogin" onsubmit="doLogin(event)">
+        <label class="fl" for="liEmail">Email</label>
+        <input class="inp" id="liEmail" type="email" placeholder="nama@email.com" autocomplete="username" required>
+
+        <label class="fl" for="liPass">Kata sandi</label>
+        <div class="pw">
+          <input class="inp" id="liPass" type="password" placeholder="Kata sandi" autocomplete="current-password" required style="padding-right:46px">
+          <button type="button" class="eye" onclick="togglePw('liPass', this)" aria-label="Lihat sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </button>
+        </div>
+
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="remember"> Ingat saya</label>
+          <button type="button" class="link" onclick="forgot()">Lupa sandi?</button>
+        </div>
+
+        <button class="btn btn-p" type="submit">Masuk</button>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="formReg" style="display:none" onsubmit="doRegister(event)">
+        <label class="fl" for="rgName">Nama lengkap</label>
+        <input class="inp" id="rgName" placeholder="Nama kamu" autocomplete="name" required>
+
+        <label class="fl" for="rgEmail">Email</label>
+        <input class="inp" id="rgEmail" type="email" placeholder="nama@email.com" autocomplete="email" required>
+
+        <label class="fl" for="rgPhone">Nomor WhatsApp</label>
+        <input class="inp" id="rgPhone" inputmode="numeric" placeholder="08xxxxxxxxxx" required>
+
+        <label class="fl" for="rgPass">Kata sandi</label>
+        <div class="pw">
+          <input class="inp" id="rgPass" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password" required style="padding-right:46px">
+          <button type="button" class="eye" onclick="togglePw('rgPass', this)" aria-label="Lihat sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </button>
+        </div>
+
+        <label class="fl" for="rgPass2">Ulangi kata sandi</label>
+        <input class="inp" id="rgPass2" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password" required>
+
+        <div class="row" style="margin-top:14px">
+          <label class="chk" style="align-items:flex-start">
+            <input type="checkbox" id="consent">
+            <span>Saya orang tua/wali dan menyetujui <b>kebijakan privasi</b> serta penggunaan data anak untuk keperluan lomba.</span>
+          </label>
+        </div>
+
+        <button class="btn btn-p" type="submit">Buat akun</button>
+      </form>
+
+      <div class="divider">atau</div>
+      <a class="btn btn-o" href="index.html">Lihat informasi lomba</a>
+
+      <div class="demo">
+        <b>Mode demo</b> — akun contoh:<br>
+        <b>wali@osss.id</b> · <b>osss2027</b>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const USERS_KEY = 'osss_accounts';
+const SESSION_KEY = 'osss_user';
+
+function seed(){
+  if(localStorage.getItem(USERS_KEY)) return;
+  localStorage.setItem(USERS_KEY, JSON.stringify([
+    { name:'Aisyah Rahman', email:'wali@osss.id', phone:'081234567890', pass:'osss2027' }
+  ]));
+}
+seed();
+
+function showErr(msg){
+  $('#okmsg').classList.remove('show');
+  const e = $('#err');
+  if(!msg){ e.classList.remove('show'); e.textContent=''; return; }
+  e.textContent = msg; e.classList.add('show');
+}
+function showOk(msg){
+  $('#err').classList.remove('show');
+  const o = $('#okmsg');
+  o.textContent = msg; o.classList.add('show');
+}
+
+function showTab(tab){
+  const isLogin = tab === 'login';
+  $('#formLogin').style.display = isLogin ? '' : 'none';
+  $('#formReg').style.display = isLogin ? 'none' : '';
+  $('#tabLogin').classList.toggle('on', isLogin);
+  $('#tabReg').classList.toggle('on', !isLogin);
+  $('#ttl').textContent = isLogin ? 'Masuk ke akunmu' : 'Buat akun peserta';
+  $('#sub').textContent = isLogin
+    ? 'Lanjutkan pendaftaran, pantau status, atau kerjakan try out.'
+    : 'Satu akun untuk semua anak. Gratis, tanpa biaya pendaftaran akun.';
+  showErr('');
+  history.replaceState(null, '', isLogin ? '#masuk' : '#daftar');
+}
+
+function togglePw(id, btn){
+  const el = document.getElementById(id);
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.style.color = show ? 'var(--blue-dark)' : '';
+}
+
+function login(email, name){
+  const user = { name, email, at: Date.now() };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  location.href = 'dashboard.html';
+}
+
+function doLogin(e){
+  e.preventDefault();
+  showErr('');
+  const email = $('#liEmail').value.trim().toLowerCase();
+  const pass = $('#liPass').value;
+  const list = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  const acc = list.find(a => a.email === email);
+
+  if(!acc || acc.pass !== pass){
+    showErr('Email atau kata sandi salah. Coba lagi.');
+    return;
+  }
+  if($('#remember').checked) localStorage.setItem('osss_remember', email);
+  login(email, acc.name);
+}
+
+function doRegister(e){
+  e.preventDefault();
+  showErr('');
+  const name = $('#rgName').value.trim();
+  const email = $('#rgEmail').value.trim().toLowerCase();
+  const phone = $('#rgPhone').value.trim();
+  const pass = $('#rgPass').value;
+  const pass2 = $('#rgPass2').value;
+
+  if(name.length < 3) return showErr('Nama lengkap minimal 3 karakter.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showErr('Format email belum benar.');
+  if(phone.replace(/\D/g,'').length < 9) return showErr('Nomor WhatsApp belum lengkap.');
+  if(pass.length < 8) return showErr('Kata sandi minimal 8 karakter.');
+  if(pass !== pass2) return showErr('Konfirmasi kata sandi tidak sama.');
+  if(!$('#consent').checked) return showErr('Centang persetujuan orang tua/wali dulu.');
+
+  const list = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  if(list.some(a => a.email === email)) return showErr('Email ini sudah terdaftar. Coba masuk.');
+
+  list.push({ name, email, phone, pass });
+  localStorage.setItem(USERS_KEY, JSON.stringify(list));
+  login(email, name);
+}
+
+function forgot(){
+  showErr('');
+  showOk('Tautan reset kata sandi akan dikirim ke emailmu (simulasi pada prototipe).');
+}
+
+/* prefill + tab dari hash */
+(function init(){
+  const saved = localStorage.getItem('osss_remember');
+  if(saved) { $('#liEmail').value = saved; $('#remember').checked = true; }
+  showTab(location.hash === '#daftar' ? 'reg' : 'login');
+  if(location.hash === '#daftar') setTimeout(()=>$('#rgName').focus(), 120);
+})();
+window.addEventListener('hashchange', () => {
+  showTab(location.hash === '#daftar' ? 'reg' : 'login');
+});
+</script>
+</body>
+</html>

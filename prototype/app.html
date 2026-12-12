@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1CB0F6">
+<title>Try Out · OSSS 2027</title>
+<style>
+@font-face{font-family:'Baloo 2';src:url('fonts/baloo-var.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Nunito';src:url('fonts/nunito-var.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{
+  --blue:#1CB0F6; --blue-dark:#0B6FC2; --blue-deep:#0A4F8F; --blue-soft:#DDF4FF; --blue-pale:#F1FAFF;
+  --green:#58CC02; --green-dark:#46A302; --green-soft:#D7FFB8;
+  --red:#FF4B4B; --red-dark:#E63939; --red-soft:#FFE0E0;
+  --yellow:#FFC800; --yellow-dark:#E5A400; --yellow-soft:#FFF6D6;
+  --ink:#3C3C3C; --muted:#7C8894; --line:#E5E9EE; --bg:#F7FAFF;
+  --shadow:0 4px 0 var(--blue-dark);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',-apple-system,'Segoe UI',system-ui,sans-serif;
+  background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none;
+}
+.app{
+  max-width:520px; margin:0 auto; min-height:100dvh;
+  background:var(--bg); display:flex; flex-direction:column;
+  position:relative; overflow:hidden;
+}
+@media(min-width:600px){
+  body{background:#EAF2FB; padding:0}
+  .app{min-height:100dvh; box-shadow:0 0 80px rgba(11,79,143,.10); border-left:1px solid #DCE7F3; border-right:1px solid #DCE7F3}
+}
+@media(max-width:420px){
+  .topbar{gap:8px}
+  .avatar{width:44px;height:44px}
+  .avatar svg{width:32px;height:32px}
+  .greet .h2{font-size:17px}
+  .greet .sub{font-size:11.5px}
+}
+/* ---------- typography ---------- */
+h1,h2,h3,.display{font-family:'Baloo 2',cursive; margin:0; letter-spacing:.2px; line-height:1.15}
+.h1{font-size:28px;font-weight:800}
+.h2{font-size:22px;font-weight:800}
+.h3{font-size:18px;font-weight:700}
+.sub{font-size:14px;color:var(--muted);font-weight:600;line-height:1.5}
+.tiny{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+
+/* ---------- screens ---------- */
+.screen{display:none; flex:1; flex-direction:column; padding:18px 18px 22px; gap:16px; animation:fade .22s ease; overflow-y:auto; min-height:0}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; letter-spacing:.2px;
+  border:0; border-radius:16px; padding:14px 20px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:56px; width:100%; user-select:none; transition:transform .04s linear;
+}
+.btn:active{transform:translateY(4px); box-shadow:none !important}
+.btn-primary{background:var(--blue); color:#fff; box-shadow:0 4px 0 var(--blue-dark)}
+.btn-green{background:var(--green); color:#fff; box-shadow:0 4px 0 var(--green-dark)}
+.btn-yellow{background:var(--yellow); color:#5A4300; box-shadow:0 4px 0 var(--yellow-dark)}
+.btn-ghost{background:#fff; color:var(--blue-dark); box-shadow:0 4px 0 var(--line); border:2px solid var(--line)}
+.btn[disabled]{background:#E7ECF1; color:#A9B4BF; box-shadow:0 4px 0 #D6DEE6; cursor:not-allowed; transform:none}
+.btn-sm{min-height:44px; font-size:15px; padding:10px 14px; border-radius:13px; width:auto}
+
+/* ---------- home header ---------- */
+.topbar{display:flex; align-items:center; gap:12px}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;flex:none;border:2px solid #C6EBFF}
+.avatar svg{width:38px;height:38px}
+.greet{flex:1;min-width:0}
+.greet .h2{font-size:19px;line-height:1.1}
+.greet .sub{font-size:12.5px;margin-top:2px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--line);
+  border-radius:999px;padding:7px 11px;font-weight:800;font-size:13.5px;color:var(--ink);flex:none;
+  font-family:'Baloo 2',cursive;
+}
+.chip svg{width:16px;height:16px}
+
+/* ---------- hero ---------- */
+.hero{
+  background:linear-gradient(160deg,#1CB0F6 0%,#0B8FE0 55%,#0B6FC2 100%);
+  border-radius:22px; padding:20px 20px 18px; color:#fff; position:relative; overflow:hidden;
+  box-shadow:0 6px 0 #0A5FA8;
+}
+.hero::after{
+  content:''; position:absolute; right:-40px; top:-50px; width:170px; height:170px;
+  border-radius:50%; background:rgba(255,255,255,.13);
+}
+.hero::before{
+  content:''; position:absolute; right:24px; bottom:-56px; width:110px; height:110px;
+  border-radius:50%; background:rgba(255,255,255,.10);
+}
+.hero .h1{font-size:26px;position:relative}
+.hero p{margin:6px 0 0;font-size:13.5px;font-weight:700;opacity:.92;position:relative}
+.hero-cta{margin-top:14px;position:relative}
+
+/* ---------- category list ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.cat{
+  background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;
+  padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;
+  transition:border-color .15s, background .15s; width:100%; font-family:inherit; color:inherit;
+}
+.cat:active{transform:translateY(2px);border-bottom-width:2px}
+.cat:hover{border-color:#C6EBFF;background:var(--blue-pale)}
+.cat-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;font-family:'Baloo 2';font-weight:800;font-size:17px}
+.cat-body{flex:1;min-width:0}
+.cat-body .t{font-family:'Baloo 2';font-weight:800;font-size:16.5px;line-height:1.2}
+.cat-body .s{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.chev{color:#C3CDD8;flex:none;display:grid;place-items:center}
+.chev svg{width:20px;height:20px}
+
+/* ---------- quiz header ---------- */
+.qhead{display:flex;align-items:center;gap:12px}
+.iconbtn{
+  width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:#fff;
+  display:grid;place-items:center;cursor:pointer;flex:none;color:var(--muted);padding:0;
+}
+.iconbtn:active{transform:translateY(2px)}
+.iconbtn svg{width:20px;height:20px}
+.dots{display:flex;gap:6px;flex:1;align-items:center}
+.dot{height:9px;border-radius:99px;background:#DCE5EE;flex:1;transition:background .2s,flex .2s}
+.dot.done{background:var(--green)}
+.dot.now{background:var(--blue);flex:1.6}
+.time{
+  font-family:'Baloo 2';font-weight:800;font-size:14px;color:var(--blue-dark);
+  background:var(--blue-soft);border-radius:999px;padding:7px 11px;flex:none;letter-spacing:.5px;
+}
+.time.low{background:var(--red-soft);color:var(--red-dark)}
+
+/* ---------- question card ---------- */
+.qcard{
+  background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;
+  padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+.qart{display:grid;place-items:center;padding:2px 0 4px}
+.qart svg{width:min(152px,34vw);height:min(152px,34vw)}
+.qtext{font-family:'Baloo 2';font-weight:700;font-size:19px;line-height:1.35;margin:0;text-align:center}
+.qtext.small{font-size:17px}
+.speak{
+  background:var(--yellow);color:#5A4300;border:0;border-radius:14px;box-shadow:0 4px 0 var(--yellow-dark);
+  padding:12px;font-family:'Baloo 2';font-weight:800;font-size:15.5px;display:flex;align-items:center;
+  justify-content:center;gap:8px;cursor:pointer;min-height:50px;width:100%;
+}
+.speak:active{transform:translateY(4px);box-shadow:none}
+.speak svg{width:20px;height:20px}
+.speak.pulse{animation:pulse 1.9s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 var(--yellow-dark)}50%{box-shadow:0 4px 0 var(--yellow-dark),0 0 0 6px rgba(255,200,0,.28)}}
+.speak .eq{display:none;font-size:12px;opacity:.8}
+.speak.playing .eq{display:inline}
+.speak.playing{background:#FFD84D}
+
+/* ---------- options ---------- */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;grid-auto-rows:minmax(112px,1fr);align-content:stretch}
+.opt{
+  background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;
+  padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;min-height:118px;font-family:inherit;color:var(--ink);transition:background .12s,border-color .12s;
+}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+.opt-art svg{width:min(86px,17vw);height:min(86px,17vw);display:block}
+.opt-num{font-family:'Baloo 2';font-weight:800;font-size:38px;line-height:1;color:var(--blue-dark)}
+.dotsrow{display:flex;gap:5px;margin-top:2px}
+.dotsrow i{width:9px;height:9px;border-radius:50%;background:var(--blue);display:block;opacity:.55}
+.opt-label{font-family:'Baloo 2';font-weight:700;font-size:14px;color:#5B6672;line-height:1.2}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft);border-bottom-color:var(--blue-dark)}
+.opt.sel .opt-label{color:var(--blue-deep)}
+.opt.correct{border-color:var(--green);background:var(--green-soft);border-bottom-color:var(--green-dark)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft);border-bottom-color:var(--red-dark)}
+.opt.dim{opacity:.55}
+
+/* ---------- footer / feedback ---------- */
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.savehint{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted)}
+.savehint .ok{color:var(--green-dark);opacity:0;transition:opacity .3s}
+.savehint .ok.show{opacity:1}
+.feedback{
+  position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;
+  padding:16px 18px 20px;box-shadow:0 -12px 40px rgba(16,48,80,.14);
+  transform:translateY(115%);transition:transform .26s cubic-bezier(.2,.9,.25,1);z-index:20;
+  border-top:3px solid var(--line);max-height:72dvh;overflow-y:auto;
+}
+.feedback.show{transform:translateY(0)}
+.feedback.good{border-top-color:var(--green);background:linear-gradient(180deg,#F3FFE8,#fff 45%)}
+.feedback.bad{border-top-color:var(--red);background:linear-gradient(180deg,#FFF1F1,#fff 45%)}
+.fb-title{display:flex;align-items:center;gap:10px;font-family:'Baloo 2';font-weight:800;font-size:21px}
+.feedback.good .fb-title{color:var(--green-dark)}
+.feedback.bad .fb-title{color:var(--red-dark)}
+.fb-title .bubble{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;flex:none}
+.feedback.bad .fb-title .bubble{background:var(--red)}
+.fb-title .bubble svg{width:18px;height:18px}
+.fb-body{font-size:13.5px;font-weight:700;color:#5B6672;margin:8px 0 14px;line-height:1.45}
+.fb-body b{color:var(--ink)}
+
+/* ---------- preflight ---------- */
+.pf-card{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.pf-row{display:flex;align-items:center;gap:12px}
+.pf-ico{width:44px;height:44px;border-radius:13px;background:var(--blue-pale);display:grid;place-items:center;flex:none}
+.pf-ico svg{width:22px;height:22px;color:var(--blue-dark)}
+.pf-row .b{flex:1;min-width:0}
+.pf-row .t{font-family:'Baloo 2';font-weight:800;font-size:15.5px}
+.pf-row .s{font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.4}
+.state{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;flex:none;letter-spacing:.3px}
+.state.ok{background:var(--green-soft);color:var(--green-dark)}
+.state.warn{background:#FFF0C7;color:#8A6400}
+.state.off{background:#EDF1F5;color:#8A97A3}
+.camwrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0E2233;display:grid;place-items:center}
+.camwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.camwrap video.on{display:block}
+.camwrap .ph{color:#8FA6B8;font-size:12.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:8px}
+.camwrap .ph svg{width:30px;height:30px}
+.camrec{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;display:none;align-items:center;gap:6px}
+.camrec.on{display:flex}
+.camrec i{width:7px;height:7px;border-radius:50%;background:#FF4B4B;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- result ---------- */
+.result-hero{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:22px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.stars{display:flex;gap:6px;margin:6px 0 2px}
+.stars svg{width:40px;height:40px}
+.score-big{font-family:'Baloo 2';font-weight:800;font-size:44px;line-height:1;color:var(--blue-dark)}
+.review{display:flex;flex-direction:column;gap:8px}
+.rv{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.rv .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#fff}
+.rv .n.g{background:var(--green)}
+.rv .n.r{background:var(--red)}
+.rv .q{flex:1;font-size:13px;font-weight:700;line-height:1.35;color:#4A5560}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,42,68,.45);display:none;align-items:flex-end;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
+.overlay.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 24px;display:flex;flex-direction:column;gap:14px;max-height:86dvh;overflow:auto;animation:up .25s cubic-bezier(.2,.9,.25,1)}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:#DDE5EE;margin:0 auto 4px}
+.consent{background:var(--blue-pale);border:2px solid #D6EDFB;border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;color:#4A6B84;line-height:1.55}
+.switchrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px solid #F0F4F8}
+.switchrow .b{flex:1}
+.switchrow .t{font-family:'Baloo 2';font-weight:800;font-size:15px}
+.switchrow .s{font-size:12px;color:var(--muted);font-weight:700;line-height:1.4}
+.sw{width:52px;height:30px;border-radius:99px;background:#DDE5EE;position:relative;flex:none;border:0;cursor:pointer;transition:background .18s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:transform .18s}
+.sw.on{background:var(--green)}
+.sw.on::after{transform:translateX(22px)}
+
+/* ---------- lomba / event ---------- */
+.banner{
+  background:linear-gradient(120deg,#0B4A7F,#0B6FC2);border-radius:18px;padding:13px 15px;color:#fff;
+  display:flex;align-items:center;gap:12px;box-shadow:0 4px 0 #08314F;cursor:pointer;border:0;
+  width:100%;text-align:left;font-family:inherit;
+}
+.banner:active{transform:translateY(3px);box-shadow:none}
+.banner .ico{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.banner .ico svg{width:20px;height:20px;color:#FFD84D}
+.banner .b{flex:1;min-width:0}
+.banner .t{font-family:'Baloo 2';font-weight:800;font-size:14.5px;line-height:1.2}
+.banner .s{font-size:11.5px;font-weight:700;opacity:.85;margin-top:2px}
+.banner .go{background:#FFD84D;color:#4A3200;border-radius:10px;padding:7px 11px;font-family:'Baloo 2';font-weight:800;font-size:12.5px;flex:none}
+
+.evt-hero{
+  background:linear-gradient(160deg,#0B4A7F 0%,#0A3D62 58%,#072C47 100%);
+  border-radius:22px;padding:20px;color:#fff;position:relative;overflow:hidden;
+  box-shadow:0 6px 0 #06243A;
+}
+.evt-hero::after{content:'';position:absolute;right:-46px;top:-56px;width:170px;height:170px;border-radius:50%;background:rgba(255,200,0,.14)}
+.evt-hero::before{content:'';position:absolute;right:30px;bottom:-60px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07)}
+.evt-hero .h1{font-size:25px;position:relative}
+.evt-hero .kicker{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#8FC7EE;position:relative}
+.evt-hero p{position:relative;margin:8px 0 0;font-size:13px;font-weight:700;opacity:.9;line-height:1.45}
+.price-pill{
+  display:inline-flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.22);
+  padding:8px 14px;border-radius:14px;position:relative;
+}
+.price-pill b{font-family:'Baloo 2';font-size:21px;color:#FFD84D;letter-spacing:.3px}
+.price-pill small{font-size:11.5px;font-weight:800;opacity:.85}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:11px 13px}
+.info .k{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.info .v{font-family:'Baloo 2';font-weight:800;font-size:15px;margin-top:3px}
+
+/* ---------- stepper ---------- */
+.stepbar{display:flex;align-items:center;gap:6px}
+.stepbar i{height:7px;border-radius:99px;background:#DCE5EE;flex:1;display:block;transition:background .2s}
+.stepbar i.on{background:var(--blue)}
+.stepbar i.done{background:var(--green)}
+
+/* ---------- form ---------- */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:'Baloo 2';font-weight:800;font-size:12.5px;color:#5B6672;letter-spacing:.2px}
+.inp{
+  border:2px solid var(--line);border-radius:14px;padding:13px 14px;font-family:inherit;
+  font-size:15px;font-weight:700;color:var(--ink);background:#fff;outline:0;min-height:52px;width:100%;
+}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(28,176,246,.13)}
+.inp::placeholder{color:#A9B4BF;font-weight:600}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237C8894' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.hintline{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4}
+
+/* ---------- receipt ---------- */
+.receipt{border:2px dashed #C9D6E3;border-radius:16px;padding:14px 15px;background:#fff}
+.rrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;padding:5px 0;color:#5B6672}
+.rrow span:last-child{color:var(--ink);font-weight:800;text-align:right}
+.rrow.total{border-top:2px dashed #DDE5EE;margin-top:7px;padding-top:11px;font-family:'Baloo 2';font-size:16px;color:var(--ink)}
+.rrow.total span:last-child{color:var(--blue-deep);font-size:19px}
+
+/* ---------- upload ---------- */
+.drop{
+  border:2px dashed #B9D9EE;border-radius:16px;padding:16px;text-align:center;background:var(--blue-pale);
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.drop:active{transform:translateY(2px)}
+.drop .t{font-family:'Baloo 2';font-weight:800;font-size:14px;color:var(--blue-deep)}
+.drop .s{font-size:11.5px;font-weight:700;color:var(--muted)}
+.drop img{max-height:120px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 8px rgba(10,42,68,.14)}
+
+/* ---------- timeline ---------- */
+.timeline{display:flex;flex-direction:column}
+.tl{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.tl:last-child{padding-bottom:0}
+.tl .d{width:26px;height:26px;border-radius:50%;background:#E7ECF1;color:#9AA7B4;display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none;z-index:1}
+.tl.on .d{background:var(--green);color:#fff}
+.tl.now .d{background:var(--blue);color:#fff}
+.tl::before{content:'';position:absolute;left:12.5px;top:26px;bottom:0;width:2px;background:#E7ECF1}
+.tl:last-child::before{display:none}
+.tl .b .t{font-family:'Baloo 2';font-weight:800;font-size:14px;line-height:1.2}
+.tl .b .s{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.4}
+.tl:not(.on):not(.now) .b .t{color:#9AA7B4}
+
+.codebox{
+  font-family:ui-monospace,Menlo,monospace;font-size:29px;letter-spacing:7px;font-weight:800;
+  color:var(--navy,#0A3D62);background:var(--blue-pale);border:2px dashed #B9D9EE;border-radius:16px;
+  padding:15px 10px 15px 17px;text-align:center;
+}
+
+/* ---------- pembukaan ujian ---------- */
+.stepdots{display:flex;gap:6px;align-items:center}
+.stepdots i{height:6px;border-radius:99px;background:#DCE5EE;flex:1;max-width:44px}
+.stepdots i.on{background:var(--blue)}
+.stepdots i.done{background:var(--green)}
+
+.rules-card{
+  background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;
+  padding:18px;display:flex;flex-direction:column;gap:14px;
+}
+#s-pre .foot{
+  position:sticky;bottom:-22px;margin-top:0;padding:12px 0 6px;
+  background:linear-gradient(180deg,rgba(247,250,255,0),var(--bg) 35%);
+}
+.rules-head{display:flex;align-items:center;gap:11px}
+.r-ico{width:44px;height:44px;border-radius:13px;background:#0A3D62;color:#FFD84D;display:grid;place-items:center;flex:none}
+.r-ico svg{width:22px;height:22px}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.rules li{display:flex;gap:10px;font-size:13.5px;font-weight:700;color:#4A5A68;line-height:1.55}
+.rules li .n{
+  width:22px;height:22px;border-radius:7px;background:var(--blue-pale);color:var(--blue-dark);
+  font-family:'Baloo 2';font-weight:800;font-size:11px;display:grid;place-items:center;flex:none;margin-top:1px;
+}
+.rules li b{color:var(--ink)}
+.agree{
+  display:flex;gap:10px;align-items:flex-start;background:var(--blue-pale);border:2px solid #D6EDFB;
+  border-radius:12px;padding:12px;font-size:12.5px;font-weight:800;color:#3F6B8C;cursor:pointer;line-height:1.45;
+}
+.agree input{width:18px;height:18px;accent-color:var(--blue);margin-top:1px;flex:none}
+
+.ready-card{
+  background:linear-gradient(160deg,#0B4A7F,#0A3D62 60%,#072C47);color:#fff;border-radius:20px;
+  padding:24px;box-shadow:0 6px 0 #06243A;text-align:center;position:relative;overflow:hidden;
+}
+.ready-card::after{content:'';position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,200,0,.12)}
+.ready-kicker{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFD84D;position:relative}
+.ready-name{font-family:'Baloo 2';font-weight:800;font-size:30px;margin-top:8px;line-height:1.1;position:relative;word-break:break-word}
+.ready-meta{font-size:12.5px;color:#C7DCEB;font-weight:700;margin-top:4px;position:relative}
+.ready-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0;position:relative}
+.ready-grid div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 6px}
+.ready-grid span{display:block;font-size:10px;font-weight:800;color:#9FD8F9;text-transform:uppercase;letter-spacing:.4px}
+.ready-grid b{display:block;font-family:'Baloo 2';font-size:17px;margin-top:2px;color:#fff}
+.ready-warn{
+  display:flex;gap:8px;align-items:flex-start;text-align:left;margin-top:14px;position:relative;
+  background:rgba(255,200,0,.14);border:1px solid rgba(255,200,0,.35);border-radius:11px;padding:10px 12px;
+  font-size:11.5px;font-weight:800;color:#FFE9A3;line-height:1.45;
+}
+.ready-warn svg{width:15px;height:15px;flex:none;margin-top:1px;color:#FFD84D}
+
+.countdown-overlay{position:fixed;inset:0;background:rgba(7,44,71,.94);display:none;place-items:center;z-index:120;color:#fff;text-align:center}
+.countdown-overlay.show{display:grid}
+.countdown-overlay .lbl{font-family:'Baloo 2';font-weight:800;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#9FD8F9}
+.countdown-overlay .num{font-family:'Baloo 2';font-weight:800;font-size:130px;line-height:1;color:var(--gold);margin-top:8px;animation:cdpop .9s ease}
+@keyframes cdpop{0%{transform:scale(.6);opacity:.2}40%{transform:scale(1);opacity:1}100%{transform:scale(1.06)}}
+
+/* ---------- desktop / laptop ---------- */
+@media (min-width:900px){
+  .app{max-width:780px}
+  .app:has(#s-quiz.active){max-width:1080px}
+  .screen{padding:26px 32px 28px;gap:18px}
+
+  .hero{padding:26px 28px 24px}
+  .hero .h1{font-size:30px}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cat{min-height:78px}
+  #s-home .spacer{flex:0}
+  #s-home .btn-ghost{margin-top:4px}
+
+  /* ujian: dua kolom — soal di kiri, pilihan di kanan */
+  #s-quiz.active{
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    align-items:start;
+  }
+  #s-quiz .qhead{grid-column:1/-1}
+  #s-quiz .qcard{grid-column:1;grid-row:2;height:100%;justify-content:center}
+  #s-quiz .qart svg{width:min(210px,28vw);height:min(210px,28vw)}
+  #s-quiz .qtext{font-size:23px}
+  #s-quiz .speak{max-width:340px;align-self:center}
+
+  #s-quiz .opts{
+    grid-column:2;grid-row:2;
+    display:flex;flex-direction:column;gap:11px;
+    flex:none;grid-auto-rows:auto;
+  }
+  #s-quiz .opt{
+    flex-direction:row;justify-content:flex-start;gap:15px;
+    min-height:84px;padding:12px 16px;
+  }
+  #s-quiz .opt-art svg{width:52px;height:52px}
+  #s-quiz .opt-num{font-size:28px;min-width:30px;text-align:center}
+  #s-quiz .dotsrow{margin-left:auto}
+  #s-quiz .opt-label{text-align:left;font-size:16px}
+
+  #s-quiz .foot{grid-column:1/-1;grid-row:3;margin-top:0;width:100%;max-width:560px;justify-self:center}
+
+  .feedback{
+    left:50%;right:auto;bottom:22px;border-radius:20px;
+    width:min(760px,calc(100% - 60px));
+    transform:translate(-50%,130%);
+  }
+  .feedback.show{transform:translate(-50%,0)}
+
+  .result-hero{padding:30px}
+  .stars svg{width:46px;height:46px}
+  .score-big{font-size:52px}
+  .review{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .pf-card{padding:20px}
+  .camwrap{max-height:260px}
+  .camwrap video{max-height:260px}
+}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 76px);transform:translate(-50%,-14px);
+  background:#233A4C;color:#fff;padding:12px 18px;border-radius:14px;font-size:13px;font-weight:700;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:90;max-width:88vw;text-align:center;
+  line-height:1.4;box-shadow:0 10px 26px rgba(10,42,68,.22);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.spacer{flex:1}
+.row{display:flex;gap:10px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;background:var(--blue-soft);color:var(--blue-deep);padding:4px 9px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ================= HOME ================= -->
+  <section class="screen active" id="s-home">
+    <div class="topbar">
+      <button class="iconbtn" onclick="goSite()" aria-label="Kembali" title="Kembali ke dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="avatar">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff"/><circle cx="50" cy="42" r="20" fill="#FFC800"/><path d="M20 92c0-17 13-27 30-27s30 10 30 27z" fill="#1CB0F6"/><circle cx="43" cy="40" r="3" fill="#3C3C3C"/><circle cx="57" cy="40" r="3" fill="#3C3C3C"/><path d="M45 48q5 5 10 0" stroke="#3C3C3C" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div class="greet">
+        <div class="h2">Halo, Ilmuwan Cilik!</div>
+        <div class="sub">Siap jadi juara sains hari ini?</div>
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24" fill="#FFC800"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+        12
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="h1">Latihan Sains<br>Jadi Juara!</div>
+      <p>Soal bergambar, ada suara, dan ramah untuk TK &amp; SD.</p>
+      <div class="hero-cta">
+        <button class="btn btn-yellow" onclick="startCategory('TK')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Mulai Latihan
+        </button>
+      </div>
+    </div>
+
+    <button class="banner" onclick="go('event')" style="display:none">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 4h-2a4 4 0 00-8 0H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2zm-6-2a2 2 0 012 2h-4a2 2 0 012-2zm0 12l-1.8-1.1 1.8 3.4 1.8-3.4L12 14z"/></svg>
+      </div>
+      <div class="b">
+        <div class="t">Lomba Resmi OSM 2027</div>
+        <div class="s">Rp20.000 · piala Wali Kota · sertifikat</div>
+      </div>
+      <div class="go">Daftar</div>
+    </button>
+
+    <div>
+      <div class="tiny" style="margin-bottom:8px">Pilih kategori</div>
+      <div class="list">
+        <button class="cat" onclick="startCategory('TK')">
+          <div class="cat-ico" style="background:#FFF3D1;color:#B07C00">TK</div>
+          <div class="cat-body"><div class="t">Taman Kanak-kanak</div><div class="s">20 soal · 20 menit · audio penuh</div></div>
+          <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+        </button>
+        <button class="cat" onclick="startCategory('SD1')">
+          <div class="cat-ico" style="background:#DDF4FF;color:#0B6FC2">1</div>
+          <div class="cat-body"><div class="t">SD Kelas 1</div><div class="s">25 soal · 25 menit</div></div>
+          <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-ghost" onclick="openParent()">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a5 5 0 015 5 5 5 0 01-4 4.9V14h3v2h-3v2h-2v-2H8v-2h3v-2.1A5 5 0 0112 2zm0 2a3 3 0 100 6 3 3 0 000-6z"/></svg>
+      Mode Orang Tua
+    </button>
+  </section>
+
+  <!-- ================= PREFLIGHT / PEMBUKAAN UJIAN ================= -->
+  <section class="screen" id="s-pre">
+    <div class="qhead">
+      <button class="iconbtn" onclick="preBack()" aria-label="Kembali">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="flex:1"><div class="h3" id="pre-title">Persiapan</div></div>
+      <span class="badge" id="pre-badge">Mode Latihan</span>
+    </div>
+
+    <div class="stepdots" id="preDots">
+      <i class="on"></i><i></i><i></i>
+    </div>
+
+    <!-- TAHAP 1 — TATA TERTIB -->
+    <div id="preRules" class="rules-card">
+      <div class="rules-head">
+        <div class="r-ico">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v15H6a2 2 0 01-2-2V4a2 2 0 012-2zm8 1.5V8h4.5L14 3.5zM8 12h8v2H8zm0 4h8v2H8z"/></svg>
+        </div>
+        <div>
+          <div class="tiny" style="color:#8A6400">Wajib dibaca</div>
+          <div class="h3">Tata Tertib Peserta</div>
+        </div>
+      </div>
+
+      <ol class="rules">
+        <li><span class="n">1</span><span>Ujian dikerjakan <b>sendiri oleh peserta</b>. Orang tua/wali hanya boleh membantu membuka aplikasi dan membacakan instruksi teknis.</span></li>
+        <li><span class="n">2</span><span>Waktu berjalan terus sejak ujian dimulai dan <b>tidak bisa dijeda</b>. Kerjakan sampai selesai tanpa keluar aplikasi.</span></li>
+        <li><span class="n">3</span><span>Setiap soal bisa dibacakan dengan menekan tombol kuning <b>Bacakan Soal</b>. Boleh diulang sesering yang diperlukan.</span></li>
+        <li><span class="n">4</span><span>Jawaban tersimpan otomatis. Kalau koneksi terputus, <b>masuk lagi dengan kode peserta yang sama</b> dan lanjutkan.</span></li>
+        <li><span class="n">5</span><span>Kamera mengambil <b>foto kehadiran sesekali</b> (bukan rekaman). Tetap berada di depan perangkat selama ujian.</span></li>
+        <li><span class="n">6</span><span>Dilarang membuka aplikasi lain atau mencari jawaban. Pelanggaran dapat membatalkan hasil.</span></li>
+        <li><span class="n">7</span><span>Setelah menekan <b>Kirim Jawaban</b>, jawaban tidak dapat diubah lagi. Keputusan dewan juri bersifat final.</span></li>
+      </ol>
+
+      <label class="agree">
+        <input type="checkbox" id="agreeRules" onchange="renderPre()">
+        <span>Saya sudah membaca dan memahami tata tertib di atas.</span>
+      </label>
+    </div>
+
+    <!-- TAHAP 2 — CEK PERANGKAT -->
+    <div id="preDevice" style="display:none">
+      <div class="pf-card">
+        <div>
+          <div class="tiny">Cek perangkat</div>
+          <div class="sub" style="margin-top:4px">Pastikan suara dan kamera siap sebelum waktu berjalan.</div>
+        </div>
+
+        <div class="pf-row">
+          <div class="pf-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 001 1h2l4 4V5L6 9H4a1 1 0 00-1 1zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4zM14 2.2v2a7 7 0 010 15.6v2a9 9 0 000-19.6z"/></svg></div>
+          <div class="b"><div class="t">Suara</div><div class="s">Soal akan dibacakan. Coba dulu.</div></div>
+          <button class="btn btn-yellow btn-sm" onclick="testVoice()">Coba</button>
+          <span class="state off" id="st-voice">—</span>
+        </div>
+
+        <div class="pf-row">
+          <div class="pf-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11z"/></svg></div>
+          <div class="b"><div class="t">Kamera (opsional)</div><div class="s">Foto kehadiran 2–4 kali. Tidak direkam.</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="askCamera()">Izinkan</button>
+          <span class="state off" id="st-cam">—</span>
+        </div>
+
+        <div class="pf-row">
+          <div class="pf-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg></div>
+          <div class="b"><div class="t">Koneksi</div><div class="s" id="netText">Memeriksa koneksi…</div></div>
+          <span class="state off" id="st-net">—</span>
+        </div>
+
+        <div class="camwrap" id="camwrap">
+          <video id="cam" playsinline muted></video>
+          <div class="ph" id="camph">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11z"/></svg>
+            Kamera belum aktif
+          </div>
+          <div class="camrec" id="camrec"><i></i> Presensi aktif</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAHAP 3 — SIAP MULAI -->
+    <div id="preReady" style="display:none">
+      <div class="ready-card">
+        <div class="ready-kicker" id="rdKicker">Siap memulai</div>
+        <div class="ready-name" id="rdName">—</div>
+        <div class="ready-meta" id="rdMeta">—</div>
+
+        <div class="ready-grid">
+          <div><span>Soal</span><b id="rdQ">5</b></div>
+          <div><span>Waktu</span><b id="rdT">20:00</b></div>
+          <div><span>Kategori</span><b id="rdC">TK</b></div>
+        </div>
+
+        <div class="ready-warn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+          <span>Setelah menekan tombol mulai, waktu langsung berjalan dan tidak bisa dijeda.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <div class="savehint"><span id="pre-hint"></span></div>
+      <button class="btn btn-primary" id="preBtn" onclick="preNext()">Lanjut</button>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section class="screen" id="s-quiz" style="padding-bottom:14px">
+    <div class="qhead">
+      <button class="iconbtn" onclick="confirmExit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="dots" id="dots"></div>
+      <div class="time" id="timer">20:00</div>
+    </div>
+
+    <div class="qcard" id="qcard">
+      <div class="qart" id="qart"></div>
+      <p class="qtext" id="qtext"></p>
+      <button class="speak" id="speakBtn" onclick="readQuestion()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 001 1h2l4 4V5L6 9H4a1 1 0 00-1 1zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4zM14 2.2v2a7 7 0 010 15.6v2a9 9 0 000-19.6z"/></svg>
+        <span id="speakLabel">Bacakan Soal</span>
+        <span class="eq" id="eq">● ● ●</span>
+      </button>
+    </div>
+
+    <div class="opts" id="opts"></div>
+
+    <div class="foot">
+      <div class="savehint">
+        <span class="ok" id="saved">✓ Jawaban tersimpan</span>
+        <span id="savewait"></span>
+      </div>
+      <button class="btn btn-primary" id="checkBtn" disabled onclick="primaryAction()">Periksa</button>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <div class="fb-title" id="fbTitle"></div>
+      <div class="fb-body" id="fbBody"></div>
+      <button class="btn btn-green" id="nextBtn" onclick="nextQuestion()">Lanjut</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="s-result">
+    <div class="result-hero">
+      <div class="stars" id="stars"></div>
+      <div class="score-big" id="scoreBig">0</div>
+      <div class="sub" id="scoreSub">soal benar</div>
+      <div class="row" style="margin-top:10px">
+        <div class="badge" id="timeBadge">⏱ 0:00</div>
+        <div class="badge" id="catBadge">TK</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="tiny" style="margin-bottom:8px">Ulasan jawaban</div>
+      <div class="review" id="review"></div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <button class="btn btn-primary" onclick="restart()">Coba Lagi</button>
+      <button class="btn btn-ghost" id="resultBack" onclick="goSite()">Kembali</button>
+    </div>
+  </section>
+
+  <!-- ================= EVENT / LOMBA ================= -->
+  <section class="screen" id="s-event">
+    <div class="qhead">
+      <button class="iconbtn" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="flex:1"><div class="h3">Lomba Resmi</div></div>
+      <span class="badge" style="background:#FFF3D1;color:#8A6400">2027</span>
+    </div>
+
+    <div class="evt-hero">
+      <div class="kicker">OSM · Olimpiade Sains Makassar</div>
+      <div class="h1" style="margin-top:6px">Ikuti Lomba<br>Resmi 2027</div>
+      <p>Ujian serentak, soal bergambar, dan ada suara. Untuk TK/RA &amp; SD/MI kelas 1 se-Kota Makassar.</p>
+      <div class="row" style="margin-top:14px">
+        <div class="price-pill"><b>Rp20.000</b><small>/ siswa</small></div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info"><div class="k">Pendaftaran</div><div class="v">10 Mar – 20 Mei</div></div>
+      <div class="info"><div class="k">Pelaksanaan</div><div class="v">Mei 2027</div></div>
+      <div class="info"><div class="k">Lokasi</div><div class="v">Online, serentak</div></div>
+      <div class="info"><div class="k">Hadiah</div><div class="v">Piala Wali Kota</div></div>
+    </div>
+
+    <div class="receipt">
+      <div class="rrow"><span>Durasi per kategori</span><span>20–25 menit</span></div>
+      <div class="rrow"><span>Jumlah soal</span><span>20–25 soal</span></div>
+      <div class="rrow"><span>Hasil</span><span>Diatur panitia</span></div>
+      <div class="rrow"><span>Sertifikat</span><span>Semua peserta</span></div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <button class="btn btn-primary" onclick="goReg()">Daftar Sekarang</button>
+      <button class="btn btn-ghost" onclick="openLogin()">Sudah punya kode peserta</button>
+    </div>
+  </section>
+
+  <!-- ================= REGISTRASI ================= -->
+  <section class="screen" id="s-reg">
+    <div class="qhead">
+      <button class="iconbtn" onclick="go('event')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="flex:1"><div class="h3">Data Peserta</div></div>
+      <div class="stepbar" style="width:96px"><i class="on"></i><i></i><i></i></div>
+    </div>
+
+    <div class="field">
+      <label>Nama lengkap anak</label>
+      <input class="inp" id="fName" placeholder="Contoh: Aisyah Putri" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Sekolah</label>
+      <input class="inp" id="fSchool" placeholder="Contoh: TK Pertiwi Makassar" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Kategori</label>
+      <select class="inp" id="fCat">
+        <option value="TK">A — TK / RA</option>
+        <option value="SD1">B — SD / MI Kelas 1</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Nama orang tua / wali</label>
+      <input class="inp" id="fParent" placeholder="Nama yang bisa dihubungi" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Nomor WhatsApp</label>
+      <input class="inp" id="fWa" placeholder="08xxxxxxxxxx" inputmode="numeric" autocomplete="off">
+      <div class="hintline">Kode peserta dan info lomba dikirim ke nomor ini.</div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <div class="receipt" style="padding:12px 14px">
+        <div class="rrow"><span>Biaya pendaftaran</span><span>Rp20.000</span></div>
+        <div class="rrow total"><span>Total</span><span>Rp20.000</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="submitReg()">Lanjut ke Pembayaran</button>
+    </div>
+  </section>
+
+  <!-- ================= PEMBAYARAN ================= -->
+  <section class="screen" id="s-pay">
+    <div class="qhead">
+      <button class="iconbtn" onclick="go('reg')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="flex:1"><div class="h3">Pembayaran</div></div>
+      <div class="stepbar" style="width:96px"><i class="done"></i><i class="on"></i><i></i></div>
+    </div>
+
+    <div class="receipt" style="border-style:solid;border-color:#DDE5EE">
+      <div class="tiny" style="margin-bottom:6px">Transfer tepat sebesar</div>
+      <div style="font-family:'Baloo 2';font-weight:800;font-size:30px;color:var(--blue-deep);line-height:1.1" id="payAmount">Rp20.000</div>
+      <div class="hintline" style="margin-top:6px">3 angka terakhir adalah kode unik — supaya panitia mudah mencocokkan pembayaranmu.</div>
+    </div>
+
+    <div class="receipt">
+      <div class="tiny" style="margin-bottom:8px">Rekening tujuan</div>
+      <div class="rrow"><span>Bank</span><span>BRI</span></div>
+      <div class="rrow"><span>Nomor</span><span>0123-01-000123-30-7</span></div>
+      <div class="rrow"><span>Atas nama</span><span>Panitia OSM Makassar</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="copyText('012301000123307')">Salin nomor</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="copyText(document.querySelector('#payAmount').textContent.replace(/\D/g,''))">Salin nominal</button>
+      </div>
+    </div>
+
+    <div class="row" style="gap:8px;background:#FFF6D6;border:2px solid #FFE59A;border-radius:14px;padding:10px 13px">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#B07C00" style="flex:none"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+      <div style="font-size:11.5px;font-weight:800;color:#8A6400;line-height:1.45">
+        Selesaikan dalam <b>1×24 jam</b> atau pendaftaran dibatalkan otomatis.
+      </div>
+    </div>
+
+    <label class="drop" for="proofFile" id="dropZone">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0B6FC2" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 18h16"/></svg>
+      <div class="t" id="dropTitle">Upload bukti transfer</div>
+      <div class="s" id="dropSub">Foto / screenshot struk · JPG atau PNG</div>
+      <img id="proofPreview" style="display:none" alt="bukti transfer">
+    </label>
+    <input type="file" id="proofFile" accept="image/*" style="display:none" onchange="onProof(this)">
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <button class="btn btn-primary" id="payBtn" onclick="markTransferred()">Saya Sudah Transfer</button>
+      <div class="hintline" style="text-align:center">Panitia verifikasi maksimal 1×24 jam pada hari kerja.</div>
+    </div>
+  </section>
+
+  <!-- ================= STATUS ================= -->
+  <section class="screen" id="s-status">
+    <div class="qhead">
+      <button class="iconbtn" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      </button>
+      <div style="flex:1"><div class="h3">Status Pendaftaran</div></div>
+      <span class="badge" id="stBadge">—</span>
+    </div>
+
+    <div class="receipt" style="border-style:solid;border-color:#DDE5EE">
+      <div class="rrow"><span>Peserta</span><span id="stName">—</span></div>
+      <div class="rrow"><span>Sekolah</span><span id="stSchool">—</span></div>
+      <div class="rrow"><span>Kategori</span><span id="stCat">—</span></div>
+      <div class="rrow"><span>Nominal</span><span id="stAmount">—</span></div>
+    </div>
+
+    <div class="receipt">
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div id="codeBlock" style="display:none">
+      <div class="tiny" style="margin-bottom:8px">Kode peserta</div>
+      <div class="codebox" id="codeValue">—</div>
+      <div class="hintline" style="text-align:center;margin-top:8px">Simpan kode ini. Dipakai untuk masuk ujian.</div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="foot" id="statusActions"></div>
+  </section>
+
+  <!-- ================= LOGIN KODE ================= -->
+  <section class="screen" id="s-login">
+    <div class="qhead">
+      <button class="iconbtn" onclick="go('event')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="flex:1"><div class="h3">Masuk Ujian</div></div>
+    </div>
+
+    <div style="margin-top:8px">
+      <div class="h2">Masukkan kode peserta</div>
+      <div class="sub" style="margin-top:6px">Kode ada di kartu peserta atau pesan WhatsApp dari panitia.</div>
+    </div>
+
+    <input class="inp" id="codeInput" placeholder="Contoh: K7M2QP" maxlength="6"
+      style="text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:26px;letter-spacing:8px;text-transform:uppercase;min-height:66px"
+      onkeydown="if(event.key==='Enter')doLogin()"
+      oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+
+    <div class="hintline">Huruf yang mirip sudah dihilangkan (0/O, 1/I/L) supaya tidak salah ketik.</div>
+    <div class="hintline" id="loginHint" style="color:var(--blue-deep)"></div>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <button class="btn btn-primary" onclick="doLogin()">Masuk</button>
+      <div class="hintline" style="text-align:center;cursor:pointer" onclick="go('event')">Belum punya kode? Daftar dulu.</div>
+    </div>
+  </section>
+
+  <!-- ================= SELESAI (MODE LOMBA) ================= -->
+  <section class="screen" id="s-done">
+    <div class="spacer"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+      <div style="width:84px;height:84px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center">
+        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#46A302" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </div>
+      <div class="h1">Jawaban Terkirim!</div>
+      <div class="sub" style="max-width:300px">Terima kasih sudah mengerjakan. Jawabanmu sudah tersimpan di server panitia.</div>
+    </div>
+
+    <div class="receipt" style="margin-top:6px">
+      <div class="rrow"><span>Peserta</span><span id="doneName">—</span></div>
+      <div class="rrow"><span>Kategori</span><span id="doneCat">—</span></div>
+      <div class="rrow"><span>Soal dijawab</span><span id="doneCount">—</span></div>
+      <div class="rrow"><span>Waktu</span><span id="doneTime">—</span></div>
+    </div>
+
+    <div class="row" style="gap:8px;background:var(--blue-pale);border:2px solid #D6EDFB;border-radius:14px;padding:11px 13px;align-items:flex-start">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="#0B6FC2" style="flex:none;margin-top:1px"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+      <div style="font-size:11.5px;font-weight:800;color:#3F6B8C;line-height:1.5">
+        Hasil dan peringkat <b>tidak ditampilkan sekarang</b>. Pengumuman resmi maksimal
+        2–3 minggu setelah lomba, sesuai ketentuan panitia.
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="foot">
+      <button class="btn btn-ghost" onclick="goSite()">Kembali ke Dashboard</button>
+    </div>
+  </section>
+
+  <!-- ================= PARENT SHEET ================= -->
+  <div class="overlay" id="parentOverlay" onclick="if(event.target===this)closeParent()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div>
+        <div class="h2">Persetujuan Orang Tua</div>
+        <div class="sub" style="margin-top:4px">Bagian ini untuk orang tua/wali, bukan anak.</div>
+      </div>
+      <div class="consent">
+        <b>Data yang kami ambil:</b> nama, sekolah, kelas, dan jawaban ujian.<br><br>
+        <b>Kamera (jika aktif):</b> hanya foto kehadiran sesekali, bukan rekaman video.
+        Foto disimpan terenkripsi dan dihapus otomatis setelah 14 hari.<br><br>
+        <b>Tidak dibagikan</b> ke pihak lain dan tidak ditampilkan publik.
+      </div>
+      <div class="switchrow">
+        <div class="b">
+          <div class="t">Presensi kamera</div>
+          <div class="s">Opsional. Bisa dimatikan tanpa memengaruhi nilai.</div>
+        </div>
+        <button class="sw" id="swCam" onclick="toggleCamConsent()"></button>
+      </div>
+      <button class="btn btn-primary" onclick="saveConsent()">Saya Setuju &amp; Simpan</button>
+      <button class="btn btn-ghost" onclick="closeParent()">Nanti Saja</button>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- hitung mundur sebelum ujian -->
+<div class="countdown-overlay" id="cdOverlay">
+  <div>
+    <div class="lbl">Ujian dimulai</div>
+    <div class="num" id="cdNum">3</div>
+  </div>
+</div>
+
+<script src="store.js"></script>
+<script>
+/* =========================================================
+   OSM PROTOTYPE — mode latihan (instant feedback)
+   Catatan: timer di sini display-only. Di produksi, waktu
+   dihitung server; klien hanya menerima remaining_ms.
+   ========================================================= */
+
+const ART = {
+  cat:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="74" rx="27" ry="19" fill="#FFB74D"/><path d="M29 27 L31 9 L46 21 Z" fill="#FFCC80"/><path d="M71 27 L69 9 L54 21 Z" fill="#FFCC80"/><circle cx="50" cy="42" r="23" fill="#FFCC80"/><circle cx="41" cy="40" r="3.4" fill="#3C3C3C"/><circle cx="59" cy="40" r="3.4" fill="#3C3C3C"/><path d="M46 49q4 4 8 0" stroke="#3C3C3C" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M50 46v3" stroke="#E08A3C" stroke-width="2.4" stroke-linecap="round"/><path d="M33 44l-9-2M33 49l-9 2M67 44l9-2M67 49l9 2" stroke="#D9A05B" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  rock:`<svg viewBox="0 0 100 100"><path d="M22 80q-8-22 12-34 14-9 34-2 16 6 14 24-1 12-14 12z" fill="#B0BEC5"/><path d="M34 46q10-9 26-4-6 10-8 20-12 2-18-16z" fill="#CFD8DC"/><path d="M22 80h58" stroke="#90A4AE" stroke-width="2"/></svg>`,
+  table:`<svg viewBox="0 0 100 100"><rect x="16" y="38" width="68" height="12" rx="4" fill="#A1663A"/><rect x="22" y="50" width="8" height="34" rx="3" fill="#8B5227"/><rect x="70" y="50" width="8" height="34" rx="3" fill="#8B5227"/><rect x="16" y="34" width="68" height="7" rx="3.5" fill="#C1864F"/></svg>`,
+  ball:`<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="27" fill="#42A5F5"/><path d="M50 25q13 13 0 27-13 14 0 27" stroke="#fff" stroke-width="4" fill="none"/><path d="M23 52h54" stroke="#fff" stroke-width="4"/><circle cx="50" cy="52" r="27" fill="none" stroke="#1E88E5" stroke-width="3"/></svg>`,
+  apples3:`<svg viewBox="0 0 200 100"><g><circle cx="46" cy="62" r="21" fill="#FF5252"/><path d="M46 41q0-10 8-14" stroke="#8D6E63" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="30" rx="9" ry="5" fill="#66BB6A" transform="rotate(-18 58 30)"/><circle cx="39" cy="56" r="4" fill="#fff" opacity=".65"/></g><g><circle cx="100" cy="62" r="21" fill="#FF5252"/><path d="M100 41q0-10 8-14" stroke="#8D6E63" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="112" cy="30" rx="9" ry="5" fill="#66BB6A" transform="rotate(-18 112 30)"/><circle cx="93" cy="56" r="4" fill="#fff" opacity=".65"/></g><g><circle cx="154" cy="62" r="21" fill="#FF5252"/><path d="M154 41q0-10 8-14" stroke="#8D6E63" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="166" cy="30" rx="9" ry="5" fill="#66BB6A" transform="rotate(-18 166 30)"/><circle cx="147" cy="56" r="4" fill="#fff" opacity=".65"/></g></svg>`,
+  circle:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#42A5F5"/></svg>`,
+  square:`<svg viewBox="0 0 100 100"><rect x="21" y="21" width="58" height="58" rx="6" fill="#FFB74D"/></svg>`,
+  triangle:`<svg viewBox="0 0 100 100"><path d="M50 18 L84 80 H16 Z" fill="#66BB6A"/></svg>`,
+  star:`<svg viewBox="0 0 100 100"><path d="M50 14l10.6 22.6 24.4 3.2-17.8 16.6 4.4 24.2L50 69.2 28.4 80.6l4.4-24.2L15 39.8l24.4-3.2z" fill="#FFC800"/></svg>`,
+  bird:`<svg viewBox="0 0 100 100"><ellipse cx="52" cy="58" rx="26" ry="20" fill="#42A5F5"/><path d="M30 56q-16 2-22 14 14 4 24-4z" fill="#1E88E5"/><path d="M40 66q10 12 24 4" stroke="#1E88E5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="64" cy="48" r="13" fill="#64B5F6"/><circle cx="68" cy="46" r="3" fill="#fff"/><circle cx="69" cy="46" r="1.6" fill="#263238"/><path d="M77 50l11 4-11 5z" fill="#FFA726"/></svg>`,
+  fish:`<svg viewBox="0 0 100 100"><ellipse cx="48" cy="54" rx="26" ry="18" fill="#FFA726"/><path d="M74 54l18-12v24z" fill="#FB8C00"/><path d="M40 38q8-10 18-8" stroke="#FB8C00" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="34" cy="49" r="3.4" fill="#fff"/><circle cx="33" cy="49" r="1.7" fill="#263238"/><path d="M22 38q6 6 0 12" stroke="#FB8C00" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  cow:`<svg viewBox="0 0 100 100"><rect x="18" y="44" width="52" height="30" rx="10" fill="#F5F5F5" stroke="#CFD8DC" stroke-width="2"/><circle cx="30" cy="58" r="6" fill="#B0BEC5"/><circle cx="50" cy="52" r="5" fill="#B0BEC5"/><circle cx="70" cy="46" r="15" fill="#F5F5F5" stroke="#CFD8DC" stroke-width="2"/><ellipse cx="62" cy="36" rx="5" ry="3" fill="#FFCC80" transform="rotate(-25 62 36)"/><ellipse cx="78" cy="36" rx="5" ry="3" fill="#FFCC80" transform="rotate(25 78 36)"/><ellipse cx="70" cy="52" rx="7" ry="5" fill="#FFCCBC"/><circle cx="65" cy="44" r="2.2" fill="#263238"/><circle cx="75" cy="44" r="2.2" fill="#263238"/><rect x="24" y="72" width="6" height="12" rx="3" fill="#F5F5F5" stroke="#CFD8DC" stroke-width="2"/><rect x="56" y="72" width="6" height="12" rx="3" fill="#F5F5F5" stroke="#CFD8DC" stroke-width="2"/></svg>`,
+  snake:`<svg viewBox="0 0 100 100"><path d="M18 74q0-16 18-16h18q18 0 18-16 0-12-14-12" stroke="#66BB6A" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M18 74q0-16 18-16h18q18 0 18-16 0-12-14-12" stroke="#81C784" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="57" cy="30" r="2.2" fill="#263238"/><path d="M62 34l6 4" stroke="#E53935" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  elephant:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="28" ry="22" fill="#90A4AE"/><circle cx="50" cy="40" r="18" fill="#B0BEC5"/><ellipse cx="33" cy="42" rx="9" ry="12" fill="#CFD8DC"/><ellipse cx="67" cy="42" rx="9" ry="12" fill="#CFD8DC"/><path d="M52 52q-4 16 4 26" stroke="#B0BEC5" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="42" cy="36" r="2.6" fill="#263238"/><circle cx="58" cy="36" r="2.6" fill="#263238"/><rect x="30" y="74" width="8" height="14" rx="4" fill="#90A4AE"/><rect x="60" y="74" width="8" height="14" rx="4" fill="#90A4AE"/></svg>`,
+  ant:`<svg viewBox="0 0 100 100"><circle cx="30" cy="58" r="12" fill="#5D4037"/><circle cx="50" cy="54" r="9" fill="#795548"/><circle cx="68" cy="52" r="7" fill="#5D4037"/><path d="M24 48l-8-10M28 46l-2-14M40 44l-4-12M56 44l6-11M62 42l10-8M66 52l12-4M64 60l10 6M54 62l6 8M44 62l2 10" stroke="#3E2723" stroke-width="2.2" stroke-linecap="round"/><path d="M62 50q8-4 10-12" stroke="#3E2723" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+};
+
+const QUESTIONS = [
+  { id:'q1', prompt:'Mana yang termasuk benda hidup?', audio:'Mana yang termasuk benda hidup?',
+    art:null,
+    options:[{id:'a',label:'Kucing',art:'cat'},{id:'b',label:'Batu',art:'rock'},{id:'c',label:'Meja',art:'table'},{id:'d',label:'Bola',art:'ball'}],
+    correct:'a', why:'Kucing bisa makan, bergerak, dan bernapas. Batu, meja, dan bola tidak bisa.' },
+  { id:'q2', prompt:'Ada berapa banyak apel?', audio:'Ada berapa banyak apel?',
+    art:'apples3',
+    options:[{id:'a',num:2},{id:'b',num:3},{id:'c',num:4},{id:'d',num:5}],
+    correct:'b', why:'Ada 3 apel. Ayo hitung: satu, dua, tiga.' },
+  { id:'q3', prompt:'Mana yang bentuknya bulat?', audio:'Mana yang bentuknya bulat?',
+    art:null,
+    options:[{id:'a',label:'Kotak',art:'square'},{id:'b',label:'Segitiga',art:'triangle'},{id:'c',label:'Bulat',art:'circle'},{id:'d',label:'Bintang',art:'star'}],
+    correct:'c', why:'Lingkaran itu bulat, tidak punya sudut.' },
+  { id:'q4', prompt:'Hewan mana yang bisa terbang?', audio:'Hewan mana yang bisa terbang?',
+    art:null,
+    options:[{id:'a',label:'Ikan',art:'fish'},{id:'b',label:'Burung',art:'bird'},{id:'c',label:'Sapi',art:'cow'},{id:'d',label:'Ular',art:'snake'}],
+    correct:'b', why:'Burung punya sayap, jadi bisa terbang.' },
+  { id:'q5', prompt:'Mana hewan yang paling besar?', audio:'Mana hewan yang paling besar?',
+    art:null,
+    options:[{id:'a',label:'Semut',art:'ant'},{id:'b',label:'Burung',art:'bird'},{id:'c',label:'Gajah',art:'elephant'},{id:'d',label:'Ikan',art:'fish'}],
+    correct:'c', why:'Gajah adalah hewan darat terbesar di antara pilihan ini.' }
+];
+
+const CATS = {
+  TK:{ name:'Taman Kanak-kanak', minutes:20, badge:'TK' },
+  SD1:{ name:'SD Kelas 1', minutes:25, badge:'SD 1' }
+};
+
+const state = {
+  screen:'home', cat:'TK', i:0, selected:null, checked:false,
+  answers:{}, results:[], startedAt:0, timeLeft:0, timerId:null,
+  camConsent:false, camStream:null, spokenOnce:false,
+  mode:'practice', reg:null, childId:null, preStep:1
+};
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- navigation ---------- */
+function go(screen){
+  if(screen !== 'pre' && screen !== 'quiz'){
+    stopCamera();
+    stopAudio();
+  }
+  state.screen = screen;
+  $$('.screen').forEach(el=>el.classList.remove('active'));
+  $('#s-'+screen).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startCategory(cat, mode){
+  state.mode = mode || 'practice';
+  state.cat = cat;
+  state.preStep = (state.mode === 'official') ? 1 : 2;
+  const official = state.mode === 'official';
+
+  $('#pre-title').textContent = CATS[cat].name;
+  $('#pre-badge').textContent = official ? 'Mode Lomba' : 'Mode Latihan';
+  $('#pre-badge').style.background = official ? '#FFF3D1' : '';
+  $('#pre-badge').style.color = official ? '#8A6400' : '';
+
+  const agree = $('#agreeRules');
+  if(agree) agree.checked = false;
+
+  state.timeLeft = CATS[cat].minutes * 60;
+  renderPre();
+  go('pre');
+}
+
+/* ---------- pembukaan ujian: 3 tahap ---------- */
+function renderPre(){
+  const step = state.preStep;
+  const official = state.mode === 'official';
+
+  $('#preRules').style.display  = step === 1 ? '' : 'none';
+  $('#preDevice').style.display = step === 2 ? '' : 'none';
+  $('#preReady').style.display  = step === 3 ? '' : 'none';
+
+  const dots = $('#preDots').children;
+  for(let i = 0; i < dots.length; i++){
+    dots[i].className = (i + 1 < step) ? 'done' : ((i + 1 === step) ? 'on' : '');
+  }
+
+  const btn = $('#preBtn');
+  if(step === 1){
+    const agree = $('#agreeRules');
+    btn.textContent = 'Saya Mengerti, Lanjut';
+    btn.disabled = !(agree && agree.checked);
+    $('#pre-hint').textContent = 'Baca tata tertib sampai selesai.';
+  } else if(step === 2){
+    btn.textContent = 'Lanjut';
+    btn.disabled = false;
+    $('#pre-hint').textContent = 'Coba suara dulu, lalu lanjut.';
+    checkNet();
+  } else {
+    btn.textContent = official ? 'Mulai Ujian' : 'Mulai Latihan';
+    btn.disabled = false;
+    $('#pre-hint').textContent = official ? 'Waktu berjalan otomatis setelah dimulai.' : '';
+    fillReady();
+  }
+}
+
+function checkNet(){
+  const on = navigator.onLine;
+  const st = $('#st-net'), t = $('#netText');
+  if(!st) return;
+  st.className = 'state ' + (on ? 'ok' : 'warn');
+  st.textContent = on ? 'Online' : 'Offline';
+  if(t) t.textContent = on
+    ? 'Koneksi terdeteksi. Jawaban tetap aman walau sempat terputus.'
+    : 'Kamu sedang offline. Sambungkan internet dulu.';
+}
+
+function fillReady(){
+  const reg = state.reg;
+  const sess = (reg && window.Store) ? Store.sessionById(reg.sessionId) : null;
+
+  $('#rdKicker').textContent = state.mode === 'official' ? 'Lomba resmi' : 'Latihan';
+  $('#rdName').textContent = reg ? reg.childName : 'Peserta Tamu';
+  $('#rdMeta').textContent = (reg ? reg.school + ' · ' : '') +
+    (sess ? sess.label + ' · ' + sess.time : 'Latihan bebas');
+  $('#rdQ').textContent = QUESTIONS.length;
+  $('#rdT').textContent = CATS[state.cat].minutes + ':00';
+  $('#rdC').textContent = state.cat === 'TK' ? 'TK/RA' : 'SD 1';
+}
+
+function preNext(){
+  if(state.preStep === 1){
+    const agree = $('#agreeRules');
+    if(!agree || !agree.checked) return;
+    state.preStep = 2;
+    renderPre();
+    return;
+  }
+  if(state.preStep === 2){
+    state.preStep = 3;
+    renderPre();
+    return;
+  }
+  launchCountdown();
+}
+
+function preBack(){
+  if(state.preStep > 1){
+    state.preStep--;
+    if(state.preStep === 1) stopCamera();
+    renderPre();
+  } else {
+    go('home');
+  }
+}
+
+function launchCountdown(){
+  const ov = $('#cdOverlay'), num = $('#cdNum');
+  if(!ov || !num){ beginExam(); return; }
+
+  let n = 3;
+  ov.classList.add('show');
+  num.textContent = n;
+  num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
+  tone(true);
+
+  const step = () => {
+    n--;
+    if(n <= 0){
+      ov.classList.remove('show');
+      beginExam();
+      return;
+    }
+    num.textContent = n;
+    num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
+    tone(false);
+    setTimeout(step, 900);
+  };
+  setTimeout(step, 900);
+}
+
+function beginExam(){
+  if(state.mode === 'official'){
+    const ev = window.Store ? Store.event() : { open: true };
+    if(!ev.open){
+      toast('Ujian belum dibuka oleh panitia.');
+      return;
+    }
+    if(state.reg && Store.attemptByReg(state.reg.id)){
+      toast('Ujian untuk kode ini sudah dikumpulkan.');
+      return;
+    }
+  }
+  state.i = 0; state.answers = {}; state.results = [];
+  state.selected = null; state.checked = false; state.spokenOnce = false;
+  state.startedAt = Date.now();
+  state.timeLeft = CATS[state.cat].minutes * 60;
+  go('quiz');
+  renderQuestion();
+  startTimer();
+  if(!state.spokenOnce){
+    state.spokenOnce = true;
+    setTimeout(()=>readQuestion(), 700);
+  }
+}
+
+/* ---------- timer (display only) ---------- */
+function startTimer(){
+  clearInterval(state.timerId);
+  state.timerId = setInterval(()=>{
+    if(state.screen !== 'quiz') return;
+    state.timeLeft = Math.max(0, state.timeLeft - 1);
+    renderTimer();
+    if(state.timeLeft === 0){
+      clearInterval(state.timerId);
+      toast('Waktu habis. Jawaban dikirim otomatis.');
+      if(state.mode === 'official') submitOfficial();
+      else finish();
+    }
+  }, 1000);
+  renderTimer();
+}
+function renderTimer(){
+  const m = String(Math.floor(state.timeLeft/60)).padStart(2,'0');
+  const s = String(state.timeLeft%60).padStart(2,'0');
+  const el = $('#timer');
+  el.textContent = m+':'+s;
+  el.classList.toggle('low', state.timeLeft <= 300);
+}
+
+/* ---------- render ---------- */
+function renderDots(){
+  $('#dots').innerHTML = QUESTIONS.map((_,idx)=>{
+    const cls = idx < state.i ? 'done' : (idx === state.i ? 'now' : '');
+    return `<span class="dot ${cls}"></span>`;
+  }).join('');
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[state.i];
+  state.selected = null;
+  state.checked = false;
+
+  $('#saved').classList.remove('show');
+  $('#savewait').textContent = '';
+  $('#feedback').classList.remove('show','good','bad');
+  $('#checkBtn').disabled = true;
+  $('#checkBtn').textContent = state.mode === 'official' ? 'Lanjut' : 'Periksa';
+
+  renderDots();
+  renderTimer();
+
+  $('#qart').innerHTML = q.art ? ART[q.art] : '';
+  $('#qart').style.display = q.art ? 'grid' : 'none';
+  $('#qtext').textContent = q.prompt;
+  $('#qtext').classList.toggle('small', !!q.art || q.prompt.length > 26);
+
+  $('#opts').innerHTML = q.options.map(o=>{
+    if(o.num) return `<button class="opt" data-id="${o.id}">
+        <div class="opt-num">${o.num}</div>
+        <div class="dotsrow">${'<i></i>'.repeat(o.num)}</div>
+      </button>`;
+    return `<button class="opt" data-id="${o.id}">
+        <div class="opt-art">${ART[o.art]}</div>
+        <span class="opt-label">${o.label}</span>
+      </button>`;
+  }).join('');
+
+  $$('#opts .opt').forEach(el=>el.addEventListener('click', ()=>selectOption(el.dataset.id)));
+
+  // pulse the speaker until first play on this attempt
+  $('#speakBtn').classList.toggle('pulse', !state.spokenOnce);
+}
+
+function selectOption(id){
+  if(state.checked) return;
+  state.selected = id;
+  $$('#opts .opt').forEach(el=>el.classList.toggle('sel', el.dataset.id === id));
+  $('#checkBtn').disabled = false;
+  playOptionAudio(QUESTIONS[state.i], id);
+  // autosave simulation (di produksi: POST /attempts/:id/answers)
+  setTimeout(()=>{
+    $('#savewait').textContent = '';
+    $('#saved').classList.add('show');
+  }, 350);
+}
+
+function checkAnswer(){
+  if(state.checked || !state.selected) return;
+  state.checked = true;
+  const q = QUESTIONS[state.i];
+  const ok = state.selected === q.correct;
+
+  state.answers[q.id] = state.selected;
+  state.results.push({ q, picked:state.selected, ok });
+
+  $$('#opts .opt').forEach(el=>{
+    const id = el.dataset.id;
+    if(id === q.correct) el.classList.add('correct');
+    else if(id === state.selected) el.classList.add('wrong');
+    else el.classList.add('dim');
+  });
+
+  const fb = $('#feedback');
+  fb.classList.add('show', ok ? 'good' : 'bad');
+  $('#fbTitle').innerHTML = ok
+    ? `<span class="bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span> Hebat!`
+    : `<span class="bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span> Belum tepat`;
+  $('#fbBody').innerHTML = ok ? q.why : `<b>Jawaban benar:</b> ${correctLabel(q)}<br>${q.why}`;
+  $('#nextBtn').textContent = state.i === QUESTIONS.length-1 ? 'Lihat Hasil' : 'Lanjut';
+  $('#checkBtn').disabled = true;
+
+  tone(ok);
+  playFile(ok ? 'audio/benar.mp3' : 'audio/salah.mp3', {
+    fallback: ok ? 'Hebat!' : 'Belum tepat.'
+  });
+}
+
+function correctLabel(q){
+  const o = q.options.find(o=>o.id===q.correct);
+  return o.label || String(o.num);
+}
+
+function nextQuestion(){
+  stopSpeak();
+  if(state.i < QUESTIONS.length - 1){
+    state.i++;
+    renderQuestion();
+    readQuestion();
+  } else {
+    finish();
+  }
+}
+
+/* ---------- finish ---------- */
+function finish(){
+  clearInterval(state.timerId);
+  stopSpeak();
+  const total = QUESTIONS.length;
+  const right = state.results.filter(r=>r.ok).length;
+  const starsN = Math.max(1, Math.round((right/total)*3));
+
+  // simpan riwayat try out
+  if(window.Store && state.mode === 'practice'){
+    Store.addTryout({
+      id: 't' + Date.now(),
+      category: state.cat,
+      correct: right,
+      total: total,
+      ms: Date.now() - state.startedAt,
+      at: Date.now(),
+      childId: state.childId || null
+    });
+  }
+
+  $('#stars').innerHTML = [0,1,2].map(i=>{
+    const on = i < starsN;
+    return `<svg viewBox="0 0 24 24" fill="${on?'#FFC800':'#E3EAF1'}"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>`;
+  }).join('');
+
+  $('#scoreBig').textContent = `${right}/${total}`;
+  $('#scoreSub').textContent = right === total ? 'Sempurna! Semua benar 🎉' : `${right} soal benar dari ${total}`;
+
+  const spent = Math.round((Date.now()-state.startedAt)/1000);
+  $('#timeBadge').textContent = `⏱ ${Math.floor(spent/60)}:${String(spent%60).padStart(2,'0')}`;
+  $('#catBadge').textContent = CATS[state.cat].badge;
+
+  $('#review').innerHTML = state.results.map((r,idx)=>`
+    <div class="rv">
+      <div class="n ${r.ok?'g':'r'}">${idx+1}</div>
+      <div class="q">${r.q.prompt}<br><span style="color:${r.ok?'#3C8A00':'#E63939'};font-weight:800">
+        ${r.ok ? 'Benar' : 'Jawaban: ' + correctLabel(r.q)}</span></div>
+    </div>`).join('');
+
+  go('result');
+}
+
+function restart(){
+  beginExam();
+}
+
+/* ---------- audio ----------
+   Utama: MP3 ter-cache di /audio (Google/Edge neural voice, sudah di-generate).
+   Cadangan: Web Speech API kalau MP3 gagal dimuat.
+   Alasan: banyak device (Chromium Linux, Android murah) tidak punya voice id-ID.
+------------------------------------------------------------ */
+const player = new Audio();
+player.preload = 'auto';
+let audioSeq = 0;
+
+function setVoiceState(kind, label, title){
+  const el = $('#st-voice');
+  if(!el) return;
+  el.className = 'state ' + kind;
+  el.textContent = label;
+  if(title) el.title = title;
+}
+
+function stopAudio(){
+  audioSeq++;
+  try { player.pause(); player.currentTime = 0; } catch(e){}
+  const b = $('#speakBtn');
+  if(b) b.classList.remove('playing','pulse');
+}
+
+function playFile(src, opts){
+  opts = opts || {};
+  const seq = ++audioSeq;
+  try { player.pause(); player.currentTime = 0; } catch(e){}
+  player.src = src;
+
+  player.onended = () => {
+    if(seq !== audioSeq) return;
+    if(opts.q) $('#speakBtn').classList.remove('playing','pulse');
+    if(opts.onEnd) opts.onEnd();
+  };
+  player.onerror = () => {
+    if(seq !== audioSeq) return;
+    if(opts.q) $('#speakBtn').classList.remove('playing');
+    if(opts.onError) opts.onError();
+    if(opts.fallback) speakTTS(opts.fallback);
+  };
+
+  if(opts.q) $('#speakBtn').classList.add('playing');
+
+  const p = player.play();
+  if(p && p.catch) p.catch(() => {
+    if(seq !== audioSeq) return;
+    if(opts.q) $('#speakBtn').classList.remove('playing');
+    if(opts.fallback) speakTTS(opts.fallback);
+  });
+}
+
+/* --- cadangan: Web Speech API --- */
+const synth = window.speechSynthesis || null;
+let voices = [];
+function loadVoices(){
+  if(!synth) return;
+  voices = synth.getVoices() || [];
+}
+if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+
+function pickVoice(){
+  return voices.find(v=>/^id[-_]?ID/i.test(v.lang))
+      || voices.find(v=>/indonesia/i.test(v.name))
+      || voices.find(v=>/^ms|^en/i.test(v.lang))
+      || voices[0] || null;
+}
+
+let speakSeq = 0;
+function speakTTS(text, rate){
+  if(!synth) return false;
+  const seq = ++speakSeq;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice();
+  if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = 'id-ID'; }
+  u.rate = rate || 0.94;
+  u.pitch = 1.04;
+  u.onstart = ()=>{ if(seq === speakSeq) $('#speakBtn').classList.add('playing'); };
+  u.onend = ()=>{
+    if(seq !== speakSeq) return;
+    $('#speakBtn').classList.remove('playing','pulse');
+  };
+  u.onerror = ()=>{ if(seq === speakSeq) $('#speakBtn').classList.remove('playing'); };
+  synth.speak(u);
+  return true;
+}
+
+function readQuestion(){
+  const q = QUESTIONS[state.i];
+  $('#speakBtn').classList.remove('pulse');
+  playFile('audio/' + q.id + '.mp3', {
+    q: true,
+    fallback: q.audio || q.prompt
+  });
+}
+
+function playOptionAudio(q, optId){
+  playFile('audio/' + q.id + optId + '.mp3', {});
+}
+
+function stopSpeak(){ stopAudio(); }
+
+function testVoice(){
+  playFile('audio/intro.mp3', {
+    fallback: 'Halo! Ayo kita mulai latihan sains. Semangat!',
+    onError: () => {
+      setVoiceState('warn', 'Gagal');
+      $('#pre-hint').textContent = 'Suara gagal dimuat. Coba tekan lagi.';
+    },
+    onEnd: () => {
+      $('#pre-hint').textContent = 'Suara siap. Kamu bisa mulai.';
+    }
+  });
+  setVoiceState('ok', 'Siap');
+  $('#pre-hint').textContent = 'Memutar contoh suara…';
+}
+
+/* probe: pastikan file audio benar-benar ada */
+(function probeAudio(){
+  const p = new Audio('audio/q1.mp3');
+  p.addEventListener('canplaythrough', ()=> setVoiceState('ok', 'Siap'), { once:true });
+  p.addEventListener('error', ()=> setVoiceState('warn', 'Gagal'), { once:true });
+  p.load();
+})();
+
+/* ---------- sound effects ---------- */
+let ac = null;
+function tone(ok){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+    const notes = ok ? [660, 880] : [300, 210];
+    notes.forEach((f,i)=>{
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ac.currentTime + i*0.11);
+      g.gain.exponentialRampToValueAtTime(0.14, ac.currentTime + i*0.11 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + i*0.11 + 0.18);
+      o.connect(g); g.connect(ac.destination);
+      o.start(ac.currentTime + i*0.11); o.stop(ac.currentTime + i*0.11 + 0.2);
+    });
+  }catch(e){}
+}
+
+/* ---------- camera (Tier 1 presensi) ---------- */
+async function askCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('Kamera tidak tersedia di browser ini.');
+    return;
+  }
+  if(state.camStream){
+    toast('Kamera sudah aktif.');
+    return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:640, height:360 }, audio:false });
+    state.camStream = stream;
+    const v = $('#cam');
+    v.srcObject = stream; v.classList.add('on'); v.play();
+    $('#camph').style.display = 'none';
+    $('#camrec').classList.add('on');
+    setCamState('ok', 'Aktif');
+    toast('Kamera aktif. Foto diambil sesekali, bukan rekaman.');
+  }catch(err){
+    setCamState('warn', 'Ditolak');
+    toast('Izin kamera ditolak. Kamu tetap bisa ikut ujian.');
+  }
+}
+
+function setCamState(kind, label){
+  const el = $('#st-cam');
+  if(!el) return;
+  el.className = 'state ' + kind;
+  el.textContent = label;
+}
+
+/* Matikan kamera total: hentikan track, lepas dari <video>, reset UI.
+   Dipanggil setiap keluar dari layar persiapan/ujian. */
+function stopCamera(){
+  if(state.camStream){
+    state.camStream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} });
+    state.camStream = null;
+  }
+  const v = $('#cam');
+  if(v){
+    try { v.pause(); } catch(e){}
+    v.srcObject = null;
+    v.classList.remove('on');
+  }
+  const ph = $('#camph'); if(ph) ph.style.display = '';
+  const rec = $('#camrec'); if(rec) rec.classList.remove('on');
+  setCamState('off', '—');
+}
+
+window.addEventListener('pagehide', () => {
+  stopCamera();
+  stopAudio();
+});
+
+/* ---------- parent sheet ---------- */
+function openParent(){ $('#parentOverlay').classList.add('show'); }
+function closeParent(){ $('#parentOverlay').classList.remove('show'); }
+function toggleCamConsent(){
+  state.camConsent = !state.camConsent;
+  $('#swCam').classList.toggle('on', state.camConsent);
+}
+function saveConsent(){
+  closeParent();
+  toast(state.camConsent ? 'Persetujuan disimpan. Presensi kamera aktif.' : 'Persetujuan disimpan tanpa kamera.');
+}
+
+/* ---------- exit confirm ---------- */
+function confirmExit(){
+  if(confirm('Keluar dari latihan? Jawaban yang sudah dikerjakan tetap tersimpan.')){
+    stopSpeak();
+    clearInterval(state.timerId);
+    go('home');
+  }
+}
+
+/* =========================================================
+   MODE LOMBA — alur daftar, bayar manual, verifikasi, ujian
+   Pembayaran: manual transfer + upload bukti.
+   Midtrans nanti tinggal ganti layar s-pay dengan snap/redirect.
+   ========================================================= */
+
+function rupiah(n){ return 'Rp' + Number(n).toLocaleString('id-ID'); }
+
+function openEvent(){ go('event'); }
+function openLogin(){
+  const hint = $('#loginHint');
+  hint.textContent = (state.reg && state.reg.code)
+    ? 'Kode peserta kamu: ' + state.reg.code
+    : '';
+  $('#codeInput').value = '';
+  go('login');
+}
+
+function goReg(){
+  go('reg');
+  if(!state.reg) return;
+  $('#fName').value = state.reg.name || '';
+  $('#fSchool').value = state.reg.school || '';
+  $('#fCat').value = state.reg.cat || 'TK';
+  $('#fParent').value = state.reg.parent || '';
+  $('#fWa').value = state.reg.wa || '';
+}
+
+function submitReg(){
+  const name   = $('#fName').value.trim();
+  const school = $('#fSchool').value.trim();
+  const cat    = $('#fCat').value;
+  const parent = $('#fParent').value.trim();
+  const wa     = $('#fWa').value.trim();
+
+  if(!name){ toast('Isi nama anak dulu ya.'); $('#fName').focus(); return; }
+  if(!school){ toast('Isi nama sekolah.'); $('#fSchool').focus(); return; }
+  if(!parent){ toast('Isi nama orang tua / wali.'); $('#fParent').focus(); return; }
+  if(wa.replace(/\D/g,'').length < 9){ toast('Nomor WhatsApp belum lengkap.'); $('#fWa').focus(); return; }
+
+  const uniq = 100 + Math.floor(Math.random()*900);
+  state.reg = {
+    name, school, cat, parent, wa,
+    uniq, amount: 20000 + uniq,
+    status: 'new', code: null, proof: false
+  };
+  renderPay();
+  go('pay');
+}
+
+function renderPay(){
+  $('#payAmount').textContent = rupiah(state.reg.amount);
+  state.reg.proof = false;
+  const img = $('#proofPreview');
+  img.style.display = 'none'; img.removeAttribute('src');
+  $('#dropTitle').textContent = 'Upload bukti transfer';
+  $('#dropSub').textContent = 'Foto / screenshot struk · JPG atau PNG';
+  $('#proofFile').value = '';
+}
+
+function onProof(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  if(!state.reg){ toast('Mulai dari pendaftaran dulu ya.'); return; }
+  if(f.size > 5*1024*1024){ toast('Ukuran file maksimal 5 MB.'); input.value = ''; return; }
+  state.reg.proof = true;
+  const img = $('#proofPreview');
+  img.src = URL.createObjectURL(f);
+  img.style.display = 'block';
+  $('#dropTitle').textContent = 'Bukti terupload';
+  $('#dropSub').textContent = f.name + ' · ' + Math.round(f.size/1024) + ' KB';
+  toast('Bukti diterima. Tekan "Saya Sudah Transfer".');
+}
+
+function markTransferred(){
+  if(!state.reg){ go('event'); return; }
+  if(state.reg.status === 'verified'){
+    renderStatus(); go('status');
+    toast('Pendaftaran ini sudah terverifikasi.');
+    return;
+  }
+  if(!state.reg.proof){ toast('Upload bukti transfer dulu ya.'); return; }
+  state.reg.status = 'review';
+  renderStatus();
+  go('status');
+  toast('Bukti terkirim. Menunggu verifikasi panitia.');
+}
+
+function renderStatus(){
+  const r = state.reg;
+  if(!r){ go('event'); return; }
+
+  const catName = { TK:'A — TK/RA', SD1:'B — SD Kelas 1' }[r.cat] || '—';
+  $('#stName').textContent = r.name;
+  $('#stSchool').textContent = r.school;
+  $('#stCat').textContent = catName;
+  $('#stAmount').textContent = rupiah(r.amount);
+
+  const badge = $('#stBadge');
+  if(r.status === 'verified'){
+    badge.textContent = 'Terverifikasi';
+    badge.style.background = 'var(--green-soft)'; badge.style.color = 'var(--green-dark)';
+  } else if(r.status === 'review'){
+    badge.textContent = 'Menunggu Verifikasi';
+    badge.style.background = '#FFF3D1'; badge.style.color = '#8A6400';
+  } else {
+    badge.textContent = 'Belum Bayar';
+    badge.style.background = '#EDF1F5'; badge.style.color = '#8A97A3';
+  }
+
+  const idx = ['new','review','verified'].indexOf(r.status);
+  const allDone = r.status === 'verified';
+  const steps = [
+    { t:'Pendaftaran dibuat',      s:'Data peserta tersimpan.' },
+    { t:'Bukti transfer diterima', s: allDone ? 'Bukti sudah diverifikasi.' : (r.proof ? 'Sedang diperiksa panitia.' : 'Belum ada bukti diunggah.') },
+    { t:'Terverifikasi',           s: allDone ? 'Kode peserta sudah terbit.' : 'Kode terbit setelah diverifikasi.' }
+  ];
+  $('#timeline').innerHTML = steps.map((s,i)=>{
+    const cls = (i < idx || allDone) ? 'on' : (i === idx ? 'now' : '');
+    return `<div class="tl ${cls}">
+      <div class="d">${(i < idx || allDone) ? '✓' : i+1}</div>
+      <div class="b"><div class="t">${s.t}</div><div class="s">${s.s}</div></div>
+    </div>`;
+  }).join('');
+
+  const codeBlock = $('#codeBlock');
+  const actions = $('#statusActions');
+
+  if(r.status === 'verified'){
+    codeBlock.style.display = 'block';
+    $('#codeValue').textContent = r.code;
+    actions.innerHTML = `
+      <button class="btn btn-primary" onclick="startCategory('${r.cat}','official')">Masuk Ujian</button>
+      <button class="btn btn-ghost" onclick="go('home')">Kembali ke Beranda</button>`;
+  } else if(r.status === 'review'){
+    codeBlock.style.display = 'none';
+    actions.innerHTML = `
+      <button class="btn btn-yellow" onclick="simulateVerify()">Demo: panitia verifikasi</button>
+      <button class="btn btn-ghost" onclick="go('pay')">Lihat Instruksi Transfer</button>`;
+  } else {
+    codeBlock.style.display = 'none';
+    actions.innerHTML = `<button class="btn btn-primary" onclick="go('pay')">Lanjut Bayar</button>`;
+  }
+}
+
+function simulateVerify(){
+  if(!state.reg) return;
+  state.reg.status = 'verified';
+  state.reg.code = genCode();
+  renderStatus();
+  toast('Terverifikasi (simulasi). Kode peserta terbit.');
+}
+
+function genCode(){
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for(let i=0;i<6;i++) s += A[Math.floor(Math.random()*A.length)];
+  return s;
+}
+
+function doLogin(){
+  const v = ($('#codeInput').value || '').trim().toUpperCase();
+  if(v.length !== 6){ toast('Kode peserta terdiri dari 6 karakter.'); return; }
+  if(state.reg && state.reg.code && v !== state.reg.code){
+    toast('Kode tidak dikenali. Cek lagi kartu pesertamu.');
+    return;
+  }
+  const cat = (state.reg && state.reg.cat) ? state.reg.cat : 'TK';
+  startCategory(cat, 'official');
+}
+
+function copyText(t){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('Disalin: ' + t)).catch(()=>toast(t));
+  } else { toast(t); }
+}
+
+/* ---------- ujian resmi: tanpa feedback ---------- */
+function primaryAction(){
+  if(state.mode === 'official') return officialNext();
+  checkAnswer();
+}
+
+function officialNext(){
+  if(!state.selected) return;
+  const q = QUESTIONS[state.i];
+  state.answers[q.id] = state.selected;
+  state.results.push({ q, picked: state.selected, ok: null });
+
+  if(state.i < QUESTIONS.length - 1){
+    state.i++;
+    renderQuestion();
+    readQuestion();
+  } else {
+    if(confirm('Kirim jawaban sekarang? Setelah dikirim, jawaban tidak bisa diubah lagi.')) submitOfficial();
+  }
+}
+
+function submitOfficial(){
+  clearInterval(state.timerId);
+  stopSpeak();
+  // simpan pilihan yang belum sempat dikonfirmasi (mis. waktu habis)
+  if(state.selected && !state.checked){
+    state.answers[QUESTIONS[state.i].id] = state.selected;
+  }
+  const spent = Math.round((Date.now() - state.startedAt) / 1000);
+
+  // hitung benar & simpan attempt resmi
+  let correct = 0;
+  QUESTIONS.forEach(q => { if(state.answers[q.id] === q.correct) correct++; });
+  if(window.Store && state.reg){
+    Store.addAttempt({
+      id: 'a' + Date.now(),
+      regId: state.reg.id,
+      code: state.reg.code,
+      childName: state.reg.childName,
+      school: state.reg.school,
+      category: state.cat,
+      sessionId: state.reg.sessionId,
+      correct: correct,
+      total: QUESTIONS.length,
+      ms: Date.now() - state.startedAt,
+      answers: state.answers,
+      submittedAt: Date.now(),
+      status: 'submitted'
+    });
+  }
+
+  $('#doneName').textContent = state.reg ? state.reg.childName : 'Peserta';
+  $('#doneCat').textContent = (CATS[state.cat] || {}).badge || '—';
+  $('#doneCount').textContent = Object.keys(state.answers).length + ' / ' + QUESTIONS.length;
+  $('#doneTime').textContent = Math.floor(spent/60) + ' menit ' + (spent%60) + ' detik';
+  go('done');
+}
+
+/* ---------- keluar ke situs / dashboard ---------- */
+function goSite(){
+  const has = false;
+  try { has = !!localStorage.getItem('osss_user'); } catch(e){}
+  location.href = has ? 'dashboard.html' : 'index.html';
+}
+(function labelBack(){
+  let has = false;
+  try { has = !!localStorage.getItem('osss_user'); } catch(e){}
+  const b = document.getElementById('resultBack');
+  if(b) b.textContent = has ? 'Kembali ke Dashboard' : 'Kembali ke Beranda';
+})();
+
+/* ---------- init ---------- */
+loadVoices();
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) stopSpeak();
+});
+
+/* ---------- pintu masuk: kode peserta / anak ---------- */
+(function entry(){
+  const p = new URLSearchParams(location.search);
+  state.childId = p.get('child') || null;
+
+  const code = (p.get('code') || '').trim().toUpperCase();
+  if(!code) return;
+
+  if(!window.Store){ return; }
+  const reg = Store.regByCode(code);
+  if(!reg){ toast('Kode peserta tidak dikenali. Cek lagi kartumu.'); return; }
+  if(Store.attemptByReg(reg.id)){ toast('Ujian untuk kode ini sudah dikumpulkan.'); return; }
+
+  state.reg = reg;
+  startCategory(reg.category, 'official');
+})();
+</script>
+</body>
+</html>

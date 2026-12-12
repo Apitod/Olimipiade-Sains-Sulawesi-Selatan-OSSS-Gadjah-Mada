@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A3D62">
+<title>OSSS 2027 — Olimpiade Sains Sulawesi Selatan</title>
+<meta name="description" content="Olimpiade Sains Sulawesi Selatan 2027 untuk TK/RA dan SD/MI Kelas 1. Daring, serentak, soal bergambar dan bersuara. Diselenggarakan oleh Gadjah Mada.">
+<style>
+@font-face{font-family:'Baloo 2';src:url('fonts/baloo-var.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Nunito';src:url('fonts/nunito-var.woff2') format('woff2');font-weight:400 800;font-display:swap}
+
+:root{
+  --navy:#0A3D62; --navy-deep:#072C47; --navy-soft:#124C77;
+  --blue:#1CB0F6; --blue-dark:#0B6FC2; --blue-soft:#DDF4FF; --blue-pale:#F1FAFF;
+  --gold:#FFC800; --gold-dark:#E5A400; --gold-soft:#FFF6D6;
+  --green:#58CC02;
+  --ink:#25313B; --body:#4A5A68; --muted:#7C8894; --line:#E5E9EE; --bg:#F7FAFF;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:#fff;color:var(--ink);
+  font-family:'Nunito',-apple-system,'Segoe UI',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.d{font-family:'Baloo 2',cursive;margin:0;line-height:1.12;letter-spacing:.1px}
+p{margin:0;line-height:1.65}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+.sec{padding:72px 0}
+.sec-sm{padding:48px 0}
+.tint{background:var(--bg)}
+.dark{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 100%);color:#fff}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;font-family:'Baloo 2';font-weight:800;
+  font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--blue-dark);
+  background:var(--blue-soft);padding:6px 12px;border-radius:999px;
+}
+.dark .eyebrow{background:rgba(255,255,255,.12);color:#9FD8F9}
+.h2{font-size:34px;font-weight:800}
+.lead{font-size:16px;color:var(--body);margin-top:10px;max-width:620px}
+.dark .lead{color:#C7DCEB}
+.center{text-align:center}
+.center .lead{margin-left:auto;margin-right:auto}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:'Baloo 2';font-weight:800;font-size:16px;letter-spacing:.2px;
+  border:0;border-radius:14px;padding:13px 22px;cursor:pointer;min-height:52px;
+  transition:transform .05s linear;
+}
+.btn:active{transform:translateY(3px);box-shadow:none!important}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-dark)}
+.btn-g{background:var(--gold);color:#4A3200;box-shadow:0 4px 0 var(--gold-dark)}
+.btn-o{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.3)}
+.btn-sm{min-height:42px;padding:9px 15px;font-size:14px;border-radius:11px}
+.btn-lg{min-height:58px;font-size:17px;padding:16px 28px;border-radius:16px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:14px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;flex:none}
+.logo-mark{
+  width:42px;height:42px;border-radius:13px;background:var(--navy);color:#fff;display:grid;place-items:center;
+  font-family:'Baloo 2';font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--navy-deep);letter-spacing:.5px;
+}
+.logo-txt .t{font-family:'Baloo 2';font-weight:800;font-size:15px;line-height:1.1}
+.logo-txt .s{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;margin-left:8px}
+.nav-links a{
+  font-size:14px;font-weight:800;color:#5B6672;padding:9px 12px;border-radius:10px;
+}
+.nav-links a:hover{background:var(--blue-pale);color:var(--blue-dark)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.burger{display:none;border:2px solid var(--line);background:#fff;border-radius:11px;width:46px;height:44px;align-items:center;justify-content:center;cursor:pointer}
+.burger svg{width:20px;height:20px;color:var(--navy)}
+.mobile-menu{display:none;border-top:1px solid var(--line);background:#fff;padding:10px 20px 16px}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:12px 6px;font-weight:800;font-size:15px;border-bottom:1px solid #F2F6FA;color:#3C4A56}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:56px 0 64px;background:
+  radial-gradient(900px 380px at 88% -10%, #E4F6FF 0%, rgba(228,246,255,0) 70%),
+  linear-gradient(180deg,#FBFDFF 0%,#F1F8FE 100%);}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero h1{font-size:52px;font-weight:800;line-height:1.05;margin-top:14px}
+.hero h1 .hi{color:var(--blue-dark)}
+.hero h1 .gd{color:var(--navy)}
+.hero p{margin-top:16px;font-size:16.5px;color:var(--body);max-width:540px;line-height:1.65}
+.hero-cta{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:18px;margin-top:26px;flex-wrap:wrap}
+.hero-meta .m{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#5B6672}
+.hero-meta .m i{width:26px;height:26px;border-radius:8px;background:var(--blue-soft);display:grid;place-items:center}
+.hero-meta .m svg{width:14px;height:14px;color:var(--blue-dark)}
+
+.hero-art{position:relative;display:flex;justify-content:center}
+.blob{position:absolute;inset:0;margin:auto;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#DFF3FF,#C9EBFF);filter:blur(2px)}
+.mascot{position:relative;width:300px;filter:drop-shadow(0 16px 26px rgba(10,61,98,.18))}
+.float{animation:float 4.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.speech{
+  position:absolute;left:-14px;top:8px;background:#fff;border:2px solid var(--line);
+  border-radius:16px 16px 16px 4px;padding:10px 14px;font-weight:800;font-size:13px;color:var(--navy);
+  box-shadow:0 6px 18px rgba(10,61,98,.1);max-width:190px;line-height:1.4;
+}
+.badge-float{
+  position:absolute;right:-6px;bottom:14px;background:#fff;border:2px solid var(--line);
+  border-radius:14px;padding:9px 13px;box-shadow:0 8px 20px rgba(10,61,98,.12);
+  display:flex;align-items:center;gap:8px;font-family:'Baloo 2';font-weight:800;font-size:13px;
+}
+.badge-float b{color:var(--blue-dark)}
+
+/* countdown */
+.cd{display:flex;gap:8px;margin-top:22px}
+.cd div{
+  background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;
+  padding:8px 12px;text-align:center;min-width:64px;
+}
+.cd b{display:block;font-family:'Baloo 2';font-weight:800;font-size:21px;line-height:1;color:var(--navy)}
+.cd span{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(255,255,255,.12)}
+.stat{padding:22px 18px;text-align:center;border-right:1px solid rgba(255,255,255,.12)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:'Baloo 2';font-weight:800;font-size:27px;color:var(--gold)}
+.stat span{display:block;font-size:12px;font-weight:800;color:#B9D6E8;margin-top:4px;letter-spacing:.3px}
+
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:34px}
+.card{
+  background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;
+  padding:22px;transition:transform .16s ease,box-shadow .16s ease;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(10,61,98,.08)}
+.card .ico{
+  width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;
+  background:var(--blue-soft);color:var(--blue-dark);
+}
+.card .ico svg{width:24px;height:24px}
+.card h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.card p{font-size:14px;color:var(--body);line-height:1.6}
+
+/* kategori */
+.cat{
+  background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:24px;
+  display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;
+}
+.cat .tag{position:absolute;top:18px;right:18px;font-family:'Baloo 2';font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px}
+.cat-a .tag{background:var(--gold-soft);color:#8A6400}
+.cat-b .tag{background:var(--blue-soft);color:var(--blue-dark)}
+.cat .big{font-family:'Baloo 2';font-weight:800;font-size:34px;line-height:1;color:var(--navy)}
+.cat .big small{font-size:13px;font-weight:800;color:var(--muted);display:block;margin-top:4px;letter-spacing:.4px;text-transform:uppercase}
+.cat ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.cat li{display:flex;gap:9px;font-size:13.5px;font-weight:700;color:var(--body);align-items:flex-start}
+.cat li svg{width:16px;height:16px;color:var(--green);flex:none;margin-top:2px}
+.cat .foot{margin-top:auto;padding-top:6px;display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:800;color:var(--muted)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;counter-reset:s}
+.step{position:relative;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:20px 18px}
+.step .n{
+  width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;
+  font-family:'Baloo 2';font-weight:800;font-size:15px;margin-bottom:12px;box-shadow:0 3px 0 var(--blue-dark);
+}
+.step h4{font-size:15px;font-weight:800;margin-bottom:4px}
+.step p{font-size:13px;color:var(--body)}
+
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:0;margin-top:34px}
+.tli{display:flex;gap:16px;position:relative;padding-bottom:22px}
+.tli:last-child{padding-bottom:0}
+.tli .dot{
+  width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--line);
+  display:grid;place-items:center;flex:none;z-index:1;color:var(--muted);font-weight:800;font-size:12px;
+  font-family:'Baloo 2';
+}
+.tli.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.tli.now .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 6px rgba(28,176,246,.16)}
+.tli::before{content:'';position:absolute;left:16.5px;top:34px;bottom:0;width:2px;background:var(--line)}
+.tli:last-child::before{display:none}
+.tli .b .t{font-family:'Baloo 2';font-weight:800;font-size:16px}
+.tli .b .s{font-size:13px;color:var(--body);margin-top:3px}
+.tli .b .when{font-size:11.5px;font-weight:800;color:var(--blue-dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;margin-top:22px;background:#fff;border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 16px;background:#FAFCFE;border-bottom:2px solid #F0F4F8}
+.tbl td{padding:13px 16px;font-size:14px;font-weight:700;border-bottom:1px solid #F2F6FA;color:var(--body)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td b{color:var(--ink)}
+
+/* faq */
+.faq{margin-top:30px;display:flex;flex-direction:column;gap:10px;max-width:820px;margin-left:auto;margin-right:auto}
+.q{background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.q summary{
+  cursor:pointer;list-style:none;padding:16px 18px;font-family:'Baloo 2';font-weight:800;font-size:15px;
+  display:flex;align-items:center;gap:10px;color:var(--ink);
+}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--blue-dark);line-height:1;transition:transform .2s}
+.q[open] summary::after{transform:rotate(45deg)}
+.q .a{padding:0 18px 16px;font-size:14px;color:var(--body);line-height:1.65}
+
+/* cta band */
+.band{
+  background:linear-gradient(150deg,var(--navy) 0%,#0B5C93 60%,var(--blue-dark) 100%);
+  border-radius:24px;padding:40px;color:#fff;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;
+  position:relative;overflow:hidden;box-shadow:0 10px 0 rgba(7,44,71,.35);
+}
+.band::after{content:'';position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,200,0,.14)}
+.band h2{font-size:30px;position:relative}
+.band p{color:#CFE4F2;margin-top:8px;font-size:15px;position:relative}
+.band .actions{display:flex;gap:10px;position:relative;flex-wrap:wrap}
+
+/* footer */
+.footer{background:var(--navy-deep);color:#B9D6E8;padding:52px 0 26px;font-size:13.5px}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+.footer h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:12px;letter-spacing:.3px}
+.footer a{display:block;padding:5px 0;color:#B9D6E8;font-weight:700}
+.footer a:hover{color:#fff}
+.footer p{color:#8FB0C8;line-height:1.7}
+.f-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:34px;padding-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:#7E9DB4}
+
+/* sponsor strip */
+.sponsors{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.sp{
+  background:#fff;border:2px dashed var(--line);border-radius:12px;padding:12px 20px;
+  font-family:'Baloo 2';font-weight:800;font-size:13px;color:#9AA7B4;letter-spacing:.3px;
+}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){ .rv{opacity:1;transform:none;transition:none} }
+
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero h1{font-size:40px}
+  .hero-art{order:-1}
+  .mascot{width:230px}
+  .grid3,.steps,.f-grid{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .band{grid-template-columns:1fr;padding:28px}
+  .nav-links{display:none}
+  .burger{display:flex}
+}
+@media(max-width:640px){
+  .sec{padding:52px 0}
+  .h2{font-size:26px}
+  .hero{padding:34px 0 44px}
+  .hero h1{font-size:33px}
+  .hero p{font-size:15px}
+  .grid2,.grid3,.steps{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr 1fr}
+  .nav-right .btn-o{display:none}
+  .cd div{min-width:56px;padding:7px 9px}
+  .cd b{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#">
+      <div class="logo-mark">OSSS</div>
+      <div class="logo-txt">
+        <div class="t">Olimpiade Sains</div>
+        <div class="s">Sulawesi Selatan 2027</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="#tentang">Tentang</a>
+      <a href="#kategori">Kategori</a>
+      <a href="#jadwal">Jadwal</a>
+      <a href="#hadiah">Hadiah</a>
+      <a href="#tryout">Try Out</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-o btn-sm" href="auth.html">Masuk</a>
+      <a class="btn btn-p btn-sm" href="auth.html#daftar">Daftar</a>
+      <button class="burger" onclick="document.getElementById('mmenu').classList.toggle('open')" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mmenu">
+    <a href="#tentang">Tentang</a>
+    <a href="#kategori">Kategori</a>
+    <a href="#jadwal">Jadwal</a>
+    <a href="#hadiah">Hadiah</a>
+    <a href="#tryout">Try Out Gratis</a>
+    <a href="#faq">FAQ</a>
+    <a href="auth.html" style="color:var(--blue-dark)">Masuk / Daftar</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        Akun peserta sudah bisa dibuat · pendaftaran dibuka
+      </span>
+      <h1>
+        Olimpiade Sains<br>
+        <span class="gd">Sulawesi Selatan</span> <span class="hi">2027</span>
+      </h1>
+      <p>
+        Kompetisi sains daring untuk <b>TK/RA</b> dan <b>SD/MI Kelas 1</b> se-Sulawesi Selatan.
+        Soal bergambar, bisa dibacakan, dan dirancang ramah anak.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-p btn-lg" href="auth.html#daftar">Daftar Sekarang</a>
+        <a class="btn btn-o btn-lg" href="app.html">Coba Try Out Gratis</a>
+      </div>
+
+      <div class="hero-meta">
+        <span class="m">
+          <i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg></i>
+          2 kategori
+        </span>
+        <span class="m">
+          <i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7zm0 9.5A2.5 2.5 0 109.5 9 2.5 2.5 0 0012 11.5z"/></svg></i>
+          24 kabupaten/kota
+        </span>
+        <span class="m">
+          <i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v3H4zm0 5h16v9H4z"/></svg></i>
+          100% daring
+        </span>
+      </div>
+
+      <div class="cd" id="cd">
+        <div><b id="cdD">--</b><span>hari</span></div>
+        <div><b id="cdH">--</b><span>jam</span></div>
+        <div><b id="cdM">--</b><span>menit</span></div>
+        <div><b id="cdS">--</b><span>detik</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);font-weight:800;margin-top:8px">menuju penutupan pendaftaran · 31 Mei 2027</p>
+    </div>
+
+    <div class="hero-art">
+      <div class="blob"></div>
+      <div class="speech">Halo! Aku <b>Gama</b>, teman belajar sainsmu 🐘</div>
+      <div class="mascot float">
+        <svg viewBox="0 0 240 240" role="img" aria-label="Maskot Gama, gajah kecil">
+          <ellipse cx="120" cy="214" rx="62" ry="14" fill="#0A3D62" opacity=".10"/>
+          <circle cx="66" cy="104" r="30" fill="#5FB6EC"/>
+          <circle cx="174" cy="104" r="30" fill="#5FB6EC"/>
+          <ellipse cx="120" cy="176" rx="62" ry="44" fill="#8FD3FA"/>
+          <circle cx="120" cy="104" r="58" fill="#A7DDFB"/>
+          <circle cx="120" cy="104" r="58" fill="none" stroke="#7EC8F5" stroke-width="3"/>
+          <path d="M120 138q-4 30 8 44" stroke="#A7DDFB" stroke-width="22" fill="none" stroke-linecap="round"/>
+          <path d="M120 138q-4 30 8 44" stroke="#8FD3FA" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>
+          <circle cx="100" cy="96" r="7" fill="#0A3D62"/>
+          <circle cx="140" cy="96" r="7" fill="#0A3D62"/>
+          <circle cx="102" cy="93" r="2.4" fill="#fff"/>
+          <circle cx="142" cy="93" r="2.4" fill="#fff"/>
+          <ellipse cx="88" cy="116" rx="9" ry="6" fill="#FFC8D8" opacity=".75"/>
+          <ellipse cx="152" cy="116" rx="9" ry="6" fill="#FFC8D8" opacity=".75"/>
+          <path d="M108 118q12 12 24 0" stroke="#0A3D62" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M92 62l28-14 28 14-28 12z" fill="#0A3D62"/>
+          <path d="M148 56v16" stroke="#FFC800" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="148" cy="76" r="4" fill="#FFC800"/>
+        </svg>
+      </div>
+      <div class="badge-float">
+        <span style="color:var(--gold-dark)">★</span> <b>1.240</b> anak sudah latihan
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="dark">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>2</b><span>Kategori lomba</span></div>
+      <div class="stat"><b>24</b><span>Kabupaten &amp; kota</span></div>
+      <div class="stat"><b>20–25</b><span>Menit per sesi</span></div>
+      <div class="stat"><b>Rp20.000</b><span>Biaya per peserta</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TENTANG ============ -->
+<section class="sec" id="tentang">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Tentang lomba</span>
+      <h2 class="h2" style="margin-top:14px">Menumbuhkan rasa ingin tahu sejak dini</h2>
+      <p class="lead">
+        OSSS 2027 adalah kompetisi sains daring yang dirancang untuk anak usia dini dan kelas awal
+        sekolah dasar. Soal disusun sesuai tahap perkembangan anak: banyak gambar, bahasa sederhana,
+        dan bisa didengarkan.
+      </p>
+    </div>
+
+    <div class="grid3">
+      <div class="card rv">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C6.5 5 2.7 9.8 1.5 12c1.2 2.2 5 7 10.5 7s9.3-4.8 10.5-7C21.3 9.8 17.5 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8z"/></svg></div>
+        <h3>Cerdas mengamati</h3>
+        <p>Soal berbasis gambar benda, hewan, dan kejadian sehari-hari yang dekat dengan anak.</p>
+      </div>
+      <div class="card rv">
+        <div class="ico" style="background:var(--gold-soft);color:var(--gold-dark)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21h6v-1H9zm3-18a7 7 0 00-4 12.7V17h8v-1.3A7 7 0 0012 3z"/></svg></div>
+        <h3>Berani menemukan</h3>
+        <p>Melatih logika dasar dan sebab-akibat, bukan hafalan. Anak diajak berpikir, bukan menebak.</p>
+      </div>
+      <div class="card rv">
+        <div class="ico" style="background:#E8F7DA;color:#3C8A00"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></div>
+        <h3>Bangun prestasi</h3>
+        <p>Setiap peserta mendapat sertifikat digital, dan juara mendapat medali serta piala bergilir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KATEGORI ============ -->
+<section class="sec tint" id="kategori">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Kategori peserta</span>
+      <h2 class="h2" style="margin-top:14px">Dua kategori, satu semangat</h2>
+      <p class="lead">Peserta hanya mengerjakan soal sesuai kategorinya. Tidak ada tumpang tindih materi.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="cat cat-a rv">
+        <span class="tag">Kategori A</span>
+        <div class="big">TK / RA<small>Usia dini</small></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Mengenal benda hidup dan tak hidup</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Bentuk, warna, dan pola sederhana</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Berhitung 1–10 lewat gambar</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Seluruh soal bisa dibacakan</li>
+        </ul>
+        <div class="foot">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="color:var(--gold-dark)"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h-2V7h2zm0 5h-2v-2h2z"/></svg>
+          20 menit · 20 soal · 4 pilihan gambar
+        </div>
+      </div>
+
+      <div class="cat cat-b rv">
+        <span class="tag">Kategori B</span>
+        <div class="big">SD / MI Kelas 1<small>Kelas awal</small></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Pengamatan makhluk hidup &amp; lingkungan</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Benda, sifat, dan perubahan sederhana</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Logika dasar dan pemecahan masalah</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Teks singkat + audio pendukung</li>
+        </ul>
+        <div class="foot">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="color:var(--blue-dark)"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h-2V7h2zm0 5h-2v-2h2z"/></svg>
+          25 menit · 25 soal · 4 pilihan
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALUR ============ -->
+<section class="sec" id="alur">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Cara mendaftar</span>
+      <h2 class="h2" style="margin-top:14px">Empat langkah, selesai</h2>
+      <p class="lead">Bisa dari HP. Orang tua atau guru bisa mendaftarkan beberapa anak sekaligus.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step rv"><div class="n">1</div><h4>Buat akun</h4><p>Email dan kata sandi. Satu akun bisa untuk beberapa anak.</p></div>
+      <div class="step rv"><div class="n">2</div><h4>Isi data anak</h4><p>Nama, sekolah, dan kelas. Kategori terpilih otomatis.</p></div>
+      <div class="step rv"><div class="n">3</div><h4>Bayar Rp20.000</h4><p>QRIS atau virtual account. Konfirmasi otomatis.</p></div>
+      <div class="step rv"><div class="n">4</div><h4>Terima kode</h4><p>Kode peserta + kartu digital dikirim ke email dan WhatsApp.</p></div>
+    </div>
+
+    <div style="text-align:center;margin-top:28px">
+      <a class="btn btn-p" href="auth.html#daftar">Mulai daftar sekarang</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JADWAL ============ -->
+<section class="sec tint" id="jadwal">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Jadwal</span>
+      <h2 class="h2" style="margin-top:14px">Rangkaian kegiatan 2027</h2>
+      <p class="lead">Tanggal final diumumkan panitia. Jadwal di bawah adalah rancangan awal.</p>
+    </div>
+
+    <div class="grid2" style="align-items:start">
+      <div class="tl">
+        <div class="tli done">
+          <div class="dot">✓</div>
+          <div class="b"><div class="when">Jan – Feb 2027</div><div class="t">Persiapan &amp; izin</div><div class="s">Pembentukan panitia, koordinasi dengan dinas pendidikan.</div></div>
+        </div>
+        <div class="tli now">
+          <div class="dot">2</div>
+          <div class="b"><div class="when">1 Des 2026 – 31 Mei 2027</div><div class="t">Pendaftaran peserta</div><div class="s">Pendaftaran dibuka untuk seluruh TK/RA dan SD/MI Kelas 1.</div></div>
+        </div>
+        <div class="tli">
+          <div class="dot">3</div>
+          <div class="b"><div class="when">Mei 2027</div><div class="t">Try out &amp; simulasi</div><div class="s">Latihan gratis dan uji perangkat sebelum hari lomba.</div></div>
+        </div>
+        <div class="tli">
+          <div class="dot">4</div>
+          <div class="b"><div class="when">Hari-H</div><div class="t">Pelaksanaan lomba</div><div class="s">Ujian daring serentak sesuai sesi masing-masing peserta.</div></div>
+        </div>
+        <div class="tli">
+          <div class="dot">5</div>
+          <div class="b"><div class="when">+2–3 minggu</div><div class="t">Pengumuman &amp; hadiah</div><div class="s">Validasi juri, pengumuman juara, penyerahan hadiah.</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:18px 20px 0">
+            <h3 style="font-size:16px">Sesi ujian</h3>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px">Pilih saat mendaftar. Kapasitas terbatas per sesi.</p>
+          </div>
+          <table class="tbl" style="border:0;margin-top:14px">
+            <thead><tr><th>Sesi</th><th>Waktu (WITA)</th><th>Kategori</th></tr></thead>
+            <tbody>
+              <tr><td><b>Sesi 1</b></td><td>08.00 – 08.20</td><td>TK / RA</td></tr>
+              <tr><td><b>Sesi 2</b></td><td>09.00 – 09.25</td><td>SD / MI Kelas 1</td></tr>
+              <tr><td><b>Sesi 3</b></td><td>13.00 – 13.20</td><td>TK / RA</td></tr>
+              <tr><td><b>Sesi 4</b></td><td>14.00 – 14.25</td><td>SD / MI Kelas 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:16px;background:var(--blue-pale);border-color:#D6EDFB">
+          <h3 style="font-size:15px">Butuh waktu fleksibel?</h3>
+          <p style="font-size:13.5px;margin-top:4px">
+            Kalau jam di atas bentrok dengan kegiatan sekolah, hubungi panitia lewat WhatsApp.
+            Kami akan bantu carikan sesi lain selama kuota tersedia.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HADIAH ============ -->
+<section class="sec" id="hadiah">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Penghargaan</span>
+      <h2 class="h2" style="margin-top:14px">Yang diperebutkan</h2>
+      <p class="lead">Semua peserta mendapat sertifikat digital. Juara mendapat piala, medali, dan hadiah tambahan.</p>
+    </div>
+
+    <div class="grid3">
+      <div class="card rv" style="text-align:center">
+        <div class="ico" style="margin:0 auto 14px;background:var(--gold-soft);color:var(--gold-dark)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 4h-2a4 4 0 00-8 0H6a2 2 0 00-2 2v14h16V6a2 2 0 00-2-2zM8 6h8v2H8z"/></svg>
+        </div>
+        <h3>Piala bergilir</h3>
+        <p>Untuk juara utama OSSS 2027. Diberikan pada upacara penutupan.</p>
+      </div>
+      <div class="card rv" style="text-align:center">
+        <div class="ico" style="margin:0 auto 14px;background:var(--blue-soft);color:var(--blue-dark)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="9" r="6"/><path d="M8 14l-2 8 6-3 6 3-2-8z"/></svg>
+        </div>
+        <h3>Medali &amp; sertifikat</h3>
+        <p>Juara 1–3 tiap kategori. Sertifikat digital untuk seluruh peserta.</p>
+      </div>
+      <div class="card rv" style="text-align:center">
+        <div class="ico" style="margin:0 auto 14px;background:#E8F7DA;color:#3C8A00">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        </div>
+        <h3>Sekolah terbaik</h3>
+        <p>Berdasarkan performa agregat peserta. Formula diumumkan sebelum lomba.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRY OUT ============ -->
+<section class="sec tint" id="tryout">
+  <div class="wrap">
+    <div class="band rv">
+      <div>
+        <span class="eyebrow" style="background:rgba(255,255,255,.14);color:#FFE9A3">Gratis · tanpa akun</span>
+        <h2 style="margin-top:12px">Coba dulu soalnya, baru daftar</h2>
+        <p>Kerjakan 5 soal contoh dengan tampilan asli lomba: bergambar, bisa dibacakan, dan ada bintangnya. Cocok untuk memastikan perangkat dan koneksi siap.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-g btn-lg" href="app.html">Mulai Try Out</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEKOLAH ============ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="grid2" style="align-items:center;margin-top:0">
+      <div>
+        <span class="eyebrow">Untuk sekolah</span>
+        <h2 class="h2" style="margin-top:14px">Daftarkan satu kelas sekaligus</h2>
+        <p class="lead">
+          Guru atau PIC sekolah bisa mendaftarkan banyak siswa dalam satu kali proses:
+          unggah daftar siswa, satu pembayaran kolektif, lalu kode peserta dibagikan otomatis.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-p" href="auth.html#daftar">Daftar sebagai sekolah</a>
+          <a class="btn btn-o" href="#" onclick="alert('Surat edaran resmi akan tersedia setelah izin dinas keluar.');return false">Unduh surat edaran</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:14px">Yang sekolah dapatkan</h3>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px;font-size:14px;color:var(--body);font-weight:700">
+          <li style="display:flex;gap:9px"><span style="color:var(--green)">✓</span> Kartu peserta siap cetak per siswa</li>
+          <li style="display:flex;gap:9px"><span style="color:var(--green)">✓</span> Rekap nilai seluruh siswa dalam satu tabel</li>
+          <li style="display:flex;gap:9px"><span style="color:var(--green)">✓</span> Sertifikat digital untuk semua peserta</li>
+          <li style="display:flex;gap:9px"><span style="color:var(--green)">✓</span> Bisa ajukan sesi khusus sesuai jam sekolah</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec tint" id="faq">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2" style="margin-top:14px">Pertanyaan yang sering muncul</h2>
+    </div>
+
+    <div class="faq">
+      <details class="q"><summary>Berapa biaya pendaftarannya?</summary>
+        <div class="a">Rp20.000 per peserta, flat sepanjang periode pendaftaran. Tidak ada biaya tambahan. Pembayaran bisa lewat QRIS atau virtual account.</div>
+      </details>
+      <details class="q"><summary>Apakah anak TK bisa mengerjakan sendiri?</summary>
+        <div class="a">Bisa. Semua soal TK berbentuk gambar dan bisa dibacakan dengan menekan tombol kuning. Orang tua diperbolehkan membantu membuka aplikasi dan membacakan instruksi teknis, tetapi tidak membantu menjawab.</div>
+      </details>
+      <details class="q"><summary>Perangkat apa yang dibutuhkan?</summary>
+        <div class="a">HP Android, tablet, atau laptop dengan browser Chrome dan koneksi internet. Tidak perlu install aplikasi. Kami menyarankan mengikuti try out sebelum hari lomba untuk memastikan perangkat siap.</div>
+      </details>
+      <details class="q"><summary>Bagaimana kalau koneksi terputus di tengah ujian?</summary>
+        <div class="a">Jawaban tersimpan setiap kali dipilih, dan waktu tetap berjalan di server. Peserta bisa masuk kembali dengan kode peserta yang sama dan melanjutkan dari soal terakhir. Kebijakan tambahan waktu diatur panitia dan diumumkan sebelum lomba.</div>
+      </details>
+      <details class="q"><summary>Apakah ada kamera pengawas?</summary>
+        <div class="a">Hanya foto kehadiran sesekali, bukan rekaman video. Foto disimpan terenkripsi, hanya diakses panitia, dan dihapus otomatis setelah 14 hari. Persetujuan orang tua diambil saat pendaftaran.</div>
+      </details>
+      <details class="q"><summary>Data anak saya aman?</summary>
+        <div class="a">Kami hanya mengumpulkan data yang diperlukan: nama, sekolah, kelas, dan hasil ujian. Tidak ada data yang ditampilkan publik tanpa persetujuan. Pengumuman juara hanya menampilkan nama dan sekolah sesuai izin yang diberikan.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPONSOR ============ -->
+<section class="sec-sm">
+  <div class="wrap center">
+    <p class="eyebrow">Didukung oleh</p>
+    <div class="sponsors">
+      <span class="sp">Dinas Pendidikan</span>
+      <span class="sp">Pemerintah Provinsi</span>
+      <span class="sp">Sponsor Pendidikan</span>
+      <span class="sp">Media Partner</span>
+    </div>
+    <p style="font-size:12px;color:var(--muted);font-weight:700;margin-top:14px">Logo mitra resmi akan ditampilkan setelah kerja sama terkonfirmasi.</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <div class="logo" style="margin-bottom:12px">
+          <div class="logo-mark" style="background:#fff;color:var(--navy);box-shadow:none">OSSS</div>
+          <div class="logo-txt">
+            <div class="t" style="color:#fff">Olimpiade Sains</div>
+            <div class="s" style="color:#7E9DB4">Sulawesi Selatan 2027</div>
+          </div>
+        </div>
+        <p>Kompetisi sains daring untuk TK/RA dan SD/MI Kelas 1 se-Sulawesi Selatan.</p>
+        <p style="margin-top:10px;font-size:12.5px">Diselenggarakan oleh <b style="color:#fff">Gadjah Mada</b>.</p>
+      </div>
+      <div>
+        <h4>Lomba</h4>
+        <a href="#tentang">Tentang</a>
+        <a href="#kategori">Kategori</a>
+        <a href="#jadwal">Jadwal</a>
+        <a href="#hadiah">Hadiah</a>
+      </div>
+      <div>
+        <h4>Peserta</h4>
+        <a href="auth.html#daftar">Daftar</a>
+        <a href="auth.html">Masuk</a>
+        <a href="app.html">Try Out Gratis</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <a href="#">WhatsApp Panitia</a>
+        <a href="#">Email Panitia</a>
+        <a href="#">Instagram</a>
+        <a href="#">Kebijakan Privasi</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© 2027 Panitia OSSS · Gadjah Mada. Seluruh hak cipta dilindungi.</span>
+      <span>Makassar, Sulawesi Selatan</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- countdown ke penutupan pendaftaran ---------- */
+const DEADLINE = new Date('2027-05-31T23:59:59+08:00').getTime();
+function tick(){
+  const now = Date.now();
+  let d = Math.max(0, DEADLINE - now);
+  const day = Math.floor(d / 86400000); d -= day * 86400000;
+  const hr  = Math.floor(d / 3600000);  d -= hr * 3600000;
+  const mn  = Math.floor(d / 60000);    d -= mn * 60000;
+  const sc  = Math.floor(d / 1000);
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = String(v).padStart(2,'0'); };
+  set('cdD', day); set('cdH', hr); set('cdM', mn); set('cdS', sc);
+}
+tick();
+setInterval(tick, 1000);
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+/* ---------- close mobile menu on link ---------- */
+document.querySelectorAll('#mmenu a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('mmenu').classList.remove('open'));
+});
+
+/* ---------- auth state: tombol berubah kalau sudah login ---------- */
+try {
+  const u = JSON.parse(localStorage.getItem('osss_user') || 'null');
+  if(u && u.name){
+    const login = document.querySelector('.nav-right a[href="auth.html"]');
+    const daftar = document.querySelector('.nav-right a[href="auth.html#daftar"]');
+    if(login){ login.textContent = 'Dashboard'; login.href = 'dashboard.html'; }
+    if(daftar){ daftar.textContent = 'Try Out'; daftar.href = 'app.html'; }
+
+    const heroCta = document.querySelector('.hero-cta .btn-p');
+    if(heroCta){ heroCta.textContent = 'Buka Dashboard'; heroCta.href = 'dashboard.html'; }
+  }
+} catch(e){}
+</script>
+</body>
+</html>

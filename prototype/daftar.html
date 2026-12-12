@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A3D62">
+<title>Pendaftaran · OSSS 2027</title>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<style>
+@font-face{font-family:'Baloo 2';src:url('fonts/baloo-var.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Nunito';src:url('fonts/nunito-var.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{
+  --navy:#0A3D62;--navy-deep:#072C47;--blue:#1CB0F6;--blue-dark:#0B6FC2;--blue-soft:#DDF4FF;--blue-pale:#F1FAFF;
+  --gold:#FFC800;--gold-dark:#E5A400;--gold-soft:#FFF6D6;--green:#58CC02;--green-dark:#46A302;--green-soft:#D7FFB8;
+  --ink:#25313B;--body:#4A5A68;--muted:#7C8894;--line:#E5E9EE;--bg:#F7FAFF;--red:#FF4B4B;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Baloo 2',cursive;margin:0;line-height:1.15}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;height:62px}
+.icon-b{width:40px;height:40px;border-radius:11px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:#5B6672;flex:none}
+.icon-b svg{width:18px;height:18px}
+.top .t{font-family:'Baloo 2';font-weight:800;font-size:15px}
+.top .s{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+.steps{margin-left:auto;display:flex;gap:5px}
+.steps i{width:26px;height:6px;border-radius:99px;background:#DCE5EE;display:block}
+.steps i.on{background:var(--blue)}
+.steps i.done{background:var(--green)}
+
+main{padding:20px 0 120px}
+.card{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:18px;margin-bottom:14px}
+.card h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.card .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
+
+.child{display:flex;align-items:center;gap:12px;margin-top:14px}
+.child .av{width:46px;height:46px;border-radius:50%;background:var(--blue-soft);color:var(--blue-dark);display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:17px;flex:none}
+.child .b .t{font-family:'Baloo 2';font-weight:800;font-size:16px}
+.child .b .s{font-size:12.5px;color:var(--muted);font-weight:700}
+.tag{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--gold-soft);color:#8A6400;flex:none}
+
+.sess-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.sess{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:13px;padding:12px 14px;cursor:pointer;background:#fff}
+.sess:hover{border-color:#C6EBFF;background:var(--blue-pale)}
+.sess.sel{border-color:var(--blue);background:var(--blue-soft);border-bottom-color:var(--blue-dark)}
+.sess .radio{width:20px;height:20px;border-radius:50%;border:2px solid #CBD6E2;flex:none;display:grid;place-items:center}
+.sess.sel .radio{border-color:var(--blue-dark)}
+.sess.sel .radio::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--blue-dark)}
+.sess .b{flex:1;min-width:0}
+.sess .t{font-family:'Baloo 2';font-weight:800;font-size:14.5px}
+.sess .m{font-size:12px;color:var(--muted);font-weight:700}
+.sess .left{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--green-soft);color:var(--green-dark);flex:none}
+.sess .left.low{background:#FFF0C7;color:#8A6400}
+.sess.full{opacity:.55;pointer-events:none}
+
+.sum{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700;color:var(--body);padding:6px 0}
+.sum.total{border-top:2px dashed #DDE5EE;margin-top:8px;padding-top:12px;font-family:'Baloo 2';font-size:16px;color:var(--ink)}
+.sum.total b{color:var(--blue-deep,#0A4F8F);font-size:20px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:45;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.bar-in{max-width:720px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:12px}
+.bar .tot{font-family:'Baloo 2';font-weight:800;font-size:13px;color:var(--muted)}
+.bar .tot b{display:block;font-size:20px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Baloo 2';font-weight:800;font-size:16px;border:0;border-radius:13px;padding:14px 22px;cursor:pointer;min-height:52px;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:none!important}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-dark)}
+.btn-o{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn-g{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+.btn[disabled]{background:#E7ECF1;color:#A9B4BF;box-shadow:0 4px 0 #D6DEE6;cursor:not-allowed}
+.btn-pay{flex:1;max-width:320px}
+
+/* modal pembayaran */
+.ov{position:fixed;inset:0;background:rgba(10,42,68,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:80}
+.ov.show{display:flex}
+.pay{background:#fff;border-radius:20px;width:100%;max-width:400px;max-height:92dvh;overflow:auto}
+.pay-h{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.pay-h .x{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:#9AA7B4}
+.pay-b{padding:18px}
+.tabs{display:flex;gap:6px;background:#EDF2F7;border-radius:11px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;font-family:'Baloo 2';font-weight:800;font-size:12.5px;color:#6B7A88;padding:9px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 2px 5px rgba(10,61,98,.1)}
+.qr{display:grid;place-items:center;padding:10px;border:2px dashed var(--line);border-radius:14px}
+.qr svg{width:190px;height:190px}
+.va{text-align:center;padding:14px;border:2px dashed var(--line);border-radius:14px}
+.va .n{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:1px;color:var(--navy);word-break:break-all}
+.va .l{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:4px}
+.cd2{display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Baloo 2';font-weight:800;font-size:14px;color:#C62828;background:#FFE9E9;border-radius:10px;padding:8px;margin-top:12px}
+.note{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5;margin-top:12px;text-align:center}
+.secure{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:800;color:#9AA7B4;margin-top:10px}
+.secure svg{width:13px;height:13px}
+
+/* sukses */
+.success{display:none;padding-top:24px;text-align:center}
+.success.show{display:block}
+.big-check{width:86px;height:86px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;margin:0 auto 16px}
+.big-check svg{width:44px;height:44px;color:var(--green-dark)}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:30px;letter-spacing:7px;font-weight:800;color:var(--navy);background:var(--blue-pale);border:2px dashed #B9D9EE;border-radius:14px;padding:14px 8px 14px 15px;margin:16px 0 6px}
+.copy-row{display:flex;justify-content:center;margin-bottom:10px}
+.sess .note-warn{font-size:11px;font-weight:800;color:#8A6400;background:var(--gold-soft);border-radius:8px;padding:5px 8px;margin-top:6px;line-height:1.4}
+.sess{flex-wrap:wrap}
+.sess .b{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);background:#233A4C;color:#fff;padding:11px 17px;border-radius:11px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.badge-mode{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--gold-soft);color:#8A6400}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <button class="icon-b" onclick="location.href='dashboard.html'" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div style="flex:1;min-width:0">
+      <div class="t">Pendaftaran Lomba</div>
+      <div class="s">OSSS 2027</div>
+    </div>
+    <div class="steps">
+      <i class="done"></i><i class="on"></i><i></i>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="formView">
+      <div class="card">
+        <h3>1. Peserta</h3>
+        <div class="sub">Pastikan data anak sudah benar sebelum membayar.</div>
+        <div class="child" id="childBox"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Pilih sesi ujian</h3>
+        <div class="sub">Kuota tiap sesi terbatas. Pilih yang paling sesuai jam anak.</div>
+        <div class="sess-list" id="sessList"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. Ringkasan</h3>
+        <div id="sumBox" style="margin-top:12px">
+          <div class="sum"><span>Biaya pendaftaran</span><span>Rp20.000</span></div>
+          <div class="sum"><span>Jumlah peserta</span><span>1 anak</span></div>
+          <div class="sum total"><span>Total</span><b>Rp20.000</b></div>
+        </div>
+        <div class="note" style="text-align:left;margin-top:10px">
+          Pembayaran diproses oleh Midtrans (QRIS / Virtual Account / e-wallet).
+          Kode peserta terbit otomatis setelah pembayaran berhasil.
+        </div>
+      </div>
+    </div>
+
+    <!-- sukses -->
+    <div class="success" id="successView">
+      <div class="big-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </div>
+      <h2 style="font-size:24px">Pendaftaran berhasil!</h2>
+      <p style="font-size:13.5px;color:var(--muted);font-weight:700;margin-top:6px">
+        Kode peserta sudah terbit. Simpan kode ini untuk masuk ujian.
+      </p>
+      <div class="code" id="codeOut">------</div>
+      <div class="copy-row">
+        <button class="btn btn-o" style="min-height:44px;padding:10px 18px;font-size:14px" onclick="copyCode()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+          Salin kode
+        </button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);font-weight:700" id="codeHint">—</p>
+
+      <div class="card" style="margin-top:18px;text-align:left">
+        <div class="sum"><span>Peserta</span><span id="okName">—</span></div>
+        <div class="sum"><span>Kategori</span><span id="okCat">—</span></div>
+        <div class="sum"><span>Sesi ujian</span><span id="okSess">—</span></div>
+        <div class="sum"><span>Status</span><span id="okStatus" style="color:var(--green-dark)">Lunas</span></div>
+      </div>
+
+      <a class="btn btn-p" style="width:100%;margin-top:8px" href="dashboard.html">Buka Dashboard</a>
+    </div>
+  </div>
+</main>
+
+<div class="bar" id="payBar">
+  <div class="bar-in">
+    <div class="tot">Total<b>Rp20.000</b></div>
+    <button class="btn btn-p btn-pay" id="payBtn" onclick="pay()" disabled>Bayar</button>
+  </div>
+</div>
+
+<!-- modal pembayaran (mode simulasi) -->
+<div class="ov" id="payOv">
+  <div class="pay">
+    <div class="pay-h">
+      <div style="width:34px;height:34px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:11px">OSSS</div>
+      <div>
+        <div style="font-family:'Baloo 2';font-weight:800;font-size:14px">Pembayaran</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:800" id="ovOrder">—</div>
+      </div>
+      <button class="x" onclick="closePay()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="pay-b">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span class="badge-mode">MODE SIMULASI</span>
+        <span style="font-family:'Baloo 2';font-weight:800;font-size:19px">Rp20.000</span>
+      </div>
+
+      <div class="tabs">
+        <button id="tabQr" class="on" onclick="payTab('qr')">QRIS</button>
+        <button id="tabVa" onclick="payTab('va')">Virtual Account</button>
+      </div>
+
+      <div id="paneQr">
+        <div class="qr" id="qrBox"></div>
+        <div class="note">Scan dengan aplikasi bank atau e-wallet apa pun.</div>
+      </div>
+
+      <div id="paneVa" style="display:none">
+        <div class="va">
+          <div class="n" id="vaNum">8808 0812 3456 7890</div>
+          <div class="l">BANK MANDIRI · a.n. Panitia OSSS</div>
+        </div>
+        <div class="note">Salin nomor di atas ke aplikasi bank kamu.</div>
+      </div>
+
+      <div class="cd2">Selesaikan dalam <span id="payCd">14:59</span></div>
+
+      <button class="btn btn-g" style="width:100%;margin-top:12px" onclick="simulatePaid()">
+        Simulasikan Pembayaran Berhasil
+      </button>
+
+      <div class="secure">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>
+        Diproses Midtrans · 3-D Secure
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const CFG = window.OSSS_CONFIG || { price: 20000, apiBase: '', midtransClientKey: '' };
+
+const FALLBACK_SESSIONS = [
+  { id:'S1', label:'Sesi 1', time:'08.00 – 08.20 WITA', cat:'TK',  cap:2000 },
+  { id:'S2', label:'Sesi 2', time:'09.00 – 09.25 WITA', cat:'SD1', cap:2000 },
+  { id:'S3', label:'Sesi 3', time:'13.00 – 13.20 WITA', cat:'TK',  cap:2000 },
+  { id:'S4', label:'Sesi 4', time:'14.00 – 14.25 WITA', cat:'SD1', cap:2000 }
+];
+const SESSIONS = (window.Store ? Store.sessions() : FALLBACK_SESSIONS);
+const PRICE = (window.Store ? Store.price() : (CFG.price || 20000));
+
+let user = null, child = null, picked = null, paying = false;
+
+/* ---------- guard ---------- */
+try { user = JSON.parse(localStorage.getItem('osss_user') || 'null'); } catch(e){}
+if(!user || !user.email) location.replace('auth.html');
+
+/* ---------- data ---------- */
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch(e){ return d; } };
+const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const children = () => read('osss_children', []);
+const regs = () => read('osss_registrations', []);
+
+function rupiah(n){ return 'Rp' + Number(n).toLocaleString('id-ID'); }
+function genCode(){
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for(let i=0;i<6;i++) s += A[Math.floor(Math.random()*A.length)];
+  return s;
+}
+function toast(m){
+  const t = $('#toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- pilih anak ---------- */
+function pickChild(){
+  const list = children();
+  const id = new URLSearchParams(location.search).get('child');
+  child = list.find(c => c.id === id) || list[0] || null;
+
+  if(!child){
+    $('#childBox').innerHTML = `
+      <div style="text-align:center;padding:10px 0">
+        <p style="font-size:13px;color:var(--muted);font-weight:700;margin:0 0 12px">
+          Belum ada profil anak. Tambahkan dulu di dashboard.
+        </p>
+        <a class="btn btn-o" href="dashboard.html">Tambah Anak</a>
+      </div>`;
+    $('#payBtn').disabled = true;
+    return;
+  }
+
+  const cat = child.grade === 'TK' ? 'TK' : 'SD1';
+
+  // sudah pernah didaftarkan → tampilkan kartu yang ada, jangan tagih lagi
+  const existing = regs().find(r => r.childId === child.id && r.status === 'paid');
+  if(existing){ showExisting(existing); return; }
+
+  $('#childBox').innerHTML = `
+    <div class="av">${(child.name||'?').charAt(0).toUpperCase()}</div>
+    <div class="b">
+      <div class="t">${esc(child.name)}</div>
+      <div class="s">${esc(child.school)} · ${cat === 'TK' ? 'TK / RA' : 'SD / MI Kelas 1'}</div>
+    </div>
+    <span class="tag">Kategori ${cat === 'TK' ? 'A' : 'B'}</span>`;
+  renderSessions(cat);
+}
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ---------- sesi ---------- */
+function usedSeats(sessionId){
+  return regs().filter(r => r.sessionId === sessionId && r.status === 'paid').length;
+}
+
+function renderSessions(cat){
+  const list = SESSIONS.filter(s => s.cat === cat);
+  const others = regs().filter(r => r.status === 'paid' && r.childId !== (child && child.id));
+  const takenBySibling = new Set(others.map(r => r.sessionId));
+
+  $('#sessList').innerHTML = list.map(s => {
+    const left = Math.max(0, s.cap - usedSeats(s.id));
+    const cls = left <= 0 ? 'full' : '';
+    const clash = takenBySibling.has(s.id);
+    const warn = clash
+      ? `<div class="note-warn">Anak lain di akunmu sudah di sesi ini. Kalau hanya ada 1 perangkat, pilih sesi lain.</div>`
+      : '';
+    return `<div class="sess ${cls}" data-id="${s.id}" onclick="selectSession('${s.id}')">
+      <span class="radio"></span>
+      <div class="b">
+        <div class="t">${s.label}</div>
+        <div class="m">${s.time}</div>
+        ${warn}
+      </div>
+      <span class="left ${left < 200 ? 'low' : ''}">${left > 0 ? 'sisa ' + left : 'penuh'}</span>
+    </div>`;
+  }).join('') || `<div class="sub">Belum ada sesi untuk kategori ini.</div>`;
+
+  // otomatis pilih sesi pertama yang masih ada kuota & tidak bentrok
+  const free = list.find(s => (s.cap - usedSeats(s.id)) > 0 && !takenBySibling.has(s.id));
+  const anyLeft = list.find(s => (s.cap - usedSeats(s.id)) > 0);
+  if(free) selectSession(free.id);
+  else if(anyLeft) selectSession(anyLeft.id);
+}
+
+function selectSession(id){
+  picked = id;
+  document.querySelectorAll('.sess').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  $('#payBtn').disabled = false;
+  $('#payBtn').textContent = 'Bayar ' + rupiah(PRICE);
+}
+
+/* ---------- pembayaran ---------- */
+async function pay(){
+  if(!child || !picked || paying) return;
+  paying = true;
+  $('#payBtn').disabled = true;
+  $('#payBtn').textContent = 'Memproses…';
+
+  const orderId = 'OSSS-' + Date.now().toString(36).toUpperCase();
+
+  // 1) coba Midtrans sungguhan
+  if(CFG.midtransClientKey){
+    try{
+      const order = await createOrder(orderId);
+      await loadSnap();
+      snap.pay(order.token, {
+        onSuccess: () => finishPayment(order.orderId || orderId, 'Midtrans'),
+        onPending: () => { toast('Pembayaran menunggu penyelesaian.'); resetPay(); },
+        onError:   () => { toast('Pembayaran gagal. Coba lagi.'); resetPay(); },
+        onClose:   () => { toast('Jendela pembayaran ditutup.'); resetPay(); }
+      });
+      return;
+    }catch(err){
+      console.warn('Midtrans tidak tersedia, pindah ke simulasi:', err);
+      toast('Server pembayaran belum aktif — memakai mode simulasi.');
+    }
+  }
+
+  // 2) simulasi
+  openPay(orderId);
+}
+
+function resetPay(){
+  paying = false;
+  $('#payBtn').disabled = false;
+  $('#payBtn').textContent = 'Bayar ' + rupiah(PRICE);
+}
+
+async function createOrder(orderId){
+  const res = await fetch(CFG.apiBase + '/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      childName: child.name,
+      category: child.grade === 'TK' ? 'TK' : 'SD1',
+      email: user.email,
+      phone: user.phone || '',
+      sessionId: picked,
+      orderId
+    })
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function loadSnap(){
+  return new Promise((resolve, reject) => {
+    if(window.snap) return resolve();
+    const s = document.createElement('script');
+    s.src = CFG.midtransEnv === 'production'
+      ? 'https://app.midtrans.com/snap/snap.js'
+      : 'https://app.sandbox.midtrans.com/snap/snap.js';
+    s.setAttribute('data-client-key', CFG.midtransClientKey);
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('snap.js gagal dimuat'));
+    document.head.appendChild(s);
+  });
+}
+
+/* ---------- modal simulasi ---------- */
+let simTimer, simLeft = 899;
+function openPay(orderId){
+  $('#ovOrder').textContent = orderId;
+  $('#qrBox').innerHTML = qrSvg(orderId);
+  $('#vaNum').textContent = '8808 ' + String(Math.floor(Math.random()*9e11)+1e11).replace(/(\d{4})(?=\d)/g,'$1 ');
+  $('#payOv').classList.add('show');
+  payTab('qr');
+
+  simLeft = 899;
+  clearInterval(simTimer);
+  simTimer = setInterval(() => {
+    simLeft = Math.max(0, simLeft - 1);
+    const m = String(Math.floor(simLeft/60)).padStart(2,'0');
+    const s = String(simLeft%60).padStart(2,'0');
+    $('#payCd').textContent = m + ':' + s;
+    if(simLeft === 0) closePay();
+  }, 1000);
+}
+
+function closePay(){
+  clearInterval(simTimer);
+  $('#payOv').classList.remove('show');
+  resetPay();
+}
+
+function payTab(k){
+  const qr = k === 'qr';
+  $('#paneQr').style.display = qr ? '' : 'none';
+  $('#paneVa').style.display = qr ? 'none' : '';
+  $('#tabQr').classList.toggle('on', qr);
+  $('#tabVa').classList.toggle('on', !qr);
+}
+
+function simulatePaid(){
+  clearInterval(simTimer);
+  const orderId = $('#ovOrder').textContent;
+  $('#payOv').classList.remove('show');
+  finishPayment(orderId, 'Simulasi QRIS');
+}
+
+/* ---------- tampilkan pendaftaran yang sudah ada ---------- */
+function showExisting(reg){
+  const sess = SESSIONS.find(s => s.id === reg.sessionId);
+  $('#formView').style.display = 'none';
+  $('#payBar').style.display = 'none';
+  $('#successView').classList.add('show');
+
+  const h2 = document.querySelector('#successView h2');
+  if(h2) h2.textContent = 'Anak ini sudah terdaftar';
+  $('#codeOut').textContent = reg.code;
+  $('#okName').textContent = reg.childName;
+  $('#okCat').textContent = reg.category === 'TK' ? 'A — TK / RA' : 'B — SD / MI Kelas 1';
+  $('#okSess').textContent = sess ? sess.label + ' · ' + sess.time : '—';
+  $('#okStatus').textContent = String(reg.channel || '').indexOf('Simulasi') === 0 ? 'Lunas (simulasi)' : 'Lunas';
+  $('#codeHint').textContent = 'Pembayaran via ' + (reg.channel || 'Midtrans') + ' · ' + reg.orderId;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- salin kode ---------- */
+function copyCode(){
+  const code = ($('#codeOut').textContent || '').trim();
+  if(!code || code === '------') return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code)
+      .then(() => toast('Kode disalin: ' + code))
+      .catch(() => fallbackCopy(code));
+  } else {
+    fallbackCopy(code);
+  }
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Kode disalin: ' + text); }
+  catch(e){ toast('Salin manual: ' + text); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- selesai ---------- */
+function finishPayment(orderId, channel){
+  const code = genCode();
+  const list = regs();
+  list.push({
+    id: 'r' + Date.now(),
+    orderId,
+    childId: child.id,
+    childName: child.name,
+    school: child.school,
+    category: child.grade === 'TK' ? 'TK' : 'SD1',
+    sessionId: picked,
+    amount: PRICE,
+    status: 'paid',
+    channel,
+    code,
+    createdAt: new Date().toISOString(),
+    paidAt: new Date().toISOString()
+  });
+  write('osss_registrations', list);
+
+  const sess = SESSIONS.find(s => s.id === picked);
+  $('#formView').style.display = 'none';
+  $('#payBar').style.display = 'none';
+  $('#successView').classList.add('show');
+
+  $('#codeOut').textContent = code;
+  $('#okName').textContent = child.name;
+  $('#okCat').textContent = child.grade === 'TK' ? 'A — TK / RA' : 'B — SD / MI Kelas 1';
+  $('#okSess').textContent = sess ? sess.label + ' · ' + sess.time : '—';
+  $('#okStatus').textContent = channel.indexOf('Simulasi') === 0 ? 'Lunas (simulasi)' : 'Lunas';
+  $('#codeHint').textContent = 'Pembayaran via ' + channel + ' · ' + orderId;
+  paying = false;
+  window.scrollTo(0,0);
+}
+
+/* ---------- QR palsu (hanya visual) ---------- */
+function qrSvg(seed){
+  let h = 2166136261;
+  for(const ch of seed) h = (h ^ ch.charCodeAt(0)) * 16777619 >>> 0;
+  const rnd = () => { h ^= h<<13; h ^= h>>>17; h ^= h<<5; return (h>>>0)/4294967296; };
+  const N = 21;
+  let cells = '';
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const inFinder = (x<8&&y<8) || (x>=N-8&&y<8) || (x<8&&y>=N-8);
+    if(inFinder) continue;
+    if(rnd() > .52) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  const finder = (x,y) => `<rect x="${x+.5}" y="${y+.5}" width="7" height="7" rx="1.6" fill="none" stroke="#0A3D62" stroke-width="1.2"/><rect x="${x+2.5}" y="${y+2.5}" width="3" height="3" rx=".8" fill="#0A3D62"/>`;
+  return `<svg viewBox="0 0 21 21" shape-rendering="crispEdges">
+    <rect width="21" height="21" fill="#fff"/>
+    <g fill="#0A3D62">${cells}</g>
+    ${finder(0,0)}${finder(13,0)}${finder(0,13)}
+  </svg>`;
+}
+
+/* ---------- init ---------- */
+pickChild();
+$('#vaNum') && ($('#vaNum').textContent = '8808 0812 3456 7890');
+if(CFG.midtransClientKey){
+  document.querySelector('.note[style*="text-align:left"]')?.insertAdjacentHTML('afterend',
+    '<div class="note" style="text-align:left"><b>Midtrans aktif</b> · client key terpasang</div>');
+}
+</script>
+</body>
+</html>

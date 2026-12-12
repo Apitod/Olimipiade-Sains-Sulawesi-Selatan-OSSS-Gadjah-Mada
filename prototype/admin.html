@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSSS Admin — Panel Panitia</title>
+<style>
+@font-face{font-family:'Baloo 2';src:url('fonts/baloo-var.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Nunito';src:url('fonts/nunito-var.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{
+  --blue:#1CB0F6; --blue-dark:#0B6FC2; --blue-deep:#0A4F8F; --blue-soft:#DDF4FF; --blue-pale:#F4FAFF;
+  --green:#58CC02; --green-dark:#46A302; --green-soft:#D7FFB8;
+  --red:#FF4B4B; --red-soft:#FFE0E0;
+  --yellow:#FFC800; --yellow-dark:#E5A400;
+  --ink:#3C3C3C; --muted:#7C8894; --line:#E5E9EE; --bg:#F7FAFF;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Baloo 2',cursive;margin:0;line-height:1.2}
+.layout{display:flex;min-height:100dvh}
+
+/* sidebar */
+.side{width:232px;background:#fff;border-right:2px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;flex:none;position:sticky;top:0;height:100dvh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 16px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:#fff;font-family:'Baloo 2';font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--blue-dark)}
+.brand .t{font-family:'Baloo 2';font-weight:800;font-size:15px;line-height:1.1}
+.brand .s{font-size:10.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:800;font-size:13.5px;color:#5B6672;cursor:pointer;border:0;background:none;font-family:inherit;text-align:left;width:100%}
+.nav:hover{background:var(--blue-pale)}
+.nav.on{background:var(--blue-soft);color:var(--blue-deep)}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .k{margin-left:auto;font-size:11px;background:#EDF1F5;color:#7C8894;padding:2px 7px;border-radius:99px}
+.side .foot{margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:700;padding:10px 6px;line-height:1.5}
+
+/* main */
+.main{flex:1;min-width:0;padding:22px 26px 40px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.top .h1{font-size:24px;font-weight:800}
+.top .s{font-size:13px;color:var(--muted);font-weight:700;margin-top:2px}
+.top .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+.btn{font-family:'Baloo 2';font-weight:800;font-size:14px;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:42px;transition:transform .04s}
+.btn:active{transform:translateY(3px);box-shadow:none!important}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-dark)}
+.btn-g{background:#fff;color:var(--blue-deep);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn-y{background:var(--yellow);color:#5A4300;box-shadow:0 3px 0 var(--yellow-dark)}
+.btn-sm{min-height:34px;padding:6px 11px;font-size:12.5px;border-radius:10px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:14px 16px}
+.stat .l{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat .v{font-family:'Baloo 2';font-weight:800;font-size:27px;line-height:1.15;margin-top:2px;color:var(--blue-deep)}
+.stat .d{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.stat.g .v{color:var(--green-dark)}
+.stat.y .v{color:#A87A00}
+
+/* card + table */
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:2px solid #F0F4F8;flex-wrap:wrap}
+.card-h .t{font-family:'Baloo 2';font-weight:800;font-size:15.5px}
+.card-h .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;justify-content:flex-end}
+.search{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-family:inherit;font-size:13px;font-weight:700;outline:0;min-width:0;max-width:100%}
+.search:focus{border-color:var(--blue)}
+select.search{min-width:auto;cursor:pointer}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:10px 16px;background:#FAFCFE;font-weight:800;border-bottom:2px solid #F0F4F8}
+td{padding:12px 16px;border-bottom:1px solid #F2F6FA;font-size:13.5px;font-weight:700;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--blue-pale)}
+.q-txt{font-family:'Baloo 2';font-weight:700;font-size:14px;color:#333}
+.q-meta{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.2px;white-space:nowrap}
+.tag.tk{background:#FFF3D1;color:#8A6400}
+.tag.sd1{background:var(--blue-soft);color:var(--blue-deep)}
+.tag.sd2{background:#E8F7DA;color:#3C8A00}
+.tag.sd3{background:#F1E9FF;color:#6C3FC7}
+.tag.ok{background:var(--green-soft);color:var(--green-dark)}
+.tag.off{background:#EDF1F5;color:#8A97A3}
+.tag.warn{background:var(--red-soft);color:#C62828}
+.tag.wait{background:#FFF3D1;color:#8A6400}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot.g{background:var(--green)} .dot.r{background:var(--red)} .dot.y{background:var(--yellow)}
+
+/* split panel */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.split>div{min-width:0}
+@media(max-width:1300px){ .split{grid-template-columns:minmax(0,1fr)} }
+.opt-preview{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+.optp{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px}
+.optp.right{border-color:var(--green);background:var(--green-soft)}
+.optp .k{width:22px;height:22px;border-radius:50%;background:#EDF1F5;display:grid;place-items:center;font-size:11px;flex:none;color:#7C8894}
+.optp.right .k{background:var(--green);color:#fff}
+.note{background:var(--blue-pale);border:2px solid #D6EDFB;border-radius:12px;padding:12px;font-size:12.5px;font-weight:700;color:#4A6B84;line-height:1.55;margin:0 16px 14px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#F4F7FA;border:1px solid var(--line);border-radius:6px;padding:2px 5px;color:#41546B}
+.bar{height:9px;border-radius:99px;background:#EDF1F5;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5B6672}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,42,68,.45);display:none;place-items:center;z-index:80;padding:20px}
+.ov.show{display:grid}
+.modal{background:#fff;border-radius:20px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(10,42,68,.28)}
+.rowsp{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F2F6FA;font-size:13.5px;font-weight:700}
+.rowsp:last-of-type{border-bottom:0}
+.sw{width:46px;height:26px;border-radius:99px;background:#DDE5EE;position:relative;border:0;cursor:pointer;flex:none;transition:background .16s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 3px rgba(0,0,0,.2);transition:transform .16s}
+.sw.on{background:var(--green)} .sw.on::after{transform:translateX(20px)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#233A4C;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- gate (login / register) ---------- */
+.gate{
+  min-height:100dvh;display:grid;place-items:center;padding:24px 18px;
+  background:linear-gradient(160deg,#0B4A7F 0%,#0A3D62 55%,#072C47 100%);
+}
+.gate-card{
+  width:100%;max-width:420px;background:#fff;border-radius:22px;padding:26px 24px;
+  box-shadow:0 24px 60px rgba(4,20,34,.45);
+}
+.gate-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.gate h1{font-family:'Baloo 2';font-size:22px;font-weight:800;margin:0;line-height:1.2}
+.gate .gsub{margin:5px 0 16px;font-size:13px;color:var(--muted);font-weight:700;line-height:1.5}
+.fl{display:block;font-family:'Baloo 2';font-weight:800;font-size:12.5px;color:#5B6672;margin:12px 0 6px}
+.fi{
+  width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;
+  font-size:14.5px;font-weight:700;color:var(--ink);outline:0;min-height:50px;
+}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(28,176,246,.13)}
+.fi::placeholder{color:#A9B4BF;font-weight:600}
+.gate-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 16px;font-size:12.5px;font-weight:700;color:#5B6672;gap:10px}
+.chk{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.chk input{width:16px;height:16px;accent-color:var(--blue)}
+.linkbtn{background:none;border:0;color:var(--blue-dark);font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:0}
+.linkbtn:hover{text-decoration:underline}
+.wfull{width:100%;justify-content:center}
+.gate-alt{margin-top:14px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.gate-demo{
+  margin-top:16px;background:var(--blue-pale);border:2px dashed #D6EDFB;border-radius:12px;
+  padding:10px;font-size:11.5px;font-weight:700;color:#4A6B84;text-align:center;line-height:1.5;
+}
+.gate-err{
+  background:var(--red-soft);color:#C62828;border-radius:10px;padding:9px 12px;
+  font-size:12.5px;font-weight:800;margin-top:10px;display:none;
+}
+.gate-err.show{display:block}
+
+/* ---------- sidebar user ---------- */
+.side-user{display:flex;align-items:center;gap:9px;padding:9px;border:2px solid var(--line);border-radius:12px;margin-top:auto}
+.su-av{
+  width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--blue-deep);
+  display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:14px;flex:none;
+}
+.su-b{flex:1;min-width:0}
+.su-b .t{font-family:'Baloo 2';font-weight:800;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-b .s{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.su-out{border:0;background:none;cursor:pointer;color:#9AA7B4;padding:4px;border-radius:8px;display:grid;place-items:center}
+.su-out:hover{background:#F4F7FA;color:#E63939}
+.su-out svg{width:16px;height:16px}
+.userchip{display:none;align-items:center;gap:8px;margin-left:8px}
+.userchip .su-av{width:30px;height:30px;font-size:13px}
+
+@media(max-width:860px){
+  .side{display:none}
+  .userchip{display:flex}
+  .main{padding:16px 14px 40px}
+  .split{grid-template-columns:1fr}
+  th:nth-child(3),td:nth-child(3){display:none}
+}
+</style>
+</head>
+<body>
+<!-- ================= GATE: LOGIN / DAFTAR ================= -->
+<div class="gate" id="gate" style="display:none">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <div class="logo" style="font-size:11px">OSSS</div>
+      <div>
+        <div style="font-family:'Baloo 2';font-weight:800;font-size:14px;line-height:1.1">Panitia OSSS</div>
+        <div style="font-size:10.5px;color:#7C8894;font-weight:800;letter-spacing:.4px;text-transform:uppercase">Sulawesi Selatan 2027</div>
+      </div>
+    </div>
+
+    <div class="gate-err" id="gateErr"></div>
+
+    <!-- LOGIN -->
+    <div id="gLogin">
+      <h1>Masuk Panel Panitia</h1>
+      <p class="gsub">Kelola bank soal, peserta, dan verifikasi pembayaran.</p>
+
+      <label class="fl" for="liEmail">Email</label>
+      <input class="fi" id="liEmail" type="email" placeholder="nama@osss.id" autocomplete="username">
+
+      <label class="fl" for="liPass">Kata sandi</label>
+      <input class="fi" id="liPass" type="password" placeholder="••••••••" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')doLogin()">
+
+      <div class="gate-row">
+        <label class="chk"><input type="checkbox" id="liRemember"> Ingat saya</label>
+        <button class="linkbtn" type="button" onclick="toast('Reset sandi lewat email belum aktif di prototipe.')">Lupa sandi?</button>
+      </div>
+
+      <button class="btn btn-p wfull" onclick="doLogin()">Masuk</button>
+
+      <div class="gate-alt">Belum punya akun?
+        <button class="linkbtn" onclick="showGate('reg')">Daftar sebagai panitia</button>
+      </div>
+      <div class="gate-demo">Akun demo<br><b>panitia@osss.id</b> · <b>osss2027</b></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="gReg" style="display:none">
+      <h1>Daftar Akun Panitia</h1>
+      <p class="gsub">Pendaftaran butuh kode undangan dari ketua panitia. Akun baru menunggu verifikasi.</p>
+
+      <label class="fl" for="rgName">Nama lengkap</label>
+      <input class="fi" id="rgName" placeholder="Nama kamu" autocomplete="name">
+
+      <label class="fl" for="rgEmail">Email</label>
+      <input class="fi" id="rgEmail" type="email" placeholder="nama@osss.id" autocomplete="email">
+
+      <label class="fl" for="rgPhone">Nomor HP / WhatsApp</label>
+      <input class="fi" id="rgPhone" inputmode="numeric" placeholder="08xxxxxxxxxx">
+
+      <label class="fl" for="rgInvite">Kode undangan panitia</label>
+      <input class="fi" id="rgInvite" placeholder="Contoh: OSSS2027" style="text-transform:uppercase;letter-spacing:2px">
+
+      <label class="fl" for="rgPass">Kata sandi</label>
+      <input class="fi" id="rgPass" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password">
+
+      <label class="fl" for="rgPass2">Ulangi kata sandi</label>
+      <input class="fi" id="rgPass2" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password"
+             onkeydown="if(event.key==='Enter')doRegister()">
+
+      <div style="height:16px"></div>
+      <button class="btn btn-p wfull" onclick="doRegister()">Buat Akun</button>
+
+      <div class="gate-alt">Sudah punya akun?
+        <button class="linkbtn" onclick="showGate('login')">Masuk di sini</button>
+      </div>
+      <div class="gate-demo">Kode undangan demo: <b>OSSS2027</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="layout" id="shell" style="display:none">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo" style="font-size:11px">OSSS</div>
+      <div>
+        <div class="t">Panitia OSSS</div>
+        <div class="s">Sulawesi Selatan 2027</div>
+      </div>
+    </div>
+    <button class="nav on" data-panel="soal" onclick="setPanel('soal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg> Bank Soal <span class="k" id="navSoalCount">5</span></button>
+    <button class="nav" data-panel="daftar" onclick="setPanel('daftar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg> Pendaftaran <span class="k" id="navRegCount">0</span></button>
+    <button class="nav" data-panel="bayar" onclick="setPanel('bayar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M2 10h20"/></svg> Pembayaran <span class="k" id="navPayCount">0</span></button>
+    <button class="nav" data-panel="ujian" onclick="setPanel('ujian')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg> Ujian</button>
+    <button class="nav" data-panel="hasil" onclick="setPanel('hasil')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Hasil</button>
+    <button class="nav" data-panel="konten" onclick="setPanel('konten')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v11H8l-4 4z"/></svg> Pengumuman</button>
+    <div class="side-user">
+      <div class="su-av" id="suAv">?</div>
+      <div class="su-b">
+        <div class="t" id="suName">—</div>
+        <div class="s" id="suRole">—</div>
+      </div>
+      <button class="su-out" onclick="logout()" title="Keluar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 20H5a2 2 0 01-2-2V6a2 2 0 012-2h7"/></svg>
+      </button>
+    </div>
+    <div class="foot">
+      Prototipe UI · data contoh<br>
+      <span style="color:#A9B4BF">v0.1 — belum tersambung server</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="h1" id="pgTitle">Bank Soal</div>
+        <div class="s" id="pgSub">Kelola soal, audio, dan status review</div>
+      </div>
+      <div class="right" id="pgActions">
+        <button class="btn btn-g" onclick="toast('Import Excel butuh file template. Belum aktif di prototipe.')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 18h16"/></svg>
+          Import Excel
+        </button>
+        <button class="btn btn-p" onclick="toast('Editor soal belum dibuat di prototipe.')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Soal Baru
+        </button>
+      </div>
+      <div class="userchip">
+        <div class="su-av" id="ucAv">?</div>
+        <button class="linkbtn" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <div id="panel-soal">
+    <div class="stats">
+      <div class="stat"><div class="l">Total soal</div><div class="v" id="stTotal">5</div><div class="d">2 kategori aktif</div></div>
+      <div class="stat g"><div class="l">Audio siap</div><div class="v" id="stAudio">5</div><div class="d">Google TTS · cached</div></div>
+      <div class="stat y"><div class="l">Perlu review</div><div class="v">2</div><div class="d">daya beda rendah</div></div>
+      <div class="stat"><div class="l">Peserta terdaftar</div><div class="v">1.240</div><div class="d">18 sekolah · 2 kategori</div></div>
+    </div>
+
+    <div class="split">
+      <!-- LEFT: table -->
+      <div>
+        <div class="card">
+          <div class="card-h">
+            <div class="t">Daftar Soal</div>
+            <div class="r">
+              <select class="search" id="fCat" onchange="renderTable()">
+                <option value="all">Semua kategori</option>
+                <option value="TK">TK</option>
+                <option value="SD1">SD 1</option>
+              </select>
+              <input class="search" id="fQ" placeholder="Cari soal…" oninput="renderTable()">
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46%">Soal</th>
+                <th style="width:14%">Kategori</th>
+                <th style="width:16%">Audio</th>
+                <th style="width:14%">Status</th>
+                <th style="width:10%"></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div class="t">Item Analysis — percobaan terakhir</div>
+            <div class="r"><span class="tag off">1.240 respons</span></div>
+          </div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px">
+                <span>Q2 — Ada berapa banyak apel?</span><span style="color:#3C8A00">92% benar</span>
+              </div>
+              <div class="bar"><i style="width:92%;background:var(--green)"></i></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px">
+                <span>Q4 — Hewan mana yang bisa terbang?</span><span style="color:#3C8A00">88% benar</span>
+              </div>
+              <div class="bar"><i style="width:88%;background:var(--green)"></i></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px">
+                <span>Q5 — Mana hewan paling besar?</span><span style="color:#C62828">19% benar · tinjau</span>
+              </div>
+              <div class="bar"><i style="width:19%;background:var(--red)"></i></div>
+            </div>
+            <p class="note" style="margin:0">Soal dengan tingkat benar di bawah 25% biasanya <b>ambigue</b>, bukan sulit.
+              Cek ulang gambar dan pilihan jawabannya sebelum dipakai di lomba.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: detail -->
+      <div>
+        <div class="card">
+          <div class="card-h"><div class="t">Pengaturan Lomba</div><div class="r"><span class="tag warn">Draft</span></div></div>
+          <div style="padding:6px 16px 16px">
+            <div class="rowsp"><span>Durasi</span><span class="mono">20 menit</span></div>
+            <div class="rowsp"><span>Jumlah soal</span><span class="mono">20</span></div>
+            <div class="rowsp"><span>Acak soal</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="rowsp"><span>Acak pilihan</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="rowsp"><span>Presensi kamera</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="rowsp"><span>Tampilkan hasil</span><button class="sw" onclick="this.classList.toggle('on')"></button></div>
+            <p class="note" style="margin:12px 0 0">Timer dihitung <b>server</b>. Klien hanya menerima sisa waktu —
+              jadi anak tidak bisa mengubah jam HP.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="t">Preview Soal</div><div class="r"><span class="tag tk">TK</span></div></div>
+          <div style="padding:14px 16px 0">
+            <div style="font-family:'Baloo 2';font-weight:700;font-size:15px;line-height:1.35;margin-bottom:10px">
+              Mana yang termasuk benda hidup?
+            </div>
+          </div>
+          <div class="opt-preview">
+            <div class="optp right"><span class="k">A</span> Kucing</div>
+            <div class="optp"><span class="k">B</span> Batu</div>
+            <div class="optp"><span class="k">C</span> Meja</div>
+            <div class="optp"><span class="k">D</span> Bola</div>
+          </div>
+          <p class="note">Audio: <span class="code">q1.mp3</span> · 3,1 detik · id-ID neural · 18 KB</p>
+        </div>
+      </div>
+    </div>
+    </div><!-- /panel-soal -->
+
+    <!-- ================= PANEL PEMBAYARAN ================= -->
+    <div id="panel-bayar" style="display:none">
+      <div class="stats">
+        <div class="stat y"><div class="l">Menunggu verifikasi</div><div class="v" id="pWait">2</div><div class="d">perlu dicek hari ini</div></div>
+        <div class="stat g"><div class="l">Terverifikasi</div><div class="v" id="pOk">1</div><div class="d">kode sudah terbit</div></div>
+        <div class="stat"><div class="l">Total pendaftar</div><div class="v" id="pAll">5</div><div class="d">semua kategori</div></div>
+        <div class="stat"><div class="l">Penerimaan</div><div class="v" id="pSum" style="font-size:21px">Rp100.971</div><div class="d">bruto · belum dipotong biaya</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="t">Verifikasi Pembayaran</div>
+          <div class="r">
+            <select class="search" id="pFilter" onchange="renderPay()">
+              <option value="all">Semua status</option>
+              <option value="review">Menunggu verifikasi</option>
+              <option value="verified">Terverifikasi</option>
+              <option value="pending">Belum bayar</option>
+              <option value="rejected">Ditolak</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:34%">Peserta</th>
+              <th style="width:13%">Kategori</th>
+              <th style="width:17%">Nominal</th>
+              <th style="width:12%">Bukti</th>
+              <th style="width:14%">Status</th>
+              <th style="width:10%"></th>
+            </tr>
+          </thead>
+          <tbody id="payBody"></tbody>
+        </table>
+      </div>
+
+      <p class="note" style="margin:0">
+        Tiga angka terakhir nominal adalah <b>kode unik</b> — dipakai mencocokkan transfer otomatis.
+        Setelah diverifikasi, sistem menerbitkan kode peserta dan mengirimnya via WhatsApp.
+      </p>
+    </div>
+
+    <!-- ================= PANEL PENDAFTARAN ================= -->
+    <div id="panel-daftar" style="display:none">
+      <div class="stats">
+        <div class="stat"><div class="l">Total peserta</div><div class="v" id="dTotal">0</div><div class="d">terdaftar &amp; lunas</div></div>
+        <div class="stat"><div class="l">Kategori A · TK</div><div class="v" id="dTK">0</div><div class="d">peserta</div></div>
+        <div class="stat g"><div class="l">Kategori B · SD 1</div><div class="v" id="dSD">0</div><div class="d">peserta</div></div>
+        <div class="stat y"><div class="l">Kursi terpakai</div><div class="v" id="dOcc" style="font-size:20px">0 / 0</div><div class="d">dari total kuota sesi</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="t">Daftar Peserta</div>
+          <div class="r"><input class="search" id="dSearch" placeholder="Cari nama / kode…" oninput="renderDaftar()"></div>
+        </div>
+        <table>
+          <thead><tr>
+            <th style="width:30%">Peserta</th>
+            <th style="width:11%">Kategori</th>
+            <th style="width:19%">Sesi</th>
+            <th style="width:16%">Kode</th>
+            <th style="width:14%">Status</th>
+            <th style="width:10%"></th>
+          </tr></thead>
+          <tbody id="daftarBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= PANEL UJIAN ================= -->
+    <div id="panel-ujian" style="display:none">
+      <div class="stats">
+        <div class="stat"><div class="l">Terdaftar</div><div class="v" id="uReg">0</div><div class="d">peserta lunas</div></div>
+        <div class="stat g"><div class="l">Sudah mengerjakan</div><div class="v" id="uDone">0</div><div class="d">attempt masuk</div></div>
+        <div class="stat y"><div class="l">Belum</div><div class="v" id="uLeft">0</div><div class="d">peserta</div></div>
+        <div class="stat"><div class="l">Status ujian</div><div class="v" id="uState" style="font-size:18px">Tertutup</div><div class="d">kontrol di kanan</div></div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="card">
+            <div class="card-h"><div class="t">Sesi Ujian</div><div class="r"><span class="tag off">kapasitas</span></div></div>
+            <table>
+              <thead><tr><th>Sesi</th><th>Waktu</th><th>Kategori</th><th>Terpakai</th><th>Kapasitas</th></tr></thead>
+              <tbody id="sessBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><div class="t">Peserta yang Sudah Submit</div></div>
+            <table>
+              <thead><tr><th style="width:38%">Peserta</th><th style="width:16%">Kode</th><th style="width:14%">Benar</th><th style="width:18%">Waktu</th><th></th></tr></thead>
+              <tbody id="liveBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-h"><div class="t">Kontrol Lomba</div></div>
+            <div style="padding:6px 16px 16px">
+              <div class="rowsp"><span>Buka ujian</span><button class="sw" id="swOpen" onclick="toggleEvent('open')"></button></div>
+              <div class="rowsp"><span>Umumkan hasil</span><button class="sw" id="swPublish" onclick="toggleEvent('publish')"></button></div>
+              <p class="note" style="margin:12px 0 0">Selama ujian tertutup, peserta yang menekan <b>Masuk Ujian</b> akan ditolak.</p>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--blue-pale);border-color:#D6EDFB">
+            <h3 style="font-size:14px">Alur hari-H</h3>
+            <p style="font-size:12.5px;color:#4A6B84;font-weight:700;line-height:1.55;margin-top:6px">
+              1. Buka ujian → peserta bisa masuk.<br>
+              2. Pantau kolom <b>Sudah mengerjakan</b>.<br>
+              3. Tutup ujian setelah sesi selesai.<br>
+              4. Umumkan hasil → sertifikat aktif.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PANEL HASIL ================= -->
+    <div id="panel-hasil" style="display:none">
+      <div class="card">
+        <div class="card-h"><div class="t">Peringkat Kategori A — TK</div><div class="r"><span class="tag tk">TK</span></div></div>
+        <table>
+          <thead><tr><th style="width:8%">#</th><th style="width:32%">Peserta</th><th style="width:28%">Sekolah</th><th style="width:16%">Benar</th><th style="width:16%">Waktu</th></tr></thead>
+          <tbody id="rankTK"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">Peringkat Kategori B — SD Kelas 1</div><div class="r"><span class="tag sd1">SD 1</span></div></div>
+        <table>
+          <thead><tr><th style="width:8%">#</th><th style="width:32%">Peserta</th><th style="width:28%">Sekolah</th><th style="width:16%">Benar</th><th style="width:16%">Waktu</th></tr></thead>
+          <tbody id="rankSD"></tbody>
+        </table>
+      </div>
+
+      <p class="note" style="margin:0">Urutan: jumlah benar terbanyak → waktu pengerjaan tercepat.
+        Tombol <b>Umumkan hasil</b> ada di menu Ujian.</p>
+    </div>
+
+    <!-- ================= PANEL PENGUMUMAN ================= -->
+    <div id="panel-konten" style="display:none">
+      <div class="card">
+        <div class="card-h"><div class="t">Pengumuman untuk Peserta</div></div>
+        <div style="padding:16px">
+          <textarea id="annText" style="width:100%;min-height:120px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.55;outline:0;resize:vertical"></textarea>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn btn-p" onclick="saveAnnouncement()">Simpan pengumuman</button>
+            <button class="btn btn-g" onclick="clearAnnouncement()">Kosongkan</button>
+          </div>
+          <p class="note" style="margin:12px 0 0">Teks ini muncul di dashboard peserta dan daftar pengumuman.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: audio -->
+<div class="ov" id="ov" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div>
+      <div style="font-family:'Baloo 2';font-weight:800;font-size:20px">Generate Audio</div>
+      <div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:3px" id="mdQ">—</div>
+    </div>
+      <p class="note" style="margin:0">Di produksi, teks dikirim ke <b>Google Cloud TTS</b> (<span class="code">id-ID-Neural2-A</span>)
+      lalu disimpan sebagai MP3 permanen — nol biaya per peserta, nol latensi saat ujian.<br>
+      Di prototipe ini file sudah tersedia di <span class="code">/audio</span>; tombol Generate hanya simulasi.</p>
+    <div>
+      <div class="bar" style="height:11px"><i id="mdBar" style="width:0%;transition:width .35s"></i></div>
+      <div style="font-size:12px;font-weight:800;color:var(--muted);margin-top:6px" id="mdStatus">Siap diproses</div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-g" onclick="closeModal()">Tutup</button>
+      <button class="btn btn-p" id="mdGo" onclick="runTTS()">Generate</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="store.js"></script>
+<script>
+const ROWS = [
+  { id:'q1', cat:'TK',  text:'Mana yang termasuk benda hidup?', opts:4, audio:true,  status:'approved', ans:'A. Kucing' },
+  { id:'q2', cat:'TK',  text:'Ada berapa banyak apel?',        opts:4, audio:true,  status:'approved', ans:'B. 3' },
+  { id:'q3', cat:'TK',  text:'Mana yang bentuknya bulat?',      opts:4, audio:true,  status:'approved', ans:'C. Bulat' },
+  { id:'q4', cat:'SD1', text:'Hewan mana yang bisa terbang?',   opts:4, audio:true,  status:'review',   ans:'B. Burung' },
+  { id:'q5', cat:'SD1', text:'Mana hewan yang paling besar?',   opts:4, audio:true,  status:'draft',    ans:'C. Gajah' }
+];
+
+const catLabel = { TK:'TK', SD1:'SD 1' };
+const catClass = { TK:'tk', SD1:'sd1' };
+let currentRow = null;
+let toastTimer;
+function toast(m){
+  const t = $('#toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+function $(s){ return document.querySelector(s); }
+
+function renderTable(){
+  const cat = $('#fCat').value;
+  const q = ($('#fQ').value || '').toLowerCase();
+  const list = ROWS.filter(r => (cat==='all' || r.cat===cat) && r.text.toLowerCase().includes(q));
+  $('#tbody').innerHTML = list.length ? list.map(r=>`
+    <tr>
+      <td>
+        <div class="q-txt">${r.text}</div>
+        <div class="q-meta">${r.id} · ${r.opts} pilihan · jawaban ${r.ans}</div>
+      </td>
+      <td><span class="tag ${catClass[r.cat]}">${catLabel[r.cat]}</span></td>
+      <td>${r.audio
+        ? '<span class="tag ok"><span class="dot g"></span>Siap</span>'
+        : '<span class="tag off"><span class="dot y"></span>Belum</span>'}</td>
+      <td>${r.status==='approved'
+        ? '<span class="tag ok">Approved</span>'
+        : r.status==='review'
+          ? '<span class="tag warn">Review</span>'
+          : '<span class="tag off">Draft</span>'}</td>
+      <td style="text-align:right">
+        <button class="btn btn-y btn-sm" onclick="openModal('${r.id}')">Audio</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="5" style="padding:26px;text-align:center;color:var(--muted)">Tidak ada soal yang cocok.</td></tr>`;
+
+  $('#stTotal').textContent = ROWS.length;
+  $('#stAudio').textContent = ROWS.filter(r=>r.audio).length;
+}
+
+function openModal(id){
+  currentRow = ROWS.find(r=>r.id===id);
+  $('#mdQ').textContent = currentRow.text;
+  $('#mdBar').style.width = '0%';
+  $('#mdStatus').textContent = 'Siap diproses';
+  $('#mdGo').disabled = false;
+  $('#mdGo').textContent = 'Generate';
+  $('#ov').classList.add('show');
+}
+function closeModal(){ $('#ov').classList.remove('show'); }
+
+function runTTS(){
+  const btn = $('#mdGo');
+  btn.disabled = true; btn.textContent = 'Memproses…';
+  let p = 0;
+  const iv = setInterval(()=>{
+    p += 12 + Math.random()*16;
+    if(p >= 100){
+      p = 100;
+      clearInterval(iv);
+      $('#mdBar').style.width = '100%';
+      $('#mdStatus').innerHTML = '<span style="color:#3C8A00">✓ Selesai — ' + currentRow.id + '_' + currentRow.cat.toLowerCase() + '_id.mp3 (24 KB)</span>';
+      btn.textContent = 'Selesai';
+      currentRow.audio = true;
+      renderTable();
+      setTimeout(closeModal, 900);
+      return;
+    }
+    $('#mdBar').style.width = p + '%';
+    $('#mdStatus').textContent = 'Mengirim teks ke Google TTS… ' + Math.round(p) + '%';
+  }, 260);
+}
+
+const PAY = [
+  { id:'p1', name:'Aisyah Putri',   school:'TK Pertiwi',        cat:'TK',  amount:20347, proof:true,  status:'review'   },
+  { id:'p2', name:'Rifqi Alfarizi', school:'SDN 12 Makassar',   cat:'SD1', amount:20112, proof:true,  status:'review'   },
+  { id:'p3', name:'Nabila Syakira',  school:'TK Al-Azhar',       cat:'TK',  amount:20588, proof:false, status:'pending'   },
+  { id:'p4', name:'Fauzan Maulana',  school:'SDN 5 Makassar',    cat:'SD1', amount:20721, proof:true,  status:'verified' },
+  { id:'p5', name:'Salsabila Zahra', school:'SD Muhammadiyah',   cat:'TK',  amount:20203, proof:true,  status:'rejected' }
+];
+
+const TITLES = {
+  soal:  { t:'Bank Soal',   s:'Kelola soal, audio, dan status review' },
+  daftar:{ t:'Pendaftaran', s:'Peserta yang sudah lunas beserta kode peserta' },
+  bayar: { t:'Pembayaran',  s:'Verifikasi transfer manual dan terbitkan kode peserta' },
+  ujian: { t:'Ujian',       s:'Kontrol lomba, kapasitas sesi, dan monitor peserta' },
+  hasil: { t:'Hasil',       s:'Peringkat per kategori dan sertifikat' },
+  konten:{ t:'Pengumuman',  s:'Teks yang tampil di dashboard peserta' }
+};
+
+function actionsFor(p){
+  const ev = window.Store ? Store.event() : {};
+  if(p === 'soal') return `<button class="btn btn-g" onclick="toast('Import Excel butuh file template. Belum aktif di prototipe.')">
+           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 18h16"/></svg>
+           Import Excel
+         </button>
+         <button class="btn btn-p" onclick="toast('Editor soal belum dibuat di prototipe.')">
+           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+           Soal Baru
+         </button>`;
+  if(p === 'bayar') return `<button class="btn btn-g" onclick="toast('Export rekap pembayaran (simulasi).')">Export Rekap</button>
+          <button class="btn btn-p" onclick="toast('Broadcast WhatsApp ke yang belum bayar (simulasi).')">Kirim Pengingat</button>`;
+  if(p === 'daftar') return `<button class="btn btn-g" onclick="exportRegs()">Export CSV</button>`;
+  if(p === 'ujian') return `<button class="btn btn-g" onclick="renderUjian()">Segarkan</button>`;
+  if(p === 'hasil') return ev.publish
+    ? `<button class="btn btn-g" onclick="toggleEvent('publish')">Sembunyikan hasil</button>`
+    : `<button class="btn btn-p" onclick="toggleEvent('publish')">Umumkan hasil</button>`;
+  return '';
+}
+
+let activePanel = 'soal';
+
+function setPanel(p){
+  activePanel = p;
+  document.querySelectorAll('[id^="panel-"]').forEach(el => {
+    el.style.display = el.id === 'panel-' + p ? '' : 'none';
+  });
+  document.querySelectorAll('.nav[data-panel]').forEach(b => {
+    b.classList.toggle('on', b.dataset.panel === p);
+  });
+  $('#pgTitle').textContent = TITLES[p].t;
+  $('#pgSub').textContent = TITLES[p].s;
+  $('#pgActions').innerHTML = actionsFor(p);
+
+  if(p === 'soal') renderTable();
+  if(p === 'daftar') renderDaftar();
+  if(p === 'bayar') renderPay();
+  if(p === 'ujian') renderUjian();
+  if(p === 'hasil') renderHasil();
+  if(p === 'konten') renderKonten();
+}
+
+/* ---------- util ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function emptyRow(cols, msg){ return `<tr><td colspan="${cols}" style="padding:24px;text-align:center;color:var(--muted)">${msg || 'Belum ada data.'}</td></tr>`; }
+function fmtTime(ms){ const s = Math.round(ms/1000); return Math.floor(s/60) + 'm ' + String(s%60).padStart(2,'0') + 's'; }
+
+/* ---------- pendaftaran ---------- */
+function refreshCounts(){
+  if(!window.Store) return;
+  const regs = Store.regs();
+  const rn = $('#navRegCount');
+  if(rn){ rn.textContent = regs.length; rn.style.display = regs.length ? '' : 'none'; }
+
+  const wait = localPayments().filter(r => r.status === 'review').length;
+  const pn = $('#navPayCount');
+  if(pn){ pn.textContent = wait || ''; pn.style.display = wait ? '' : 'none'; }
+}
+
+function renderDaftar(){
+  if(!window.Store) return;
+  const q = ($('#dSearch').value || '').toLowerCase();
+  const regs = Store.regs();
+  const list = regs.filter(r =>
+    !q || String(r.childName||'').toLowerCase().includes(q) || String(r.code||'').toLowerCase().includes(q)
+  );
+
+  $('#daftarBody').innerHTML = list.length ? list.map(r => {
+    const sess = Store.sessionById(r.sessionId);
+    return `<tr>
+      <td><div class="q-txt">${esc(r.childName)}</div><div class="q-meta">${esc(r.school)}</div></td>
+      <td><span class="tag ${catClass[r.category]}">${catLabel[r.category]}</span></td>
+      <td><div class="q-txt" style="font-size:12.5px">${sess ? sess.label : '—'}</div><div class="q-meta">${sess ? sess.time : ''}</div></td>
+      <td class="mono">${esc(r.code)}</td>
+      <td><span class="tag ok">Lunas</span></td>
+      <td style="text-align:right"><button class="btn btn-g btn-sm" onclick="revokeReg('${r.id}')">Batalkan</button></td>
+    </tr>`;
+  }).join('') : emptyRow(6, 'Belum ada peserta terdaftar.');
+
+  const tk = regs.filter(r => r.category === 'TK').length;
+  const sd = regs.filter(r => r.category === 'SD1').length;
+  const cap = (Store.event().sessions || []).reduce((a, s) => a + Number(s.cap || 0), 0);
+  $('#dTotal').textContent = regs.length;
+  $('#dTK').textContent = tk;
+  $('#dSD').textContent = sd;
+  $('#dOcc').textContent = regs.length + ' / ' + cap.toLocaleString('id-ID');
+  $('#navRegCount').textContent = regs.length;
+  $('#navRegCount').style.display = regs.length ? '' : 'none';
+}
+
+function revokeReg(id){
+  if(!confirm('Batalkan pendaftaran ini? Kode peserta tidak akan berlaku lagi.')) return;
+  Store.set(Store.K.regs, Store.regs().filter(r => r.id !== id));
+  renderDaftar(); renderUjian(); toast('Pendaftaran dibatalkan.');
+}
+
+function exportRegs(){
+  const rows = [['Nama','Sekolah','Kategori','Sesi','Kode','Status','Nominal']];
+  Store.regs().forEach(r => {
+    const s = Store.sessionById(r.sessionId);
+    rows.push([r.childName, r.school, r.category, s ? s.label : '', r.code, r.status, r.amount]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'osss-peserta.csv';
+  a.click();
+  toast('CSV peserta diunduh.');
+}
+
+/* ---------- ujian ---------- */
+function renderUjian(){
+  if(!window.Store) return;
+  const ev = Store.event();
+  const regs = Store.regs();
+  const atts = Store.attempts();
+
+  $('#uReg').textContent = regs.length;
+  $('#uDone').textContent = atts.length;
+  $('#uLeft').textContent = Math.max(0, regs.length - atts.length);
+  const st = $('#uState');
+  st.textContent = ev.open ? 'Dibuka' : 'Tertutup';
+  st.style.color = ev.open ? 'var(--green-dark)' : '#9AA7B4';
+
+  $('#swOpen').classList.toggle('on', !!ev.open);
+  $('#swPublish').classList.toggle('on', !!ev.publish);
+
+  $('#sessBody').innerHTML = (ev.sessions || []).map(s => {
+    const used = Store.seatsUsed(s.id);
+    return `<tr>
+      <td><b>${esc(s.label)}</b></td>
+      <td>${esc(s.time)}</td>
+      <td><span class="tag ${catClass[s.cat]}">${catLabel[s.cat]}</span></td>
+      <td class="mono">${used}</td>
+      <td class="mono">${s.cap}</td>
+    </tr>`;
+  }).join('');
+
+  $('#liveBody').innerHTML = atts.length ? atts.map(a => `
+    <tr>
+      <td><div class="q-txt">${esc(a.childName)}</div><div class="q-meta">${esc(a.school)}</div></td>
+      <td class="mono">${esc(a.code)}</td>
+      <td class="mono">${a.correct}/${a.total}</td>
+      <td class="mono">${fmtTime(a.ms || 0)}</td>
+      <td style="text-align:right"><button class="btn btn-g btn-sm" onclick="resetAttempt('${a.id}')">Reset</button></td>
+    </tr>`).join('') : emptyRow(5, 'Belum ada peserta yang submit.');
+}
+
+function resetAttempt(id){
+  if(!confirm('Reset attempt ini? Peserta bisa mengerjakan ulang.')) return;
+  Store.removeAttempt(id);
+  renderUjian(); renderHasil(); toast('Attempt direset.');
+}
+
+function toggleEvent(key){
+  const ev = Store.event();
+  const next = !ev[key];
+  Store.saveEvent({ [key]: next });
+  renderUjian();
+  if(key === 'publish') renderHasil();
+  $('#pgActions').innerHTML = actionsFor(activePanel);
+  toast(key === 'open'
+    ? (next ? 'Ujian dibuka. Peserta bisa masuk sekarang.' : 'Ujian ditutup.')
+    : (next ? 'Hasil diumumkan. Sertifikat aktif.' : 'Hasil disembunyikan.'));
+}
+
+/* ---------- hasil ---------- */
+function renderHasil(){
+  if(!window.Store) return;
+  const fill = (cat, elId) => {
+    const rows = Store.ranking(cat);
+    document.getElementById(elId).innerHTML = rows.length ? rows.map(r => `
+      <tr>
+        <td><b>${r.rank}</b></td>
+        <td><div class="q-txt">${esc(r.name)}</div><div class="q-meta">${esc(r.code)}</div></td>
+        <td>${esc(r.school)}</td>
+        <td class="mono">${r.correct}/${r.total}</td>
+        <td class="mono">${fmtTime(r.ms)}</td>
+      </tr>`).join('') : emptyRow(5, 'Belum ada hasil untuk kategori ini.');
+  };
+  fill('TK', 'rankTK');
+  fill('SD1', 'rankSD');
+}
+
+/* ---------- pengumuman ---------- */
+function renderKonten(){
+  if(!window.Store) return;
+  $('#annText').value = Store.event().announcement || '';
+}
+
+function saveAnnouncement(){
+  const text = $('#annText').value.trim();
+  Store.saveEvent({ announcement: text });
+  toast('Pengumuman disimpan.');
+}
+
+function clearAnnouncement(){
+  $('#annText').value = '';
+  Store.saveEvent({ announcement: '' });
+  toast('Pengumuman dikosongkan.');
+}
+
+/* gabungkan pembayaran dari prototipe (localStorage) + data contoh */
+function localPayments(){
+  let raw = [];
+  try { raw = JSON.parse(localStorage.getItem('osss_registrations') || '[]'); } catch(e){}
+  return raw.map(r => ({
+    id: r.id,
+    name: r.childName,
+    school: r.school,
+    cat: r.category,
+    amount: r.amount,
+    proof: true,
+    status: r.status === 'paid' ? 'verified' : (r.status || 'pending'),
+    code: r.code,
+    channel: r.channel || 'Midtrans',
+    isNew: true
+  }));
+}
+
+function allPayments(){ return localPayments().concat(PAY); }
+
+function renderPay(){
+  const f = $('#pFilter').value;
+  const data = allPayments();
+  const list = data.filter(r => f === 'all' || r.status === f);
+
+  $('#payBody').innerHTML = list.length ? list.map(r=>{
+    const st = r.status === 'verified' ? '<span class="tag ok">Terverifikasi</span>'
+      : r.status === 'review'   ? '<span class="tag wait">Menunggu</span>'
+      : r.status === 'rejected' ? '<span class="tag warn">Ditolak</span>'
+      : '<span class="tag off">Belum bayar</span>';
+
+    const act = r.isNew
+      ? `<span class="tag ok" title="${r.channel}">${r.code || '—'}</span>`
+      : (r.status === 'review'
+        ? `<div style="display:flex;gap:6px;justify-content:flex-end">
+             <button class="btn btn-p btn-sm" title="Verifikasi" onclick="verifyPay('${r.id}')">✓</button>
+             <button class="btn btn-g btn-sm" title="Tolak" onclick="rejectPay('${r.id}')">✕</button>
+           </div>`
+        : (r.status === 'rejected' ? `<div style="text-align:right"><button class="btn btn-g btn-sm" onclick="verifyPay('${r.id}')">Terima</button></div>` : ''));
+
+    return `<tr>
+      <td>
+        <div class="q-txt">${r.name}</div>
+        <div class="q-meta">${r.school}${r.isNew ? ' · ' + r.channel : ''}</div>
+      </td>
+      <td><span class="tag ${catClass[r.cat]}">${catLabel[r.cat]}</span></td>
+      <td class="mono">Rp${Number(r.amount).toLocaleString('id-ID')}</td>
+      <td>${r.proof ? '<span class="tag ok">Ada</span>' : '<span class="tag off">—</span>'}</td>
+      <td>${st}</td>
+      <td style="text-align:right">${act}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted)">Tidak ada data untuk filter ini.</td></tr>`;
+
+  const wait = data.filter(r=>r.status==='review').length;
+  const okCount = data.filter(r=>r.status==='verified').length;
+  const sum = data.filter(r=>r.status==='verified').reduce((a,b)=>a + Number(b.amount||0), 0);
+
+  $('#pWait').textContent = wait;
+  $('#pOk').textContent = okCount;
+  $('#pAll').textContent = data.length;
+  $('#pSum').textContent = 'Rp' + sum.toLocaleString('id-ID');
+  $('#navPayCount').textContent = wait || '';
+  $('#navPayCount').style.display = wait ? '' : 'none';
+}
+
+function verifyPay(id){
+  const r = PAY.find(x=>x.id===id);
+  if(!r) return;
+  r.status = 'verified';
+  renderPay();
+  toast('Terverifikasi. Kode peserta dikirim via WhatsApp (simulasi).');
+}
+
+function rejectPay(id){
+  const r = PAY.find(x=>x.id===id);
+  if(!r) return;
+  r.status = 'rejected';
+  renderPay();
+  toast('Ditolak. Peserta diminta upload ulang bukti.');
+}
+
+/* =========================================================
+   AUTH PANITIA (prototipe, tanpa backend)
+   Produksi: POST /auth/login (argon2), JWT httpOnly, 2FA TOTP.
+   ========================================================= */
+const ACCOUNTS = [
+  { email:'panitia@osss.id', pass:'osss2027', name:'Razan', role:'Superadmin' }
+];
+const INVITE_CODE = 'OSSS2027';
+
+function gateErr(msg){
+  const el = $('#gateErr');
+  if(!el) return;
+  if(!msg){ el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function showGate(mode){
+  $('#gLogin').style.display = mode === 'login' ? '' : 'none';
+  $('#gReg').style.display = mode === 'reg' ? '' : 'none';
+  gateErr('');
+}
+
+function doLogin(){
+  const email = ($('#liEmail').value || '').trim().toLowerCase();
+  const pass = $('#liPass').value || '';
+  if(!email || !pass) return gateErr('Email dan kata sandi wajib diisi.');
+
+  const acc = ACCOUNTS.find(a => a.email === email);
+  if(!acc || acc.pass !== pass) return gateErr('Email atau kata sandi salah.');
+
+  enterApp(acc);
+  toast('Selamat datang, ' + acc.name + '.');
+}
+
+function doRegister(){
+  const name = ($('#rgName').value || '').trim();
+  const email = ($('#rgEmail').value || '').trim().toLowerCase();
+  const phone = ($('#rgPhone').value || '').trim();
+  const invite = ($('#rgInvite').value || '').trim().toUpperCase();
+  const pass = $('#rgPass').value || '';
+  const pass2 = $('#rgPass2').value || '';
+
+  if(!name) return gateErr('Nama lengkap wajib diisi.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return gateErr('Format email belum benar.');
+  if(phone.replace(/\D/g,'').length < 9) return gateErr('Nomor HP belum lengkap.');
+  if(invite !== INVITE_CODE) return gateErr('Kode undangan panitia tidak valid.');
+  if(pass.length < 8) return gateErr('Kata sandi minimal 8 karakter.');
+  if(pass !== pass2) return gateErr('Konfirmasi kata sandi tidak sama.');
+  if(ACCOUNTS.some(a => a.email === email)) return gateErr('Email ini sudah terdaftar.');
+
+  const acc = { email, pass, name, role:'Panitia Baru' };
+  ACCOUNTS.push(acc);
+  enterApp(acc);
+  toast('Akun dibuat. Menunggu verifikasi ketua panitia (simulasi).');
+}
+
+function enterApp(acc){
+  try { sessionStorage.setItem('osm_admin', JSON.stringify(acc)); } catch(e){}
+
+  $('#gate').style.display = 'none';
+  $('#shell').style.display = 'flex';
+  $('#gateErr').classList.remove('show');
+
+  const initial = (acc.name || 'P').trim().charAt(0).toUpperCase();
+  $('#suAv').textContent = initial;
+  $('#ucAv').textContent = initial;
+  $('#suName').textContent = acc.name;
+  $('#suRole').textContent = acc.role;
+
+  renderTable();
+  setPanel('soal');
+  refreshCounts();
+}
+
+function logout(){
+  try { sessionStorage.removeItem('osm_admin'); } catch(e){}
+  $('#shell').style.display = 'none';
+  $('#gate').style.display = 'grid';
+  $('#liPass').value = '';
+  showGate('login');
+}
+
+/* init */
+(function initAuth(){
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('osm_admin') || 'null'); } catch(e){}
+  if(saved && saved.email){
+    enterApp(saved);
+  } else {
+    $('#gate').style.display = 'grid';
+    showGate('login');
+  }
+})();
+</script>
+</body>
+</html>
