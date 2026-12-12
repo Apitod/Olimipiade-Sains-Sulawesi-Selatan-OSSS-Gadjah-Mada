@@ -175,13 +175,11 @@
 <script>
 (async () => {
   const u = await App.getUser();
-  if (u) {
-    App.$$('a[href="auth.html"], a[href="auth.html#daftar"]').forEach(a => {
-      a.href = 'dashboard.html';
-      if (a.classList.contains('btn')) a.textContent = 'Dashboard';
-      else a.textContent = 'Dashboard';
-    });
-  }
+  if (!u) return;
+  const plain = document.querySelector('.nav-links a[href="auth.html"]:not(.btn)');
+  const cta = document.querySelector('.nav-links a.btn[href="auth.html"]');
+  if (plain) { plain.href = 'dashboard.html'; plain.textContent = 'Dashboard'; }
+  if (cta) cta.remove();
 })();
 </script>
 </body>
