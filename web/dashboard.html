@@ -147,7 +147,7 @@ function renderChildren() {
     b.onclick = () => {
       const c = children.find(x => x.id === b.dataset.id);
       App.setActiveChildId(c.id); child = c;
-      renderChildren(); loadProgress(); loadLatsol();
+      renderChildren(); loadProgress(); loadLatsol(); loadRegistration();
     };
   });
 }

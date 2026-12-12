@@ -79,8 +79,8 @@
 
   async function publishedPack(category) {
     const { data } = await sb.from('question_packs')
-      .select('id,title,category,status,milestone_size,release_interval_days,published_at')
-      .eq('category', category).eq('status', 'published')
+      .select('id,title,category,status,kind,milestone_size,release_interval_days,published_at')
+      .eq('category', category).eq('status', 'published').eq('kind', 'latsol')
       .order('published_at', { ascending: false }).limit(1);
     return (data && data[0]) || null;
   }
