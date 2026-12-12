@@ -12,8 +12,8 @@
   <div class="auth-card">
     <div class="center" style="margin-bottom:16px">
       <img src="assets/maskot/maskot-kepala-256.webp" alt="Gama" class="maskot-breathe" width="88" height="74" style="margin:0 auto 8px">
-      <h1 style="font-size:24px;color:var(--navy)">Selamat datang kembali</h1>
-      <p class="small muted">Masuk untuk melanjutkan latihan dan melihat progres anak.</p>
+      <h1 id="authTitle" style="font-size:24px;color:var(--navy)">Selamat datang kembali</h1>
+      <p class="small muted" id="authSub">Masuk untuk melanjutkan latihan dan melihat progres anak.</p>
     </div>
 
     <div class="card">
@@ -32,6 +32,20 @@
       </form>
 
       <form id="formReg" class="hide" novalidate>
+        <div class="card" style="padding:14px;background:var(--blue-pale);border-color:#CDE9FB;margin-bottom:14px">
+          <div class="between" style="flex-wrap:wrap;gap:8px">
+            <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">Biaya Rp30.000 <span class="small muted" style="font-family:'Nunito'">/ anak</span></div>
+            <span class="chip">sekali bayar per peserta</span>
+          </div>
+          <div class="small muted mt8" style="font-weight:700">Yang didapat setiap anak:</div>
+          <ul class="small" style="margin:6px 0 0;padding-left:18px;color:var(--body);line-height:1.75">
+            <li><b>Latihan soal bertahap</b> — 40 soal, 4 milestone, diacak per anak</li>
+            <li>XP, level, streak, dan badge</li>
+            <li>Papan skor nasional & sekolah</li>
+            <li>Ujian resmi sesuai kelas (20/25/30 soal)</li>
+            <li><b>Sertifikat digital</b> untuk semua peserta</li>
+          </ul>
+        </div>
         <div class="field"><label for="rgName">Nama orang tua / wali</label>
           <input id="rgName" type="text" autocomplete="name" placeholder="Nama lengkap" required></div>
         <div class="field"><label for="rgEmail">Email</label>
@@ -50,7 +64,7 @@
             <span>Saya orang tua/wali dan menyetujui data anak dipakai untuk keperluan lomba.</span>
           </label>
         </div>
-        <button class="btn btn-primary btn-block" type="submit" id="regBtn">Buat akun</button>
+        <button class="btn btn-primary btn-block" type="submit" id="regBtn">Buat akun & lanjut bayar</button>
       </form>
 
       <div class="center mt16">
@@ -73,6 +87,10 @@ function showTab(reg) {
   $('#tabReg').classList.toggle('on', reg);
   $('#formLogin').classList.toggle('hide', reg);
   $('#formReg').classList.toggle('hide', !reg);
+  $('#authTitle').textContent = reg ? 'Buat akun peserta' : 'Selamat datang kembali';
+  $('#authSub').textContent = reg
+    ? 'Satu akun untuk orang tua. Setelah daftar, lanjut isi data anak dan bayar Rp30.000.'
+    : 'Masuk untuk melanjutkan latihan dan melihat progres anak.';
   if (reg) history.replaceState(null, '', '#daftar');
 }
 $('#tabLogin').onclick = () => showTab(false);

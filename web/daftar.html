@@ -43,7 +43,12 @@
   <section id="step0" class="hide">
     <div class="card mt24">
       <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 1 · PROFIL ANAK</div>
-      <p class="small muted mt8">Isi data anak yang akan ikut lomba. Biaya Rp30.000 per anak.</p>
+      <p class="small muted mt8">Isi data anak yang akan ikut lomba. Biaya <b>Rp30.000</b> per anak, sekali bayar.</p>
+      <ul class="small mt8" style="margin:8px 0 0;padding-left:18px;color:var(--body);line-height:1.7">
+        <li>Latihan soal 40 soal / 4 milestone (diacak per anak)</li>
+        <li>XP, level, streak, badge + papan skor</li>
+        <li>Ujian resmi sesuai kelas + sertifikat digital</li>
+      </ul>
       <form id="childForm" class="mt12">
         <div class="field"><label for="chName">Nama lengkap anak</label>
           <input id="chName" type="text" placeholder="Contoh: Aisyah Putri" required></div>
@@ -372,7 +377,9 @@ $('#childForm').addEventListener('submit', async (e) => {
     $('#step0').classList.remove('hide');
     return;
   }
-  child = App.pickChild(children);
+  const wanted = new URLSearchParams(location.search).get('child');
+  child = (wanted && children.find(c => c.id === wanted)) || App.pickChild(children);
+  if (child) App.setActiveChildId(child.id);
   await renderChildren();
   await pickChild();
 })();

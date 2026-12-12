@@ -265,7 +265,21 @@ async function loadRegistration() {
   await Promise.all([loadProgress(), loadLatsol(), loadRegistration()]);
 })();
 
-$('#btnAddChild').onclick = () => {
+async function hasUnpaidChild() {
+  if (!children.length) return false;
+  const ids = children.map(c => c.id);
+  const { data } = await sb.from('registrations')
+    .select('child_id').in('child_id', ids).eq('status', 'verified');
+  const paid = new Set((data || []).map(r => r.child_id));
+  return children.some(c => !paid.has(c.id));
+}
+
+$('#btnAddChild').onclick = async () => {
+  if (await hasUnpaidChild()) {
+    toast('Selesaikan pembayaran anak sebelumnya dulu.', 'err');
+    location.href = 'daftar.html';
+    return;
+  }
   const f = $('#childForm');
   f.classList.toggle('hide');
   if (!f.classList.contains('hide')) $('#chName').focus();
@@ -296,9 +310,8 @@ $('#formChild').addEventListener('submit', async (e) => {
   child = data; App.setActiveChildId(data.id);
   $('#formChild').reset();
   $('#childForm').classList.add('hide');
-  renderChildren();
-  toast('Profil anak ditambahkan.');
-  await Promise.all([loadProgress(), loadLatsol(), loadRegistration()]);
+  toast('Profil dibuat. Lanjut pembayaran Rp30.000.');
+  location.href = 'daftar.html?child=' + encodeURIComponent(data.id);
 });
 </script>
 </body>
