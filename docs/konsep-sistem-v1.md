@@ -1,3 +1,7 @@
+> **Dokumen lama.** Digantikan oleh `konsep-osss-v2.md`.
+> Catatan: rencana pendaftaran massal per sekolah di dokumen ini **dibatalkan** —
+> v1 hanya mendukung pendaftaran mandiri oleh orang tua/wali.
+
 # OSM Makassar 2027 — Konsep Sistem Ujian
 
 > Dokumen kerja v1. Fokus: **mesin ujian & admin**. Referensi: `Proposal_OSM_Makassar_2027.pdf`.

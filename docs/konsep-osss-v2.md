@@ -55,7 +55,6 @@ PUBLIK
   /hadiah               Piala, medali, sertifikat, sponsor
   /alur                 Cara daftar (4 langkah) + syarat
   /faq                  Pertanyaan umum
-  /sekolah              Ajukan sekolah / unduh surat edaran
   /tryout               Halaman jualan try out gratis
   /masuk  /daftar       Auth
 
@@ -80,7 +79,6 @@ UJIAN (tanpa login akun)
 PANITIA (login + peran)
   /admin                 Ringkasan hari ini
   /admin/pendaftaran     Verifikasi bukti bayar, koreksi data
-  /admin/sekolah         Data sekolah, PIC, surat edaran
   /admin/gelombang       Harga, kuota, buka/tutup
   /admin/sesi            Slot ujian, token, kapasitas
   /admin/soal            Bank soal, paket, audio
@@ -102,7 +100,6 @@ PANITIA (login + peran)
 |---|---|
 | Pengunjung | Lihat situs, coba try out **tanpa akun**, daftar |
 | **Wali** (orang tua) | 1 akun, banyak anak; daftar, bayar, lihat hasil |
-| **Sekolah** (guru/PIC) | Daftarkan banyak siswa sekaligus, 1 invoice, unduh kartu |
 | Peserta (anak) | **Tidak punya akun.** Masuk ujian pakai kode 6 karakter |
 | Panitia | 7 peran di §7 |
 | Juri | Lihat hasil, tandai pelanggaran, putuskan tie-break |
@@ -112,8 +109,9 @@ Alasan:
 - Satu orang tua sering punya 2 anak (TK + SD1) → 1 akun, 2 profil.
 - Login ujian pakai **kode peserta**, bukan email — supaya bisa dicetak di kartu
   dan tidak salah ketik.
-- Sekolah butuh jalur sendiri: guru mendaftarkan 20 anak sekaligus. Ini jalur
-  **utama** di Sulawesi Selatan, bukan jalur tambahan.
+- **Pendaftaran massal per sekolah tidak termasuk v1.** Semua peserta didaftarkan
+  oleh orang tua/wali masing-masing. Jalur sekolah bisa ditambahkan nanti tanpa
+  mengubah model data (cukup tambah peran "PIC sekolah" di atas akun wali).
 
 ---
 
@@ -179,9 +177,6 @@ State pendaftaran: `draft → awaiting_payment → awaiting_verification →
 verified → (checked_in → in_exam → submitted → scored)`.
 Plus cabang: `expired`, `rejected`, `refunded`, `cancelled`.
 
-Jalur sekolah: upload Excel → satu invoice kolektif → verifikasi sekali →
-kode per siswa + kartu PDF per kelas.
-
 ---
 
 ## 6. Dashboard peserta (isi konkret)
@@ -209,7 +204,7 @@ Mobile: bottom nav 3 tab — Beranda · Latihan · Akun.
 | Peran | Tugas harian di sistem |
 |---|---|
 | **Superadmin** | Semua + kelola akun panitia, audit log |
-| **Pendaftaran & Data** | Verifikasi bukti, koreksi data anak/sekolah, terbitkan kode, bulk import |
+| **Pendaftaran & Data** | Verifikasi bukti, koreksi data anak/sekolah, terbitkan kode |
 | **Keuangan** | Rekap penerimaan, rekonsiliasi kode unik, refund, laporan |
 | **Kurikulum & Soal** | Bank soal, paket, audio, review item analysis |
 | **Aplikasi & Infra** | Buka/tutup sesi, token, monitor server, reset sesi |
@@ -324,7 +319,7 @@ Sengaja **tidak** dibangun dulu, walau terlihat keren:
 3. **Akun** — email+password, atau WhatsApp OTP? (rekomendasi: email+password +
    login Google; WA OTP mahal dan lambat)
 4. **Pembayaran** — Midtrans sejak awal, atau manual dulu? (rekomendasi:
-   Midtrans QRIS; manual hanya untuk jalur sekolah)
+   Midtrans QRIS; manual sebagai cadangan bila perlu)
 5. **Gelombang** — 3 gelombang atau 1? (rekomendasi: 3, dengan early bird 2 minggu)
 6. **Sertifikat** — semua peserta atau hanya finalis? (rekomendasi: semua peserta,
    digital, agar biaya cetak nol)
@@ -348,8 +343,6 @@ Sengaja **tidak** dibangun dulu, walau terlihat keren:
 
 - **Dua arti "gelombang"** → disambiguasi di semua teks (lihat §4).
 - **Kuota bocor** kalau hanya menghitung yang lunas → hitung pending juga.
-- **Guru mendaftarkan 20 anak dengan 1 email** → akun sekolah harus bisa
-  banyak anak tanpa email masing-masing.
 - **Orang tua kirim bukti transfer ke WA pribadi panitia** → wajib upload di
   sistem, jangan pernah terima via WA.
 - **Anak TK tidak bisa login sendiri** → kode peserta dicetak, orang tua yang
