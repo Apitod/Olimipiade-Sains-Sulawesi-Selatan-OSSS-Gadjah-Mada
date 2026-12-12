@@ -29,7 +29,8 @@ Buka **http://localhost:8902**
 Konfigurasi Supabase ada di `web/js/config.js` (URL + publishable key, aman untuk publik).
 
 Halaman: `index.html` (landing + maskot) · `auth.html` · `dashboard.html` ·
-`latsol.html` (kartu milestone) · `latsol-play.html` (10 soal) · `leaderboard.html` · `admin.html`.
+`latsol.html` (kartu milestone) · `latsol-play.html` (10 soal) · `leaderboard.html` ·
+`daftar.html` (daftar + bayar) · `admin.html` (panel panitia).
 
 ### Akun demo (data papan skor sudah terisi)
 
@@ -99,6 +100,18 @@ Yang perlu diketahui:
 - Kalau **Root Directory** diisi `prototype`, `vercel.json` di root diabaikan.
 - Data produksi ada di **Supabase**, bukan di browser. Akun demo lama tidak berlaku di versi baru.
 - Domain `olimipiade-sains-sulawesi-selatan-o-one.vercel.app` sekarang menyajikan `web/`.
+
+### Pembayaran (manual)
+
+Biaya Rp30.000 per peserta. Dua metode:
+
+- **QRIS / Transfer** — peserta unggah bukti ke Storage (`bukti-bayar`, privat), panitia buka lewat link tanda tangan 5 menit lalu setujui.
+- **Tunai (Cash)** — peserta kirim pendaftaran, panitia verifikasi saat uang diterima.
+
+Nominal dibuat unik (Rp30.xxx) supaya transfer mudah dicocokkan. QRIS masih placeholder:
+ganti `web/assets/qris-placeholder.svg` dengan gambar QRIS resmi panitia.
+
+Kode peserta baru terbit setelah `admin_review_payment` menyetujui.
 
 ### Menjadikan akun sebagai panitia
 

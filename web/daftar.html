@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendaftaran Lomba · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="max-width:680px;padding:24px 20px 70px">
+  <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:10px">
+    <div>
+      <span class="eyebrow">Pendaftaran lomba</span>
+      <h1 style="font-size:clamp(22px,3.4vw,30px);color:var(--navy);margin-top:10px">Daftarkan anak</h1>
+      <p class="small muted" id="priceNote">Memuat biaya…</p>
+    </div>
+    <img src="assets/maskot/maskot-lambaian.webp" class="maskot-float" width="405" height="485" alt="Gama" style="width:92px;height:auto">
+  </div>
+
+  <div id="loading" class="card mt24"><p class="small muted">Menyiapkan…</p></div>
+
+  <div id="errorBox" class="card mt24 hide">
+    <h3 style="font-size:15px;color:var(--navy)" id="errTitle">Tidak bisa melanjutkan</h3>
+    <p class="small muted mt8" id="errText"></p>
+    <a class="btn btn-ghost btn-sm mt12" href="dashboard.html">Kembali ke dashboard</a>
+  </div>
+
+  <!-- STEP 1: anak + sesi -->
+  <section id="step1" class="hide">
+    <div class="card mt24">
+      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 1 · PESERTA</div>
+      <div id="childList" class="mt12" style="display:grid;gap:8px"></div>
+    </div>
+
+    <div class="card mt12">
+      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 2 · SESI UJIAN</div>
+      <p class="small muted mt8">Kuota tiap sesi terbatas. Pilih jam yang paling sesuai.</p>
+      <div id="sessionList" class="mt12" style="display:grid;gap:8px"></div>
+    </div>
+
+    <button class="btn btn-primary btn-block mt16" id="btnToPay" disabled>Lanjut ke pembayaran</button>
+  </section>
+
+  <!-- STEP 2: metode bayar -->
+  <section id="step2" class="hide">
+    <div class="card mt24" id="sumCard">
+      <div class="between" style="flex-wrap:wrap;gap:10px">
+        <div>
+          <div class="small muted" style="font-weight:800">TOTAL TRANSFER</div>
+          <div style="font-family:'Baloo 2';font-weight:800;font-size:30px;color:var(--navy)" id="amountText">Rp—</div>
+        </div>
+        <span class="chip" id="uniqNote">nominal unik</span>
+      </div>
+      <p class="footnote mt8">Transfer <b>tepat sampai 3 angka terakhir</b> supaya panitia mudah mencocokkan.</p>
+    </div>
+
+    <div class="card mt12">
+      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 3 · METODE PEMBAYARAN</div>
+      <div class="pill-tabs mt12" id="methodTabs">
+        <button class="on" data-method="qris">QRIS / Transfer</button>
+        <button data-method="cash">Tunai (Cash)</button>
+      </div>
+
+      <div id="paneQris">
+        <div class="center mt8">
+          <img src="assets/qris-placeholder.svg" alt="Contoh QRIS" width="280" height="360" style="width:min(240px,70%);height:auto;margin:0 auto">
+        </div>
+        <div class="field mt12">
+          <label for="proof">Unggah bukti pembayaran</label>
+          <input id="proof" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+          <span class="hint">JPG/PNG/PDF, maksimal 5 MB.</span>
+        </div>
+        <div class="field">
+          <label for="noteQris">Catatan (opsional)</label>
+          <input id="noteQris" type="text" placeholder="Contoh: transfer dari BCA a.n. Aisyah">
+        </div>
+      </div>
+
+      <div id="paneCash" class="hide">
+        <p class="small" style="color:var(--body)">Bayar tunai ke panitia OSSS, lalu tunjukkan halaman ini.
+           Panitia akan memverifikasi dan kode peserta terbit otomatis.</p>
+        <div class="field mt12">
+          <label for="noteCash">Catatan untuk panitia (opsional)</label>
+          <input id="noteCash" type="text" placeholder="Contoh: dibayar di sekolah, 13 Desember">
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block mt16" id="btnSubmit">Kirim pendaftaran</button>
+      <p class="footnote mt8">Kode peserta terbit setelah panitia memverifikasi pembayaran.</p>
+    </div>
+  </section>
+
+  <!-- STEP 3: sukses -->
+  <section id="step3" class="hide">
+    <div class="card mt24 center">
+      <div style="font-size:40px">✅</div>
+      <h2 style="font-size:20px;color:var(--navy);margin-top:6px" id="okTitle">Pendaftaran terkirim</h2>
+      <p class="small muted mt8" id="okText"></p>
+      <div class="card mt16" style="background:var(--blue-pale);border-color:#CDE9FB">
+        <div class="small muted" style="font-weight:800">NOMINAL YANG DIBAYARKAN</div>
+        <div style="font-family:'Baloo 2';font-weight:800;font-size:26px;color:var(--navy)" id="okAmount">Rp—</div>
+        <div class="footnote mt8" id="okMethod"></div>
+      </div>
+      <div class="flex mt24" style="justify-content:center;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="dashboard.html">Ke dashboard</a>
+        <a class="btn btn-ghost" href="latsol.html">Latihan dulu</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, toast, CATS } = App;
+let user, profile, children = [], child = null, sessions = [], pickedSession = null;
+let method = 'qris', reg = null, price = OSSS.price;
+
+const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+function fail(title, text) {
+  $('#loading').classList.add('hide');
+  $('#errTitle').textContent = title;
+  $('#errText').textContent = text;
+  $('#errorBox').classList.remove('hide');
+}
+
+async function loadExisting(c) {
+  const { data } = await sb.from('registrations')
+    .select('id,status,amount,unique_amount,session_id,participant_code').eq('child_id', c.id).maybeSingle();
+  return data || null;
+}
+
+async function loadSessions(cat) {
+  const { data } = await sb.from('exam_sessions').select('*').eq('category', cat).order('id');
+  sessions = data || [];
+}
+
+async function renderChildren() {
+  const box = $('#childList');
+  box.innerHTML = children.map(c => `
+    <button class="opt ${child && child.id === c.id ? 'sel' : ''}" data-id="${c.id}">
+      <span class="k">${esc(c.full_name.charAt(0))}</span>
+      <span>${esc(c.full_name)}<br><span class="small muted">${esc(c.school_name)} · ${CATS[c.category].label}</span></span>
+    </button>`).join('');
+  box.querySelectorAll('button[data-id]').forEach(b => {
+    b.onclick = async () => {
+      child = children.find(x => x.id === b.dataset.id);
+      App.setActiveChildId(child.id);
+      await pickChild();
+      renderChildren();
+    };
+  });
+}
+
+async function pickChild() {
+  reg = await loadExisting(child);
+  pickedSession = null;
+  await loadSessions(child.category);
+  renderSessions();
+  if (reg) {
+    // sudah ada pendaftaran → langsung ke pembayaran bila belum verified
+    if (reg.status === 'verified') {
+      $('#loading').classList.add('hide');
+      $('#step1').classList.add('hide');
+      $('#step3').classList.remove('hide');
+      $('#okTitle').textContent = 'Anak ini sudah terdaftar';
+      $('#okText').textContent = 'Kode peserta: ' + (reg.participant_code || '—');
+      $('#okAmount').textContent = rupiah(reg.unique_amount);
+      $('#okMethod').textContent = 'Pembayaran sudah diverifikasi panitia.';
+      return;
+    }
+    if (reg.status === 'waiting_verification') {
+      $('#loading').classList.add('hide');
+      $('#step1').classList.add('hide');
+      $('#step3').classList.remove('hide');
+      $('#okTitle').textContent = 'Menunggu verifikasi panitia';
+      $('#okText').textContent = 'Bukti pembayaran sudah diterima. Kode peserta akan terbit setelah diperiksa.';
+      $('#okAmount').textContent = rupiah(reg.unique_amount);
+      $('#okMethod').textContent = 'Sesi: ' + (reg.session_id || '—');
+      return;
+    }
+    // pending_payment atau rejected → lanjut ke step 2 dengan nominal yang sudah ada
+    $('#amountText').textContent = rupiah(reg.unique_amount);
+    $('#loading').classList.add('hide');
+    $('#step1').classList.add('hide');
+    $('#step2').classList.remove('hide');
+    return;
+  }
+  $('#loading').classList.add('hide');
+  $('#step3').classList.add('hide');
+  $('#step2').classList.add('hide');
+  $('#step1').classList.remove('hide');
+}
+
+function renderSessions() {
+  const box = $('#sessionList');
+  box.innerHTML = sessions.map(s => `
+    <button class="opt" data-id="${esc(s.id)}">
+      <span class="k">${esc(s.label.replace('Sesi ', ''))}</span>
+      <span>${esc(s.time_label)}</span>
+    </button>`).join('') || '<p class="small muted">Belum ada sesi.</p>';
+  box.querySelectorAll('button[data-id]').forEach(b => {
+    b.onclick = () => {
+      pickedSession = b.dataset.id;
+      box.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+      $('#btnToPay').disabled = false;
+    };
+  });
+  $('#btnToPay').disabled = !pickedSession;
+}
+
+$('#btnToPay').onclick = async () => {
+  if (!child || !pickedSession) return;
+  $('#btnToPay').disabled = true;
+  $('#btnToPay').textContent = 'Membuat tagihan…';
+  const { data, error } = await sb.rpc('registration_start', { p_child: child.id, p_session: pickedSession });
+  $('#btnToPay').disabled = false;
+  $('#btnToPay').textContent = 'Lanjut ke pembayaran';
+  if (error) {
+    if (error.message.includes('SUDAH_TERDAFTAR')) return pickChild();
+    if (error.message.includes('PENDAFTARAN_TUTUP')) return fail('Pendaftaran belum dibuka', 'Coba lagi saat gelombang pendaftaran dibuka panitia.');
+    if (error.message.includes('SESI_PENUH')) return toast('Sesi ini penuh, pilih sesi lain.', 'err');
+    return toast('Gagal: ' + error.message, 'err');
+  }
+  reg = { id: data.id, unique_amount: data.unique_amount, status: data.status, session_id: pickedSession };
+  $('#amountText').textContent = rupiah(reg.unique_amount);
+  $('#step1').classList.add('hide');
+  $('#step2').classList.remove('hide');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+$('#methodTabs').querySelectorAll('button').forEach(b => {
+  b.onclick = () => {
+    method = b.dataset.method;
+    $('#methodTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('#paneQris').classList.toggle('hide', method !== 'qris');
+    $('#paneCash').classList.toggle('hide', method !== 'cash');
+  };
+});
+
+async function uploadProof() {
+  const file = $('#proof').files && $('#proof').files[0];
+  if (!file) throw new Error('Pilih file bukti pembayaran dulu.');
+  if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran file maksimal 5 MB.');
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const path = user.id + '/' + reg.id + '-' + Date.now() + '.' + ext;
+  const { error } = await sb.storage.from('bukti-bayar').upload(path, file, { upsert: false, contentType: file.type });
+  if (error) throw new Error('Gagal mengunggah: ' + error.message);
+  return path;
+}
+
+$('#btnSubmit').onclick = async () => {
+  if (!reg) return;
+  $('#btnSubmit').disabled = true;
+  $('#btnSubmit').textContent = 'Mengirim…';
+  try {
+    let proof = null;
+    const note = method === 'qris' ? $('#noteQris').value.trim() : $('#noteCash').value.trim();
+    if (method === 'qris') proof = await uploadProof();
+
+    const { data, error } = await sb.rpc('payment_submit', {
+      p_reg: reg.id, p_method: method, p_proof_path: proof, p_note: note || null
+    });
+    if (error) throw new Error(error.message);
+
+    $('#step2').classList.add('hide');
+    $('#step3').classList.remove('hide');
+    $('#okTitle').textContent = 'Pendaftaran terkirim';
+    $('#okText').textContent = method === 'cash'
+      ? 'Tunjukkan halaman ini ke panitia saat membayar tunai. Panitia akan memverifikasi.'
+      : 'Bukti pembayaran sudah diterima. Panitia akan memeriksa dan menerbitkan kode peserta.';
+    $('#okAmount').textContent = rupiah(data.amount);
+    $('#okMethod').textContent = (method === 'cash' ? 'Tunai (Cash)' : 'QRIS / Transfer') + ' · status: menunggu verifikasi';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    toast(e.message || 'Gagal mengirim.', 'err');
+  } finally {
+    $('#btnSubmit').disabled = false;
+    $('#btnSubmit').textContent = 'Kirim pendaftaran';
+  }
+};
+
+(async () => {
+  user = await App.requireAuth();
+  if (!user) return;
+  profile = await App.getProfile();
+
+  const { data: cfg } = await sb.from('event_config').select('price,is_open').eq('id', 1).single();
+  if (cfg) {
+    price = cfg.price;
+    $('#priceNote').textContent = rupiah(cfg.price) + ' per peserta · ' + (cfg.is_open ? 'pendaftaran dibuka' : 'pendaftaran ditutup');
+    if (!cfg.is_open) { $('#loading').classList.add('hide'); $('#step1').classList.add('hide'); return fail('Pendaftaran ditutup', 'Pantau dashboard untuk jadwal gelombang berikutnya.'); }
+  }
+
+  children = await App.getChildren(user.id);
+  if (!children.length) {
+    return fail('Belum ada profil anak', 'Tambahkan nama dan kelas anak di dashboard dulu.');
+  }
+  child = App.pickChild(children);
+  await renderChildren();
+  await pickChild();
+})();
+</script>
+</body>
+</html>

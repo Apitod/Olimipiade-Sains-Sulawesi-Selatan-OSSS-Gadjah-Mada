@@ -19,6 +19,9 @@ Semua perubahan skema diterapkan lewat migration, bukan SQL manual di dashboard.
 | 9 | `sessions_and_leaderboard_by_category` | 6 sesi (2 per kelas), leaderboard terima filter kategori |
 | 10 | `seed_kelas_1_2_3` | 3 paket draft, 120 soal (40 per kelas) |
 | 11 | `archive_old_sd1_pack` | paket SD1 versi lama diarsipkan |
+| 12 | `payments_rpc_and_storage` | bucket `bukti-bayar` + policy, `registration_start`, `payment_submit`, harga 30.000 |
+| 13 | `seed_demo_children_v2` | 10 akun demo + riwayat latihan untuk papan skor |
+| 14 | `publish_packs_for_demo_review` | 3 paket dipublish dengan tanggal 21 hari ke belakang (uji coba) |
 
 Kategori aktif: `SD1` (Kelas 1), `SD2` (Kelas 2), `SD3` (Kelas 3). `TK` disimpan sebagai arsip.
 
@@ -50,6 +53,8 @@ Kategori aktif: `SD1` (Kelas 1), `SD2` (Kelas 2), `SD3` (Kelas 3). `TK` disimpan
 | `child_progress(child)` | XP, level, streak, badge | pemilik anak |
 | `leaderboard(scope, school, limit, category)` | peringkat latsol (`national` / `school`, filter kategori opsional) | publik |
 | `admin_review_payment(payment, approve, reason)` | verifikasi bayar → kode peserta | admin |
+| `registration_start(child, session)` | buat pendaftaran + nominal unik | pemilik anak |
+| `payment_submit(reg, method, proof, note)` | kirim pembayaran (qris wajib bukti) | pemilik anak |
 
 ## Publikasi paket soal (dilakukan panitia)
 

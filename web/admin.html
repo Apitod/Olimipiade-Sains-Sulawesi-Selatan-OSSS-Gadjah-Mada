@@ -145,7 +145,8 @@ async function loadPayments() {
           <div class="small muted mt8">${p.method === 'cash' ? 'Tunai' : 'QRIS / Transfer'} · Rp${Number(p.amount).toLocaleString('id-ID')} · ${App.fmtDate(p.submitted_at)}</div>
           ${p.sender_note ? `<div class="footnote mt8">Catatan: ${esc(p.sender_note)}</div>` : ''}
         </div>
-        <div class="flex" style="gap:8px">
+        <div class="flex" style="gap:8px;flex-wrap:wrap">
+          ${p.proof_path ? `<button class="btn btn-ghost btn-sm" data-proof="${esc(p.proof_path)}">Lihat bukti</button>` : ''}
           <button class="btn btn-primary btn-sm" data-ok="${p.id}">Setujui</button>
           <button class="btn btn-ghost btn-sm" data-no="${p.id}">Tolak</button>
         </div>
@@ -166,6 +167,13 @@ async function loadPayments() {
     toast(approve ? 'Disetujui. Kode peserta: ' + data.code : 'Ditolak.', approve ? '' : 'err');
     loadPayments();
   };
+  box.querySelectorAll('button[data-proof]').forEach(b => {
+    b.onclick = async () => {
+      const { data, error } = await sb.storage.from('bukti-bayar').createSignedUrl(b.dataset.proof, 300);
+      if (error) return toast('Gagal membuka bukti: ' + error.message, 'err');
+      window.open(data.signedUrl, '_blank');
+    };
+  });
   box.querySelectorAll('button[data-ok]').forEach(b => b.onclick = () => review(b.dataset.ok, true));
   box.querySelectorAll('button[data-no]').forEach(b => b.onclick = () => review(b.dataset.no, false));
 }

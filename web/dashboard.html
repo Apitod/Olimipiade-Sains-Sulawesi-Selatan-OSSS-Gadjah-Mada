@@ -107,6 +107,7 @@
       <span class="chip">Pendaftaran lomba</span>
       <h3 style="font-size:15px;color:var(--navy);margin-top:10px" id="regTitle">Cek status pendaftaran</h3>
       <p class="small muted mt8" id="regText">Status pembayaran dan kode peserta akan tampil di sini.</p>
+      <div id="regAction" class="mt12"></div>
     </div>
     <div class="card">
       <span class="chip">Papan skor</span>
@@ -212,23 +213,36 @@ async function loadLatsol() {
 }
 
 async function loadRegistration() {
+  const act = $('#regAction');
+  act.innerHTML = '';
   if (!child) return;
   const { data } = await sb.from('registrations')
-    .select('status,participant_code,session_id').eq('child_id', child.id).maybeSingle();
+    .select('id,status,participant_code,session_id,unique_amount').eq('child_id', child.id).maybeSingle();
+
   if (!data) {
     $('#regTitle').textContent = 'Belum mendaftar';
-    $('#regText').textContent = 'Pendaftaran lomba dibuka bertahap oleh panitia.';
+    $('#regText').textContent = 'Biaya Rp30.000 per peserta. Kode peserta terbit setelah panitia verifikasi.';
+    act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html">Daftarkan sekarang</a>';
     return;
   }
   const map = {
-    pending_payment: ['Menunggu pembayaran', 'Pilih metode bayar lalu unggah bukti.'],
-    waiting_verification: ['Menunggu verifikasi', 'Bukti sudah diterima, menunggu panitia memeriksa.'],
-    verified: ['Terdaftar', 'Kode peserta: ' + (data.participant_code || '—')],
-    rejected: ['Bukti ditolak', 'Periksa catatan panitia dan unggah ulang.']
+    pending_payment: ['Menunggu pembayaran', 'Lanjutkan pembayaran dan unggah bukti.'],
+    waiting_verification: ['Menunggu verifikasi', 'Bukti sudah diterima. Panitia sedang memeriksa.'],
+    verified: ['Terdaftar', 'Simpan kode peserta ini untuk masuk ujian.'],
+    rejected: ['Bukti ditolak', 'Periksa catatan panitia, lalu unggah bukti baru.']
   };
   const [t, s] = map[data.status] || ['Status tidak dikenal', ''];
   $('#regTitle').textContent = t;
   $('#regText').textContent = s;
+
+  if (data.status === 'verified' && data.participant_code) {
+    act.innerHTML = `<div style="background:var(--gold-soft);border:2px solid #FFE49A;border-radius:14px;padding:12px;text-align:center">
+        <div class="footnote" style="letter-spacing:1px">KODE PESERTA</div>
+        <div style="font-family:'Baloo 2';font-weight:800;font-size:26px;letter-spacing:4px;color:var(--navy)">${esc(data.participant_code)}</div>
+      </div>`;
+  } else if (data.status === 'pending_payment' || data.status === 'rejected') {
+    act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html">Lanjutkan pembayaran</a>';
+  }
 }
 
 (async () => {
