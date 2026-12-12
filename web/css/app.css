@@ -23,6 +23,31 @@ h1,h2,h3,h4,.d{font-family:'Baloo 2',cursive;margin:0;line-height:1.12;letter-sp
 p{margin:0;line-height:1.65}
 a{color:inherit;text-decoration:none}
 img,svg{display:block;max-width:100%}
+/* rasio gambar selalu ikut lebar; jangan pernah gepeng */
+img{height:auto}
+
+/* maskot bergerak halus */
+@keyframes maskot-float{
+  0%,100%{transform:translateY(0) rotate(-.7deg)}
+  50%{transform:translateY(-11px) rotate(.7deg)}
+}
+@keyframes maskot-breathe{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-4px) scale(1.015)}
+}
+@keyframes bubble-pop{
+  from{opacity:0;transform:translateY(6px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+.maskot-float{animation:maskot-float 5.5s ease-in-out infinite;will-change:transform}
+.maskot-breathe{animation:maskot-breathe 4.2s ease-in-out infinite;will-change:transform}
+.bubble{animation:bubble-pop .5s ease both}
+.bubble.br{animation-delay:.35s}
+.hero-art img{animation:maskot-float 5.5s ease-in-out infinite}
+.hero-art img:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .maskot-float,.maskot-breathe,.hero-art img,.bubble{animation:none !important}
+}
 button{font-family:inherit}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
 .sec{padding:64px 0}

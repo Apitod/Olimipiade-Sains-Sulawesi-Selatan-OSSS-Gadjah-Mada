@@ -31,6 +31,33 @@ Konfigurasi Supabase ada di `web/js/config.js` (URL + publishable key, aman untu
 Halaman: `index.html` (landing + maskot) · `auth.html` · `dashboard.html` ·
 `latsol.html` (kartu milestone) · `latsol-play.html` (10 soal) · `leaderboard.html` · `admin.html`.
 
+### Akun demo (data papan skor sudah terisi)
+
+| Peran | Email | Sandi |
+|---|---|---|
+| Panitia (admin) | `demo.panitia@osss2027.test` | `osss2027` |
+| Peserta Kelas 1 | `demo+aisyah.putri@osss.test` | `demo1234` |
+| Peserta Kelas 1 | `demo+rifqi.alfarizi@osss.test` | `demo1234` |
+| Peserta Kelas 2 | `demo+bintang.pratama@osss.test` | `demo1234` |
+| Peserta Kelas 3 | `demo+zahra.amelia@osss.test` | `demo1234` |
+
+10 akun demo total (`demo+…@osss.test`), masing-masing punya profil anak dan riwayat latihan.
+Hapus semuanya sebelum rilis:
+
+```sql
+delete from auth.users where email like 'demo+%' or email = 'demo.panitia@osss2027.test';
+```
+
+### Jadwal rilis milestone
+
+Paket demo sengaja dipublish dengan tanggal 21 hari ke belakang supaya semua milestone bisa dicoba.
+Saat mau rilis beneran, set ulang jadwalnya:
+
+```sql
+update public.question_packs set published_at = now() where status = 'published';
+-- atau tarik dulu lewat panel admin (tombol Tarik), publish lagi saat hari-H
+```
+
 ### Demo lama (`prototype/`)
 
 ```bash

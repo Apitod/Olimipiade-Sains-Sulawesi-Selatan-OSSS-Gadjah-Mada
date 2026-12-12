@@ -29,7 +29,7 @@
       <h1 style="font-size:clamp(24px,3.6vw,32px);color:var(--navy);margin-top:10px">Peringkat latihan soal</h1>
       <p class="small muted">Dihitung dari jawaban benar dan milestone yang diselesaikan. Terpisah dari klasemen olimpiade.</p>
     </div>
-    <img src="assets/maskot/maskot-lambaian.webp" width="405" height="485" alt="Gama" style="width:96px;height:auto">
+    <img src="assets/maskot/maskot-lambaian.webp" width="405" height="485" alt="Gama" class="maskot-float" style="width:96px;height:auto">
   </div>
 
   <div class="pill-tabs mt24" id="scopeTabs">
@@ -133,7 +133,7 @@ async function load() {
   }
   const user = await App.getUser();
   if (user) {
-    const kids = await App.getChildren();
+    const kids = await App.getChildren(user.id);
     const c = App.pickChild(kids);
     if (c) { myChildId = c.id; school = c.school_name || ''; }
   }

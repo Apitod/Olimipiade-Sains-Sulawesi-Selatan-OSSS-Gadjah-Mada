@@ -29,7 +29,7 @@
       <h1 style="font-size:clamp(24px,3.6vw,32px);color:var(--navy);margin-top:10px">Belajar 10 soal per bab</h1>
       <p class="small muted" id="subtitle">Memuat…</p>
     </div>
-    <img src="assets/maskot/maskot-samping-kanan.webp" width="347" height="475" alt="Gama" style="width:104px;height:auto">
+    <img src="assets/maskot/maskot-samping-kanan.webp" width="347" height="475" alt="Gama" class="maskot-float" style="width:104px;height:auto">
   </div>
 
   <div id="guest" class="card mt24 hide">
@@ -136,7 +136,7 @@ async function load() {
     $('#subtitle').textContent = 'Latihan gratis, progres tersimpan setelah masuk.';
     return;
   }
-  children = await App.getChildren();
+  children = await App.getChildren(user.id);
   child = App.pickChild(children);
   if (!child) {
     $('#subtitle').textContent = 'Tambahkan profil anak di dashboard dulu.';

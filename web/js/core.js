@@ -60,9 +60,10 @@
     return 'Pemula';
   }
 
-  async function getChildren() {
-    const { data, error } = await sb.from('children')
-      .select('*').order('created_at', { ascending: true });
+  async function getChildren(parentId) {
+    let q = sb.from('children').select('*').order('created_at', { ascending: true });
+    if (parentId) q = q.eq('parent_id', parentId);
+    const { data, error } = await q;
     if (error) { console.warn(error); return []; }
     return data || [];
   }
