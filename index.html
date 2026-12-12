@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSSS 2027 — Olimpiade Sains Sulawesi Selatan</title>
-<meta http-equiv="refresh" content="0; url=prototype/index.html">
+<!-- Halaman ini hanya jaring pengaman: kalau hosting menyajikan file root apa adanya
+     (tanpa rewrite), pengunjung tetap mendarat di situs utama. Tidak ada redirect
+     balik dari /prototype/ ke sini, jadi tidak mungkin terjadi loop. -->
+<script>
+  (function () {
+    // Sudah di dalam folder situs? jangan alihkan lagi (anti-loop).
+    if (/^\/prototype\//.test(location.pathname)) return;
+    location.replace('/prototype/index.html');
+  })();
+</script>
 <style>
   :root{--navy:#0A3D62;--blue:#1CB0F6;--gold:#FFC800}
   *{box-sizing:border-box}
@@ -31,8 +40,8 @@
   <div class="box">
     <div class="mark">OSSS</div>
     <h1>Olimpiade Sains<br>Sulawesi Selatan 2027</h1>
-    <p>Mengalihkan ke prototipe situs…</p>
-    <a href="prototype/index.html">Buka Prototipe →</a>
+    <p>Membuka situs…</p>
+    <a href="prototype/index.html">Buka Situs →</a>
     <small>Diselenggarakan oleh Gadjah Mada</small>
   </div>
 </body>

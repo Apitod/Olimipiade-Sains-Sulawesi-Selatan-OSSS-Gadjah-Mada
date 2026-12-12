@@ -52,7 +52,9 @@ Yang perlu diketahui:
   jalan (semua file statis), tapi tanpa rewrite/cache header. Pilih salah satu, jangan dua-duanya.
 - Data prototipe tersimpan di **localStorage masing-masing browser**. Pengunjung baru
   mulai dari kosong; akun demo di atas tidak otomatis ada di perangkat mereka.
-- Halaman `/prototype/...` otomatis di-redirect ke `/...` supaya tidak ada dua URL untuk file yang sama.
+- Semua URL bersih: `/` langsung menampilkan landing page, `/app.html?code=…` untuk ujian,
+  dst. File fisiknya tetap di `prototype/` lewat rewrite — tanpa redirect, jadi tidak
+  mungkin ada loop reload.
 
 ### Alternatif: GitHub Pages
 
