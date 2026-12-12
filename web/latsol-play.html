@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Latihan Soal<small>OLIMPIADE SAINS 2027</small></span>
+    </a>
+    <div class="nav-links"><a href="latsol.html">Keluar</a></div>
+  </div>
+</nav>
+
+<main class="wrap" style="max-width:760px;padding:22px 20px 90px">
+
+  <div id="loading" class="card center" style="padding:34px">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-soft);margin:0 auto 12px;
+                display:grid;place-items:center;font-size:26px">🐘</div>
+    <p class="small muted">Menyiapkan soal…</p>
+  </div>
+
+  <div id="errorBox" class="card hide">
+    <h3 style="color:var(--navy);font-size:16px" id="errTitle">Tidak bisa memulai</h3>
+    <p class="small muted mt8" id="errText"></p>
+    <a class="btn btn-ghost btn-sm mt16" href="latsol.html">Kembali ke daftar milestone</a>
+  </div>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hide">
+    <div class="quiz-top">
+      <button class="btn btn-ghost btn-sm" id="btnClose" style="padding:10px 12px">←</button>
+      <div class="qbar"><i id="qbar" style="width:0%"></i></div>
+      <span class="small" style="font-weight:800;color:var(--muted)" id="qcount">1/10</span>
+    </div>
+
+    <div class="qcard">
+      <div class="between" style="align-items:flex-start;gap:10px">
+        <div class="small" style="font-weight:800;color:var(--blue-dark)" id="qMeta">Milestone 1</div>
+        <button class="speak" id="btnSpeak">🔊 Bacakan</button>
+      </div>
+      <div class="qprompt mt12" id="qtext"></div>
+      <div class="opts" id="qopts"></div>
+    </div>
+
+    <div class="flex mt16" style="justify-content:flex-end">
+      <button class="btn btn-primary" id="btnNext" disabled>Lanjut</button>
+    </div>
+    <p class="footnote mt12">Jawaban tersimpan otomatis di perangkat ini sampai kamu menekan kumpulkan.</p>
+  </section>
+
+  <!-- HASIL -->
+  <section id="result" class="hide">
+    <div class="card center">
+      <div style="font-size:44px;letter-spacing:4px;color:var(--gold-dark)" id="resStars">★★☆</div>
+      <h1 style="font-size:26px;color:var(--navy);margin-top:6px" id="resTitle">Selesai!</h1>
+      <p class="small muted mt8" id="resSub"></p>
+      <div class="stats mt24" style="text-align:center">
+        <div class="stat"><b id="resCorrect">0</b><span>Benar</span></div>
+        <div class="stat"><b id="resXp">0</b><span>XP didapat</span></div>
+        <div class="stat"><b id="resStreak">0</b><span>Streak</span></div>
+      </div>
+      <div class="bar mt16"><i id="resBar" style="width:0%"></i></div>
+      <div class="small muted mt8" id="resLevel"></div>
+      <div class="flex mt24" style="justify-content:center;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="latsol.html">Kembali ke milestone</a>
+        <a class="btn btn-ghost" href="dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <div class="mt24">
+      <h2 style="font-size:16px;color:var(--navy)">Pembahasan</h2>
+      <div id="review" class="mt12" style="display:grid;gap:10px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, toast } = App;
+const qs = new URLSearchParams(location.search);
+const childId = qs.get('child');
+const packId = qs.get('pack');
+const idx = parseInt(qs.get('idx') || '1', 10);
+
+let attemptId = null, questions = [], answers = {}, cur = 0, total = 0, saving = false;
+
+function fail(title, text) {
+  $('#loading').classList.add('hide');
+  $('#quiz').classList.add('hide');
+  $('#errorBox').classList.remove('hide');
+  $('#errTitle').textContent = title;
+  $('#errText').textContent = text;
+}
+
+function saveLocal() {
+  try { localStorage.setItem('osss_answers_' + attemptId, JSON.stringify(answers)); } catch (e) {}
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('osss_answers_' + attemptId);
+    if (raw) answers = JSON.parse(raw) || {};
+  } catch (e) {}
+}
+
+function renderQuestion() {
+  const q = questions[cur];
+  if (!q) return;
+  $('#qMeta').textContent = 'Soal ' + (cur + 1) + ' dari ' + total;
+  $('#qcount').textContent = (cur + 1) + '/' + total;
+  $('#qbar').style.width = Math.round(((cur + 1) / total) * 100) + '%';
+  $('#qtext').textContent = q.prompt;
+
+  $('#qopts').innerHTML = q.options.map(o => `
+    <button class="opt" data-id="${esc(o.id)}">
+      <span class="k">${esc(o.id)}</span><span>${esc(o.label)}</span>
+    </button>`).join('');
+
+  const picked = answers[q.id];
+  $('#qopts').querySelectorAll('.opt').forEach(b => {
+    if (b.dataset.id === picked) b.classList.add('sel');
+    b.onclick = () => {
+      answers[q.id] = b.dataset.id;
+      saveLocal();
+      $('#qopts').querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+      $('#btnNext').disabled = false;
+    };
+  });
+
+  $('#btnNext').disabled = !answers[q.id];
+  $('#btnNext').textContent = cur === total - 1 ? 'Kumpulkan' : 'Lanjut';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submit() {
+  if (saving) return;
+  const missing = total - Object.keys(answers).length;
+  if (missing > 0 && !confirm('Masih ada ' + missing + ' soal belum dijawab. Kumpulkan sekarang?')) return;
+  saving = true;
+  $('#btnNext').disabled = true;
+  $('#btnNext').textContent = 'Menilai…';
+
+  const { data, error } = await sb.rpc('latsol_submit', { p_attempt: attemptId, p_answers: answers });
+  if (error) {
+    saving = false;
+    $('#btnNext').disabled = false;
+    $('#btnNext').textContent = 'Kumpulkan';
+    return toast('Gagal mengirim: ' + error.message, 'err');
+  }
+  localStorage.removeItem('osss_answers_' + attemptId);
+  showResult(data);
+}
+
+function showResult(r) {
+  $('#quiz').classList.add('hide');
+  $('#result').classList.remove('hide');
+
+  $('#resStars').textContent = '★'.repeat(r.stars) + '☆'.repeat(Math.max(0, 3 - r.stars));
+  $('#resTitle').textContent = r.stars === 3 ? 'Sempurna!' : (r.stars === 2 ? 'Bagus sekali!' : 'Sudah selesai!');
+  $('#resSub').textContent = 'Kamu menjawab ' + r.correct + ' dari ' + r.total + ' soal dengan benar.';
+  $('#resCorrect').textContent = r.correct + '/' + r.total;
+  $('#resXp').textContent = '+' + r.xp;
+  $('#resStreak').textContent = r.streak;
+  $('#resBar').style.width = Math.round((r.correct / Math.max(1, r.total)) * 100) + '%';
+  $('#resLevel').textContent = 'Total ' + r.xp_total + ' XP · Level ' + r.level + ' · ' + App.levelTitle(r.level);
+
+  $('#review').innerHTML = (r.detail || []).map((d, i) => {
+    const q = questions.find(x => x.id === d.id) || {};
+    const label = (id) => {
+      const o = (q.options || []).find(x => x.id === id);
+      return o ? o.label : '—';
+    };
+    return `<div class="card" style="padding:14px">
+      <div class="flex" style="gap:8px;align-items:flex-start">
+        <span style="font-size:16px">${d.ok ? '✅' : '❌'}</span>
+        <div>
+          <div style="font-weight:800;color:var(--navy);font-size:13.5px">${i + 1}. ${esc(q.prompt || '')}</div>
+          <div class="small muted mt8">Jawabanmu: <b>${esc(label(d.picked))}</b>
+            ${d.ok ? '' : ' · Benar: <b>' + esc(label(d.correct_option)) + '</b>'}</div>
+          ${d.explanation ? `<div class="small mt8" style="color:var(--body)">${esc(d.explanation)}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('#btnNext').onclick = () => {
+  if (cur < total - 1) { cur++; renderQuestion(); }
+  else submit();
+};
+
+$('#btnSpeak').onclick = () => {
+  const q = questions[cur];
+  if (!q) return;
+  if (!App.speak(q.audio || q.prompt)) toast('Perangkat ini tidak mendukung suara.', 'err');
+};
+
+$('#btnClose').onclick = () => {
+  if (confirm('Keluar dari latihan? Jawaban yang sudah dipilih tetap tersimpan dan bisa dilanjutkan.')) {
+    location.href = 'latsol.html';
+  }
+};
+
+(async () => {
+  const user = await App.requireAuth();
+  if (!user) return;
+  if (!childId || !packId || !idx) return fail('Tautan tidak lengkap', 'Buka latihan dari halaman daftar milestone.');
+
+  const { data, error } = await sb.rpc('latsol_start', { p_child: childId, p_pack: packId, p_idx: idx });
+  if (error) {
+    const msg = error.message || '';
+    if (msg.includes('BELUM_DIBUKA')) return fail('Milestone belum dibuka', 'Milestone ini akan terbuka sesuai jadwal rilis dari panitia.');
+    if (msg.includes('SELESAIKAN')) return fail('Selesaikan milestone sebelumnya', 'Kerjakan milestone sebelumnya dulu sampai selesai.');
+    if (msg.includes('AKSES')) return fail('Tidak punya akses', 'Profil anak ini bukan milik akunmu.');
+    return fail('Tidak bisa memulai', msg || 'Coba muat ulang halaman.');
+  }
+
+  attemptId = data.attempt_id;
+  questions = data.questions || [];
+  total = questions.length;
+  if (!total) return fail('Soal kosong', 'Paket ini belum punya soal. Hubungi panitia.');
+
+  loadLocal();
+  $('#loading').classList.add('hide');
+  $('#quiz').classList.remove('hide');
+  renderQuestion();
+})();
+
+window.addEventListener('beforeunload', (e) => {
+  if (attemptId && !$('#quiz').classList.contains('hide')) {
+    // jawaban sudah tersimpan lokal; tidak perlu dialog agresif
+  }
+});
+</script>
+</body>
+</html>

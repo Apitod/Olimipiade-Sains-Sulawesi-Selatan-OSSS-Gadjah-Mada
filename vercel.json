@@ -1,21 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/", "destination": "/prototype/index.html" },
-    { "source": "/:path*", "destination": "/prototype/:path*" }
+    { "source": "/", "destination": "/web/index.html" },
+    { "source": "/index.html", "destination": "/web/index.html" },
+    { "source": "/auth.html", "destination": "/web/auth.html" },
+    { "source": "/dashboard.html", "destination": "/web/dashboard.html" },
+    { "source": "/latsol.html", "destination": "/web/latsol.html" },
+    { "source": "/latsol-play.html", "destination": "/web/latsol-play.html" },
+    { "source": "/leaderboard.html", "destination": "/web/leaderboard.html" },
+    { "source": "/admin.html", "destination": "/web/admin.html" },
+    { "source": "/css/:path*", "destination": "/web/css/:path*" },
+    { "source": "/js/:path*", "destination": "/web/js/:path*" },
+    { "source": "/vendor/:path*", "destination": "/web/vendor/:path*" },
+    { "source": "/assets/:path*", "destination": "/web/assets/:path*" }
   ],
   "headers": [
     {
       "source": "/(.*\\.(?:mp3|woff2|png|jpg|jpeg|svg|webp|ico))",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
       "source": "/(.*\\.html)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {
       "source": "/(.*)",

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A3D62">
+<title>OSSS 2027 — Olimpiade Sains Sulawesi Selatan</title>
+<meta name="description" content="Olimpiade Sains Sulawesi Selatan 2027 untuk siswa SD/MI Kelas 1, 2, dan 3. Daring, serentak, dengan latihan soal bertahap dan papan skor.">
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#kategori">Kategori</a>
+      <a class="hide-sm" href="#latihan">Latihan Soal</a>
+      <a class="hide-sm" href="leaderboard.html">Papan Skor</a>
+      <a href="auth.html">Masuk</a>
+      <a class="btn btn-primary btn-sm" href="auth.html#daftar">Daftar</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Pendaftaran dibuka · Gelombang 1</span>
+      <h1>Olimpiade Sains<br>Sulawesi Selatan <em>2027</em></h1>
+      <p>Kompetisi sains daring untuk siswa <b>SD/MI Kelas 1, 2, dan 3</b> se-Sulawesi Selatan.
+         Soal bergambar, bisa dibacakan, dan disusun bertahap supaya anak siap sebelum hari lomba.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="auth.html#daftar">Daftar Sekarang</a>
+        <a class="btn btn-ghost" href="latsol.html">Latihan Soal</a>
+      </div>
+      <div class="flex mt16" style="gap:18px;flex-wrap:wrap">
+        <div class="flex" style="gap:6px"><span class="chip">3 kelas</span><span class="footnote">Kelas 1–3</span></div>
+        <div class="flex" style="gap:6px"><span class="chip">24</span><span class="footnote">kabupaten/kota</span></div>
+        <div class="flex" style="gap:6px"><span class="chip">100%</span><span class="footnote">daring</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="assets/maskot/maskot-depan.webp" width="457" height="482" alt="Gama, maskot gajah OSSS 2027" fetchpriority="high">
+      <div class="bubble tl">Halo! Aku Gama 🐘</div>
+      <div class="bubble br">Ayo latihan dulu, baru lomba!</div>
+    </div>
+  </div>
+</header>
+
+<section class="sec tint" id="kategori">
+  <div class="wrap">
+    <span class="eyebrow">Kategori lomba</span>
+    <h2 style="font-size:clamp(24px,3.2vw,34px);color:var(--navy);margin:12px 0 8px">Tiga kelas, tiga jalur soal</h2>
+    <p class="body" style="max-width:60ch;color:var(--body)">Setiap kelas punya paket soal dan papan skor sendiri, jadi anak bersaing dengan teman seangkatan.</p>
+    <div class="grid-3 mt24">
+      <div class="card">
+        <div class="cat"><div class="num">1</div><div><h3 style="color:var(--navy)">Kelas 1</h3><p class="small muted">Bilangan 1–20, bentuk, makhluk hidup, kebiasaan sehat</p></div></div>
+        <div class="flex mt12" style="gap:6px"><span class="chip">20 soal</span><span class="chip">20 menit</span></div>
+      </div>
+      <div class="card">
+        <div class="cat"><div class="num">2</div><div><h3 style="color:var(--navy)">Kelas 2</h3><p class="small muted">Bilangan sampai 100, perkalian dasar, wujud benda, cuaca</p></div></div>
+        <div class="flex mt12" style="gap:6px"><span class="chip">25 soal</span><span class="chip">25 menit</span></div>
+      </div>
+      <div class="card">
+        <div class="cat"><div class="num">3</div><div><h3 style="color:var(--navy)">Kelas 3</h3><p class="small muted">Pecahan, keliling & luas, gaya & energi, rantai makanan</p></div></div>
+        <div class="flex mt12" style="gap:6px"><span class="chip">30 soal</span><span class="chip">30 menit</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="latihan">
+  <div class="wrap">
+    <div class="grid-2" style="gap:26px;align-items:center">
+      <div>
+        <span class="eyebrow">Latihan soal</span>
+        <h2 style="font-size:clamp(24px,3.2vw,32px);color:var(--navy);margin:12px 0 10px">Belajar bertahap, 10 soal per bab</h2>
+        <p style="color:var(--body)">Soal latihan dibuka per <b>milestone</b>. Selesaikan bab 1 dulu, maka bab 2 terbuka
+           seminggu kemudian. Soal tiap anak diacak dari paket yang sama, jadi tidak bisa sekadar menghafal urutan.</p>
+        <ul style="margin:14px 0 0;padding-left:18px;color:var(--body);line-height:2">
+          <li>Bab terkunci sampai bab sebelumnya selesai</li>
+          <li>Soal diacak per anak, jawaban dinilai di server</li>
+          <li>Bintang, XP, dan badge untuk tiap capaian</li>
+        </ul>
+        <a class="btn btn-primary mt24" href="latsol.html">Coba Latihan Soal</a>
+      </div>
+      <div class="card">
+        <div class="miles">
+          <div class="mile done"><div class="st">★★★</div><div class="t">Milestone 1</div><div class="m">10 soal · selesai</div><div class="go">Lihat hasil →</div></div>
+          <div class="mile open"><div class="st">★★☆</div><div class="t">Milestone 2</div><div class="m">10 soal · terbuka</div><div class="go">Mulai →</div></div>
+          <div class="mile locked"><span class="lock">🔒</span><div class="t">Milestone 3</div><div class="m">10 soal · terkunci</div><div class="go" style="color:var(--muted)">Selesaikan M2</div></div>
+          <div class="mile locked"><span class="lock">🔒</span><div class="t">Milestone 4</div><div class="m">10 soal · terkunci</div><div class="go" style="color:var(--muted)">Selesaikan M3</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap grid-2" style="gap:26px;align-items:center">
+    <div class="flex" style="justify-content:center">
+      <img src="assets/maskot/maskot-senyum.webp" width="486" height="479" alt="Gama tersenyum" loading="lazy" style="width:min(300px,70%)">
+    </div>
+    <div>
+      <span class="eyebrow">Gamifikasi</span>
+      <h2 style="font-size:clamp(24px,3.2vw,32px);color:var(--navy);margin:12px 0 10px">Naik level sambil belajar</h2>
+      <p style="color:var(--body)">Setiap jawaban benar menambah XP. Kumpulkan XP untuk naik level, jaga <b>streak</b> harian,
+         dan buka badge. Papan skor latihan terpisah dari klasemen olimpiade.</p>
+      <div class="stats mt24">
+        <div class="stat"><b>10</b><span>XP / jawaban</span></div>
+        <div class="stat"><b>+50</b><span>XP / bab</span></div>
+        <div class="stat"><b>15</b><span>XP streak harian</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="biaya">
+  <div class="wrap">
+    <div class="card-dark">
+      <div class="grid-2" style="gap:20px;align-items:center">
+        <div>
+          <span class="eyebrow">Biaya pendaftaran</span>
+          <h2 style="font-size:clamp(26px,3.4vw,36px);margin:12px 0 6px">Rp20.000 <span style="font-size:15px;opacity:.7">/ peserta</span></h2>
+          <p style="color:#C7DCEB">Satu harga untuk semua kelas. Semua peserta mendapat sertifikat digital,
+             finalis mendapat sertifikat khusus.</p>
+        </div>
+        <div style="background:rgba(255,255,255,.08);border-radius:16px;padding:16px">
+          <div style="font-family:'Baloo 2';font-weight:800;font-size:13px;letter-spacing:1px;color:#BFE6FF">METODE PEMBAYARAN</div>
+          <div class="mt12" style="display:grid;gap:8px">
+            <div class="between" style="background:rgba(255,255,255,.1);border-radius:12px;padding:12px">
+              <span style="font-weight:800">Tunai (Cash)</span><span class="small" style="color:#BFE6FF">bayar ke panitia</span>
+            </div>
+            <div class="between" style="background:rgba(255,255,255,.1);border-radius:12px;padding:12px">
+              <span style="font-weight:800">QRIS / Transfer</span><span class="small" style="color:#BFE6FF">unggah bukti</span>
+            </div>
+          </div>
+          <div class="footnote mt12" style="color:#9FD8F9">Semua pembayaran diverifikasi panitia. Kode peserta terbit setelah disetujui.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap">
+    <span class="eyebrow">Pertanyaan umum</span>
+    <h2 style="font-size:clamp(24px,3.2vw,32px);color:var(--navy);margin:12px 0 18px">Yang sering ditanyakan</h2>
+    <div class="grid-2">
+      <div class="card"><h3 style="color:var(--navy);font-size:16px">Apakah harus punya akun?</h3><p class="small muted mt8">Ya. Orang tua mendaftar satu akun, lalu menambahkan profil anak. Satu akun bisa untuk beberapa anak.</p></div>
+      <div class="card"><h3 style="color:var(--navy);font-size:16px">Bisa ikut latihan sebelum daftar?</h3><p class="small muted mt8">Bisa, tapi progres latihan tersimpan di akun. Setelah mendaftar, XP dan bintang tetap terbawa.</p></div>
+      <div class="card"><h3 style="color:var(--navy);font-size:16px">Soal dibacakan?</h3><p class="small muted mt8">Setiap soal punya tombol bacakan. Untuk kelas 1, teks soal dibuat pendek agar mudah diikuti.</p></div>
+      <div class="card"><h3 style="color:var(--navy);font-size:16px">Kapan hasil lomba diumumkan?</h3><p class="small muted mt8">Maksimal 2–3 minggu setelah pelaksanaan, lewat dashboard masing-masing peserta.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap between" style="flex-wrap:wrap">
+    <div>© 2027 OSSS — Diselenggarakan oleh Gadjah Mada</div>
+    <div class="wrap-gap">
+      <a href="auth.html">Masuk</a><a href="latsol.html">Latihan</a><a href="leaderboard.html">Papan Skor</a>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+(async () => {
+  const u = await App.getUser();
+  if (u) {
+    App.$$('a[href="auth.html"], a[href="auth.html#daftar"]').forEach(a => {
+      a.href = 'dashboard.html';
+      if (a.classList.contains('btn')) a.textContent = 'Dashboard';
+      else a.textContent = 'Dashboard';
+    });
+  }
+})();
+</script>
+</body>
+</html>

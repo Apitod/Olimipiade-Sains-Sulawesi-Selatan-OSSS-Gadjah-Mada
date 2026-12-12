@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="center" style="margin-bottom:16px">
+      <img src="assets/maskot/maskot-kepala-256.webp" alt="Gama" width="88" height="74" style="margin:0 auto 8px">
+      <h1 style="font-size:24px;color:var(--navy)">Selamat datang kembali</h1>
+      <p class="small muted">Masuk untuk melanjutkan latihan dan melihat progres anak.</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabLogin" class="on" type="button">Masuk</button>
+        <button id="tabReg" type="button">Daftar</button>
+      </div>
+
+      <form id="formLogin" novalidate>
+        <div class="field"><label for="liEmail">Email</label>
+          <input id="liEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+        <div class="field"><label for="liPass">Sandi</label>
+          <input id="liPass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" required></div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Masuk</button>
+        <div class="center mt12"><button type="button" class="btn-quiet" id="btnForgot">Lupa sandi?</button></div>
+      </form>
+
+      <form id="formReg" class="hide" novalidate>
+        <div class="field"><label for="rgName">Nama orang tua / wali</label>
+          <input id="rgName" type="text" autocomplete="name" placeholder="Nama lengkap" required></div>
+        <div class="field"><label for="rgEmail">Email</label>
+          <input id="rgEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+        <div class="field"><label for="rgPhone">Nomor WhatsApp</label>
+          <input id="rgPhone" type="tel" autocomplete="tel" placeholder="08xx" required></div>
+        <div class="row2">
+          <div class="field"><label for="rgPass">Sandi</label>
+            <input id="rgPass" type="password" autocomplete="new-password" placeholder="Min. 6 karakter" required></div>
+          <div class="field"><label for="rgPass2">Ulangi sandi</label>
+            <input id="rgPass2" type="password" autocomplete="new-password" placeholder="Ulangi" required></div>
+        </div>
+        <div class="field">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-family:'Nunito';font-weight:700;font-size:12.5px;color:var(--body)">
+            <input id="consent" type="checkbox" style="width:18px;height:18px;margin-top:2px;flex:none">
+            <span>Saya orang tua/wali dan menyetujui data anak dipakai untuk keperluan lomba.</span>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="regBtn">Buat akun</button>
+      </form>
+
+      <div class="center mt16">
+        <a class="small" href="index.html" style="color:var(--blue-dark);font-weight:800">← Kembali ke halaman utama</a>
+      </div>
+    </div>
+    <p class="footnote center mt16">Data disimpan aman. Kode peserta baru terbit setelah pembayaran diverifikasi panitia.</p>
+  </div>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, toast } = App;
+const next = new URLSearchParams(location.search).get('next') || 'dashboard.html';
+
+function showTab(reg) {
+  $('#tabLogin').classList.toggle('on', !reg);
+  $('#tabReg').classList.toggle('on', reg);
+  $('#formLogin').classList.toggle('hide', reg);
+  $('#formReg').classList.toggle('hide', !reg);
+  if (reg) history.replaceState(null, '', '#daftar');
+}
+$('#tabLogin').onclick = () => showTab(false);
+$('#tabReg').onclick = () => showTab(true);
+if (location.hash === '#daftar') showTab(true);
+
+$('#btnForgot').onclick = () => {
+  toast('Reset sandi dibantu panitia. Hubungi WhatsApp panitia OSSS 2027.');
+};
+
+$('#formLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#liEmail').value.trim();
+  const password = $('#liPass').value;
+  if (!email || !password) return toast('Email dan sandi wajib diisi.', 'err');
+  $('#loginBtn').disabled = true; $('#loginBtn').textContent = 'Memeriksa…';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Masuk';
+  if (error) return toast(error.message.includes('Invalid') ? 'Email atau sandi salah.' : error.message, 'err');
+  location.href = next;
+});
+
+$('#formReg').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const full_name = $('#rgName').value.trim();
+  const email = $('#rgEmail').value.trim();
+  const phone = $('#rgPhone').value.trim();
+  const p1 = $('#rgPass').value, p2 = $('#rgPass2').value;
+  if (!full_name || !email || !p1) return toast('Lengkapi nama, email, dan sandi.', 'err');
+  if (p1.length < 6) return toast('Sandi minimal 6 karakter.', 'err');
+  if (p1 !== p2) return toast('Sandi dan ulangannya belum sama.', 'err');
+  if (!$('#consent').checked) return toast('Centang persetujuan orang tua dulu.', 'err');
+
+  $('#regBtn').disabled = true; $('#regBtn').textContent = 'Membuat akun…';
+  const { data, error } = await sb.auth.signUp({
+    email, password: p1,
+    options: { data: { full_name, phone } }
+  });
+  $('#regBtn').disabled = false; $('#regBtn').textContent = 'Buat akun';
+  if (error) {
+    const m = /already|registered/i.test(error.message) ? 'Email ini sudah terdaftar.' : error.message;
+    return toast(m, 'err');
+  }
+  if (!data.session) {
+    toast('Akun dibuat. Cek email untuk konfirmasi, lalu masuk.');
+    showTab(false);
+    return;
+  }
+  location.href = 'dashboard.html';
+});
+
+(async () => {
+  const u = await App.getUser();
+  if (u) location.replace(next);
+})();
+</script>
+</body>
+</html>

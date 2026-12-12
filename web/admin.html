@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Panitia · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Panel Panitia<small>OLIMPIADE SAINS 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="leaderboard.html">Papan Skor</a>
+      <a href="#" id="btnOut">Keluar</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding:24px 20px 60px">
+
+  <div id="loading" class="card"><p class="small muted">Memeriksa akses…</p></div>
+
+  <div id="denied" class="card hide">
+    <h2 style="font-size:18px;color:var(--navy)" id="deniedTitle">Akses ditolak</h2>
+    <p class="small muted mt8" id="deniedText">Halaman ini hanya untuk panitia.</p>
+    <a class="btn btn-ghost btn-sm mt16" href="dashboard.html">Ke dashboard</a>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:10px">
+      <div>
+        <h1 style="font-size:24px;color:var(--navy)">Panel panitia</h1>
+        <p class="small muted">Kelola paket soal dan verifikasi pembayaran.</p>
+      </div>
+      <img src="assets/maskot/maskot-kepala-256.webp" width="76" height="64" alt="Gama">
+    </div>
+
+    <section class="mt24">
+      <div class="between">
+        <h2 style="font-size:16px;color:var(--navy)">Paket soal latihan</h2>
+        <span class="chip" id="packCount">—</span>
+      </div>
+      <div id="packs" class="mt12" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section class="mt24">
+      <div class="between">
+        <h2 style="font-size:16px;color:var(--navy)">Antrean verifikasi pembayaran</h2>
+        <button class="btn btn-ghost btn-sm" id="btnReloadPay">Muat ulang</button>
+      </div>
+      <div id="payments" class="mt12" style="display:grid;gap:10px"></div>
+    </section>
+  </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, toast, CATS } = App;
+$('#btnOut').onclick = (e) => { e.preventDefault(); App.signOut(); };
+
+function statusChip(s) {
+  const map = {
+    draft: ['Draft', 'chip'], published: ['Aktif', 'chip'], archived: ['Arsip', 'chip'],
+    waiting_verification: ['Menunggu', 'chip'], verified: ['Lunas', 'chip'], rejected: ['Ditolak', 'chip'],
+    pending_payment: ['Belum bayar', 'chip']
+  };
+  const [t] = map[s] || [s];
+  return `<span class="chip">${esc(t)}</span>`;
+}
+
+async function loadPacks() {
+  const { data, error } = await sb.from('question_packs')
+    .select('id,title,category,status,published_at,release_interval_days,questions(count)')
+    .order('created_at', { ascending: false });
+  const box = $('#packs');
+  if (error) { box.innerHTML = `<div class="card"><p class="small muted">${esc(error.message)}</p></div>`; return; }
+
+  $('#packCount').textContent = data.length + ' paket';
+  box.innerHTML = data.map(p => {
+    const n = p.questions && p.questions[0] ? p.questions[0].count : 0;
+    const active = p.status === 'published';
+    return `<div class="card" style="padding:16px">
+      <div class="between" style="flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">${esc(p.title)}</div>
+          <div class="small muted">${CATS[p.category] ? CATS[p.category].label : p.category} · ${n} soal · rilis tiap ${p.release_interval_days} hari</div>
+        </div>
+        <div class="flex" style="gap:8px">
+          ${statusChip(p.status)}
+          <button class="btn ${active ? 'btn-ghost' : 'btn-primary'} btn-sm" data-toggle="${p.id}" data-status="${p.status}">
+            ${active ? 'Tarik' : (p.status === 'archived' ? 'Aktifkan' : 'Publish')}
+          </button>
+        </div>
+      </div>
+      ${active && p.published_at ? `<div class="footnote mt8">Aktif sejak ${App.fmtDate(p.published_at)}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('button[data-toggle]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.toggle, st = b.dataset.status;
+      const next = st === 'published' ? 'archived' : 'published';
+      const row = data.find(x => x.id === id);
+      b.disabled = true; b.textContent = 'Menyimpan…';
+      const patch = next === 'published'
+        ? { status: next, published_at: (row && row.published_at) || new Date().toISOString() }
+        : { status: next };
+      const { error } = await sb.from('question_packs').update(patch).eq('id', id);
+      if (error) toast('Gagal: ' + error.message, 'err');
+      else toast(next === 'published' ? 'Paket dipublish.' : 'Paket ditarik.');
+      await loadPacks();
+    };
+  });
+}
+
+async function loadPayments() {
+  const box = $('#payments');
+  box.innerHTML = `<div class="card"><div class="skeleton" style="width:50%"></div></div>`;
+  const { data, error } = await sb.from('payments')
+    .select('id,method,amount,status,proof_path,sender_note,submitted_at,registration_id,registrations(child_id,participant_code,children(full_name,school_name,category))')
+    .eq('status', 'waiting_verification')
+    .order('submitted_at', { ascending: true });
+
+  if (error) { box.innerHTML = `<div class="card"><p class="small muted">${esc(error.message)}</p></div>`; return; }
+  if (!data.length) {
+    box.innerHTML = `<div class="card"><p class="small muted">Tidak ada pembayaran menunggu verifikasi.</p></div>`;
+    return;
+  }
+  box.innerHTML = data.map(p => {
+    const reg = p.registrations || {};
+    const ch = reg.children || {};
+    return `<div class="card" style="padding:16px">
+      <div class="between" style="flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">${esc(ch.full_name || 'Peserta')}</div>
+          <div class="small muted">${esc(ch.school_name || '—')} · ${CATS[ch.category] ? CATS[ch.category].label : '—'}</div>
+          <div class="small muted mt8">${p.method === 'cash' ? 'Tunai' : 'QRIS / Transfer'} · Rp${Number(p.amount).toLocaleString('id-ID')} · ${App.fmtDate(p.submitted_at)}</div>
+          ${p.sender_note ? `<div class="footnote mt8">Catatan: ${esc(p.sender_note)}</div>` : ''}
+        </div>
+        <div class="flex" style="gap:8px">
+          <button class="btn btn-primary btn-sm" data-ok="${p.id}">Setujui</button>
+          <button class="btn btn-ghost btn-sm" data-no="${p.id}">Tolak</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const review = async (id, approve) => {
+    let reason = null;
+    if (!approve) {
+      reason = prompt('Alasan penolakan (dikirim ke peserta):', 'Bukti tidak sesuai');
+      if (reason === null) return;
+    }
+    const { data, error } = await sb.rpc('admin_review_payment', {
+      p_payment: id, p_approve: approve, p_reason: reason
+    });
+    if (error) return toast('Gagal: ' + error.message, 'err');
+    toast(approve ? 'Disetujui. Kode peserta: ' + data.code : 'Ditolak.', approve ? '' : 'err');
+    loadPayments();
+  };
+  box.querySelectorAll('button[data-ok]').forEach(b => b.onclick = () => review(b.dataset.ok, true));
+  box.querySelectorAll('button[data-no]').forEach(b => b.onclick = () => review(b.dataset.no, false));
+}
+
+$('#btnReloadPay').onclick = loadPayments;
+
+(async () => {
+  const user = await App.requireAuth();
+  if (!user) return;
+  const prof = await App.getProfile();
+  $('#loading').classList.add('hide');
+
+  if (!prof || prof.role !== 'admin') {
+    $('#denied').classList.remove('hide');
+    $('#deniedText').textContent = 'Akun ' + (user.email || '') + ' belum punya peran admin. Minta pemilik proyek menaikkan peran akun ini.';
+    return;
+  }
+  $('#panel').classList.remove('hide');
+  await Promise.all([loadPacks(), loadPayments()]);
+})();
+</script>
+</body>
+</html>

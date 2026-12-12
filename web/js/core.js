@@ -1,0 +1,110 @@
+/* OSSS 2027 — inti aplikasi: Supabase client + util bersama */
+(function () {
+  const sb = window.supabase.createClient(OSSS.supabaseUrl, OSSS.supabaseKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+  ));
+
+  function toast(msg, kind) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || '');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 250);
+    }, 2800);
+  }
+
+  async function getUser() {
+    const { data } = await sb.auth.getSession();
+    return data.session ? data.session.user : null;
+  }
+
+  async function getProfile() {
+    const u = await getUser();
+    if (!u) return null;
+    const { data } = await sb.from('profiles').select('*').eq('id', u.id).single();
+    return data || { id: u.id, email: u.email, full_name: u.email, role: 'parent' };
+  }
+
+  async function requireAuth() {
+    const u = await getUser();
+    if (!u) { location.replace('auth.html?next=' + encodeURIComponent(location.pathname)); return null; }
+    return u;
+  }
+
+  async function signOut() {
+    await sb.auth.signOut();
+    localStorage.removeItem('osss_child');
+    location.href = 'index.html';
+  }
+
+  function initials(name) {
+    const parts = String(name || '?').trim().split(/\s+/);
+    return ((parts[0] || '?')[0] + (parts[1] || '')[0] || '').toUpperCase();
+  }
+
+  function levelTitle(level) {
+    if (level >= 12) return 'Ilmuwan Cilik';
+    if (level >= 9) return 'Peneliti Muda';
+    if (level >= 6) return 'Penjelajah';
+    if (level >= 3) return 'Pelajar Rajin';
+    return 'Pemula';
+  }
+
+  async function getChildren() {
+    const { data, error } = await sb.from('children')
+      .select('*').order('created_at', { ascending: true });
+    if (error) { console.warn(error); return []; }
+    return data || [];
+  }
+
+  function activeChildId() { return localStorage.getItem('osss_child'); }
+  function setActiveChildId(id) { localStorage.setItem('osss_child', id); }
+
+  function pickChild(list) {
+    if (!list.length) return null;
+    const id = activeChildId();
+    return list.find(c => c.id === id) || list[0];
+  }
+
+  async function publishedPack(category) {
+    const { data } = await sb.from('question_packs')
+      .select('id,title,category,status,milestone_size,release_interval_days,published_at')
+      .eq('category', category).eq('status', 'published')
+      .order('published_at', { ascending: false }).limit(1);
+    return (data && data[0]) || null;
+  }
+
+  const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'id-ID';
+    u.rate = 0.92;
+    u.pitch = 1.05;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return true;
+  }
+
+  window.App = {
+    sb, $, $$, esc, toast, getUser, getProfile, requireAuth, signOut, initials,
+    levelTitle, getChildren, activeChildId, setActiveChildId, pickChild,
+    publishedPack, stars, fmtDate, speak, CATS: OSSS.categories
+  };
+})();

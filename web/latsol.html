@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan Soal · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="leaderboard.html">Papan Skor</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding:26px 20px 60px">
+  <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
+    <div>
+      <span class="eyebrow">Latihan soal</span>
+      <h1 style="font-size:clamp(24px,3.6vw,32px);color:var(--navy);margin-top:10px">Belajar 10 soal per bab</h1>
+      <p class="small muted" id="subtitle">Memuat…</p>
+    </div>
+    <img src="assets/maskot/maskot-samping-kanan.webp" width="347" height="475" alt="Gama" style="width:104px;height:auto">
+  </div>
+
+  <div id="guest" class="card mt24 hide">
+    <h3 style="color:var(--navy);font-size:16px">Masuk dulu untuk mulai latihan</h3>
+    <p class="small muted mt8">Progres, XP, dan bintang tersimpan di akun orang tua, jadi bisa dilanjutkan kapan saja.</p>
+    <div class="flex mt16" style="gap:8px;flex-wrap:wrap">
+      <a class="btn btn-primary btn-sm" href="auth.html">Masuk</a>
+      <a class="btn btn-ghost btn-sm" href="auth.html#daftar">Buat akun</a>
+    </div>
+  </div>
+
+  <div id="picker" class="wrap-gap mt24 hide"></div>
+  <div id="packInfo" class="mt16"></div>
+  <div id="miles" class="miles mt16"></div>
+
+  <div class="card mt24">
+    <h3 style="font-size:14px;color:var(--navy)">Cara kerja</h3>
+    <ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.9">
+      <li>Setiap milestone berisi 10 soal yang diacak khusus untuk anakmu.</li>
+      <li>Milestone berikutnya terbuka setelah milestone sebelumnya selesai.</li>
+      <li>Jawaban dinilai di server, jadi skor tidak bisa diubah dari browser.</li>
+      <li>Boleh diulang; XP ulangan lebih kecil supaya tetap adil.</li>
+    </ul>
+  </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, stars, CATS } = App;
+let children = [], child = null, pack = null;
+
+function renderPicker() {
+  const box = $('#picker');
+  if (children.length <= 1) { box.innerHTML = ''; box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  box.innerHTML = children.map(c => {
+    const on = child && c.id === child.id;
+    return `<button class="btn ${on ? 'btn-primary' : 'btn-ghost'} btn-sm" data-id="${c.id}">
+      ${esc(c.full_name)} · ${CATS[c.category].label}</button>`;
+  }).join('');
+  box.querySelectorAll('button[data-id]').forEach(b => {
+    b.onclick = () => {
+      child = children.find(c => c.id === b.dataset.id);
+      App.setActiveChildId(child.id);
+      renderPicker(); load();
+    };
+  });
+}
+
+async function load() {
+  if (!child) return;
+  $('#subtitle').textContent = child.full_name + ' · ' + CATS[child.category].label + ' · ' + esc(child.school_name);
+  pack = await App.publishedPack(child.category);
+  const info = $('#packInfo');
+  const box = $('#miles');
+
+  if (!pack) {
+    info.innerHTML = `<div class="card"><p class="small muted">Paket latihan untuk ${CATS[child.category].label} belum dibuka panitia.</p></div>`;
+    box.innerHTML = '';
+    return;
+  }
+  const { data, error } = await sb.rpc('latsol_milestones', { p_child: child.id, p_pack: pack.id });
+  if (error) { info.innerHTML = '<div class="card"><p class="small muted">Gagal memuat: ' + esc(error.message) + '</p></div>'; return; }
+
+  const done = (data || []).filter(m => m.m_done).length;
+  info.innerHTML = `<div class="card">
+    <div class="between" style="flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">${esc(pack.title)}</div>
+        <div class="small muted">${(data || []).length} milestone · ${pack.release_interval_days === 1 ? 'rilis harian' : 'satu milestone tiap ' + pack.release_interval_days + ' hari'}</div>
+      </div>
+      <span class="chip">${done} / ${(data || []).length} selesai</span>
+    </div>
+  </div>`;
+
+  box.innerHTML = (data || []).map(m => {
+    const cls = m.m_unlocked ? (m.m_done ? 'done' : 'open') : 'locked';
+    const label = m.m_unlocked ? (m.m_done ? 'Ulangi →' : 'Mulai →') : 'Terkunci';
+    const when = !m.m_released && m.m_release_at
+      ? new Date(m.m_release_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+      : '';
+    return `<div class="mile ${cls}" data-idx="${m.m_idx}" data-open="${m.m_unlocked}">
+      ${m.m_unlocked ? '' : '<span class="lock">🔒</span>'}
+      ${m.m_done ? `<div class="st">${stars(m.m_stars)}</div>` : ''}
+      <div class="t">Milestone ${m.m_idx}</div>
+      <div class="m">${m.m_total} soal${m.m_done ? ' · terbaik ' + m.m_best_correct + '/' + m.m_best_total : (when ? ' · buka ' + when : '')}</div>
+      <div class="go">${label}</div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('.mile[data-open="true"]').forEach(el => {
+    el.onclick = () => {
+      location.href = `latsol-play.html?child=${encodeURIComponent(child.id)}&pack=${encodeURIComponent(pack.id)}&idx=${el.dataset.idx}`;
+    };
+  });
+}
+
+(async () => {
+  const user = await App.getUser();
+  if (!user) {
+    $('#guest').classList.remove('hide');
+    $('#subtitle').textContent = 'Latihan gratis, progres tersimpan setelah masuk.';
+    return;
+  }
+  children = await App.getChildren();
+  child = App.pickChild(children);
+  if (!child) {
+    $('#subtitle').textContent = 'Tambahkan profil anak di dashboard dulu.';
+    $('#guest').classList.remove('hide');
+    $('#guest').innerHTML = `<h3 style="color:var(--navy);font-size:16px">Belum ada profil anak</h3>
+      <p class="small muted mt8">Tambahkan nama dan kelas anak di dashboard, lalu kembali ke sini.</p>
+      <a class="btn btn-primary btn-sm mt12" href="dashboard.html">Buka dashboard</a>`;
+    return;
+  }
+  App.setActiveChildId(child.id);
+  renderPicker();
+  await load();
+})();
+</script>
+</body>
+</html>

@@ -10,12 +10,33 @@ Midtrans, dashboard, try out, ujian resmi, panel panitia, peringkat, dan sertifi
 
 ## Coba sekarang
 
+Ada dua versi di repo ini:
+
+| Folder | Isi | Data |
+|---|---|---|
+| `web/` | **versi produksi** — Supabase (auth, latihan soal, XP, papan skor) | Postgres + RLS |
+| `prototype/` | demo lama, semua di browser | localStorage |
+
+### Versi produksi (`web/`)
+
+```bash
+cd web
+python3 -m http.server 8902
+```
+
+Buka **http://localhost:8902**
+
+Konfigurasi Supabase ada di `web/js/config.js` (URL + publishable key, aman untuk publik).
+
+Halaman: `index.html` (landing + maskot) · `auth.html` · `dashboard.html` ·
+`latsol.html` (kartu milestone) · `latsol-play.html` (10 soal) · `leaderboard.html` · `admin.html`.
+
+### Demo lama (`prototype/`)
+
 ```bash
 cd prototype
 python3 -m http.server 8765
 ```
-
-Buka **http://localhost:8765**
 
 > Wajib lewat `localhost`, jangan `file://` — kamera butuh secure context.
 
@@ -34,7 +55,7 @@ Bisa juga daftar akun baru sendiri — datanya tersimpan di browser (localStorag
 ## Deploy ke Vercel
 
 Repo sudah disiapkan untuk deploy langsung tanpa build step. File `vercel.json` di root
-mengarahkan semua URL ke folder `prototype/`.
+mengarahkan halaman produksi ke folder `web/` (dan membiarkan `/prototype/*` tetap bisa dibuka sebagai demo).
 
 1. Buka [vercel.com/new](https://vercel.com/new) → **Import Git Repository** →
    pilih `Apitod/Olimipiade-Sains-Sulawesi-Selatan-OSSS-Gadjah-Mada`.
@@ -48,13 +69,17 @@ mengarahkan semua URL ke folder `prototype/`.
 Yang perlu diketahui:
 
 - Kamera (foto kehadiran) butuh HTTPS — Vercel sudah menyediakannya otomatis.
-- Kalau **Root Directory** diisi `prototype`, `vercel.json` di root diabaikan. Itu tetap
-  jalan (semua file statis), tapi tanpa rewrite/cache header. Pilih salah satu, jangan dua-duanya.
-- Data prototipe tersimpan di **localStorage masing-masing browser**. Pengunjung baru
-  mulai dari kosong; akun demo di atas tidak otomatis ada di perangkat mereka.
-- Semua URL bersih: `/` langsung menampilkan landing page, `/app.html?code=…` untuk ujian,
-  dst. File fisiknya tetap di `prototype/` lewat rewrite — tanpa redirect, jadi tidak
-  mungkin ada loop reload.
+- Kalau **Root Directory** diisi `prototype`, `vercel.json` di root diabaikan.
+- Data produksi ada di **Supabase**, bukan di browser. Akun demo lama tidak berlaku di versi baru.
+- Domain `olimipiade-sains-sulawesi-selatan-o-one.vercel.app` sekarang menyajikan `web/`.
+
+### Menjadikan akun sebagai panitia
+
+Setelah panitia mendaftar di situs, jalankan di SQL editor Supabase:
+
+```sql
+update public.profiles set role = 'admin' where email = 'email-panitia@contoh.id';
+```
 
 ### Alternatif: GitHub Pages
 

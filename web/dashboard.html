@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="latsol.html">Latihan Soal</a>
+      <a class="hide-sm" href="leaderboard.html">Papan Skor</a>
+      <a href="#" id="btnOut">Keluar</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding:26px 20px 60px">
+
+  <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 id="greet" style="font-size:clamp(22px,3.4vw,30px);color:var(--navy)">Halo 👋</h1>
+      <p class="muted small" id="greetSub">Memuat data…</p>
+    </div>
+    <img src="assets/maskot/maskot-kepala-256.webp" width="86" height="72" alt="Gama" style="margin-top:-6px">
+  </div>
+
+  <!-- profil anak -->
+  <section class="mt24">
+    <div class="between">
+      <h2 style="font-size:16px;color:var(--navy)">Anak saya</h2>
+      <button class="btn btn-ghost btn-sm" id="btnAddChild">+ Tambah anak</button>
+    </div>
+    <div id="childChips" class="wrap-gap mt12"></div>
+
+    <div class="card mt12 hide" id="childForm">
+      <h3 style="font-size:15px;color:var(--navy)">Tambah profil anak</h3>
+      <form id="formChild" class="mt12">
+        <div class="field"><label for="chName">Nama lengkap anak</label>
+          <input id="chName" type="text" placeholder="Contoh: Aisyah Putri" required></div>
+        <div class="field"><label for="chSchool">Nama sekolah</label>
+          <input id="chSchool" type="text" placeholder="Contoh: SDN 1 Makassar" required></div>
+        <div class="row2">
+          <div class="field"><label for="chCat">Kelas</label>
+            <select id="chCat">
+              <option value="SD1">Kelas 1</option>
+              <option value="SD2">Kelas 2</option>
+              <option value="SD3">Kelas 3</option>
+            </select></div>
+          <div class="field"><label for="chBirth">Tanggal lahir (opsional)</label>
+            <input id="chBirth" type="date"></div>
+        </div>
+        <div class="flex" style="gap:8px">
+          <button class="btn btn-primary btn-sm" type="submit" id="chSave">Simpan</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="chCancel">Batal</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- progres -->
+  <section class="mt24">
+    <div class="card-dark">
+      <div class="between" style="flex-wrap:wrap;gap:14px">
+        <div>
+          <span class="eyebrow" id="progChild">Progres belajar</span>
+          <h2 style="font-size:22px;margin-top:8px" id="progLevel">Level 1 · Pemula</h2>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(3,auto);gap:22px;text-align:right">
+          <div class="stat"><b id="statXp" style="color:#fff">0</b><span style="color:#9FD8F9">XP</span></div>
+          <div class="stat"><b id="statStreak" style="color:#fff">0</b><span style="color:#9FD8F9">Streak</span></div>
+          <div class="stat"><b id="statBadge" style="color:#fff">0</b><span style="color:#9FD8F9">Badge</span></div>
+        </div>
+      </div>
+      <div class="mt16">
+        <div class="between small" style="color:#BFE6FF;font-weight:800">
+          <span id="progNext">Menuju level berikutnya</span><span id="progXp">0 / 100 XP</span>
+        </div>
+        <div class="bar mt8" style="background:rgba(255,255,255,.18)"><i id="progBar" style="width:0%"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- latihan soal -->
+  <section class="mt24">
+    <div class="between">
+      <div>
+        <h2 style="font-size:18px;color:var(--navy)">Latihan soal</h2>
+        <p class="small muted" id="packMeta">Memuat paket…</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="latsol.html">Halaman latihan</a>
+    </div>
+    <div id="miles" class="miles mt12"></div>
+  </section>
+
+  <!-- info -->
+  <section class="mt24 grid-2">
+    <div class="card">
+      <span class="chip">Pendaftaran lomba</span>
+      <h3 style="font-size:15px;color:var(--navy);margin-top:10px" id="regTitle">Cek status pendaftaran</h3>
+      <p class="small muted mt8" id="regText">Status pembayaran dan kode peserta akan tampil di sini.</p>
+    </div>
+    <div class="card">
+      <span class="chip">Papan skor</span>
+      <h3 style="font-size:15px;color:var(--navy);margin-top:10px">Lihat peringkat latihan</h3>
+      <p class="small muted mt8">Peringkat nasional dan sekolah, dihitung dari capaian latihan soal.</p>
+      <a class="btn btn-ghost btn-sm mt12" href="leaderboard.html">Buka papan skor</a>
+    </div>
+  </section>
+
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, toast, stars, CATS } = App;
+let profile = null, children = [], child = null, pack = null;
+
+$('#btnOut').onclick = (e) => { e.preventDefault(); App.signOut(); };
+
+function childChip(c) {
+  const on = child && c.id === child.id;
+  return `<button class="btn ${on ? 'btn-primary' : 'btn-ghost'} btn-sm" data-id="${c.id}">
+    ${esc(c.full_name)} · ${CATS[c.category].label}</button>`;
+}
+
+function renderChildren() {
+  const box = $('#childChips');
+  if (!children.length) {
+    box.innerHTML = `<div class="card" style="padding:16px">
+      <p class="small muted">Belum ada profil anak. Tambahkan dulu supaya latihan bisa dimulai.</p>
+    </div>`;
+    return;
+  }
+  box.innerHTML = children.map(childChip).join('');
+  box.querySelectorAll('button[data-id]').forEach(b => {
+    b.onclick = () => {
+      const c = children.find(x => x.id === b.dataset.id);
+      App.setActiveChildId(c.id); child = c;
+      renderChildren(); loadProgress(); loadLatsol();
+    };
+  });
+}
+
+function renderProgress(p) {
+  $('#progChild').textContent = child ? child.full_name : 'Progres belajar';
+  $('#progLevel').textContent = 'Level ' + p.level + ' · ' + p.level_title;
+  $('#statXp').textContent = p.xp;
+  $('#statStreak').textContent = p.streak;
+  $('#statBadge').textContent = (p.badges || []).length;
+  const lvl = p.level, cur = (lvl - 1) * (lvl - 1) * 100, next = lvl * lvl * 100;
+  const pct = Math.max(4, Math.min(100, Math.round(((p.xp - cur) / Math.max(1, next - cur)) * 100)));
+  $('#progBar').style.width = pct + '%';
+  $('#progXp').textContent = p.xp + ' / ' + next + ' XP';
+  $('#progNext').textContent = p.xp >= next ? 'Level siap naik' : 'Menuju Level ' + (lvl + 1);
+}
+
+async function loadProgress() {
+  if (!child) { $('#greetSub').textContent = 'Tambahkan profil anak untuk mulai.'; return; }
+  const { data, error } = await sb.rpc('child_progress', { p_child: child.id });
+  if (error) { console.warn(error); return; }
+  renderProgress(data);
+}
+
+async function loadLatsol() {
+  const box = $('#miles');
+  if (!child) { box.innerHTML = ''; $('#packMeta').textContent = 'Belum ada anak terdaftar.'; return; }
+  pack = await App.publishedPack(child.category);
+  if (!pack) {
+    box.innerHTML = `<div class="card" style="grid-column:1/-1">
+      <p class="small muted">Paket latihan untuk ${CATS[child.category].label} belum dibuka panitia. Cek lagi nanti.</p>
+    </div>`;
+    $('#packMeta').textContent = 'Paket belum tersedia';
+    return;
+  }
+  $('#packMeta').textContent = pack.title + ' · ' + (pack.release_interval_days === 1 ? 'rilis harian' : 'rilis tiap ' + pack.release_interval_days + ' hari');
+  const { data, error } = await sb.rpc('latsol_milestones', { p_child: child.id, p_pack: pack.id });
+  if (error) { console.warn(error); return; }
+  if (!data || !data.length) {
+    box.innerHTML = `<div class="card" style="grid-column:1/-1"><p class="small muted">Belum ada milestone.</p></div>`;
+    return;
+  }
+  box.innerHTML = data.map(m => {
+    const cls = m.m_unlocked ? (m.m_done ? 'done' : 'open') : 'locked';
+    const st = m.m_done ? stars(m.m_stars) : '';
+    const when = !m.m_released && m.m_release_at
+      ? ' · buka ' + new Date(m.m_release_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+      : '';
+    const label = m.m_unlocked ? (m.m_done ? 'Ulangi →' : 'Mulai →') : (m.m_released ? 'Selesaikan M' + (m.m_idx - 1) : 'Terkunci');
+    return `<div class="mile ${cls}" data-idx="${m.m_idx}" data-open="${m.m_unlocked}">
+      ${m.m_unlocked ? '' : '<span class="lock">🔒</span>'}
+      ${st ? `<div class="st">${st}</div>` : ''}
+      <div class="t">Milestone ${m.m_idx}</div>
+      <div class="m">${m.m_total} soal${m.m_done ? ' · terbaik ' + m.m_best_correct + '/' + m.m_best_total : when}</div>
+      <div class="go">${label}</div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.mile[data-open="true"]').forEach(el => {
+    el.onclick = () => {
+      location.href = `latsol-play.html?child=${encodeURIComponent(child.id)}&pack=${encodeURIComponent(pack.id)}&idx=${el.dataset.idx}`;
+    };
+  });
+}
+
+async function loadRegistration() {
+  if (!child) return;
+  const { data } = await sb.from('registrations')
+    .select('status,participant_code,session_id').eq('child_id', child.id).maybeSingle();
+  if (!data) {
+    $('#regTitle').textContent = 'Belum mendaftar';
+    $('#regText').textContent = 'Pendaftaran lomba dibuka bertahap oleh panitia.';
+    return;
+  }
+  const map = {
+    pending_payment: ['Menunggu pembayaran', 'Pilih metode bayar lalu unggah bukti.'],
+    waiting_verification: ['Menunggu verifikasi', 'Bukti sudah diterima, menunggu panitia memeriksa.'],
+    verified: ['Terdaftar', 'Kode peserta: ' + (data.participant_code || '—')],
+    rejected: ['Bukti ditolak', 'Periksa catatan panitia dan unggah ulang.']
+  };
+  const [t, s] = map[data.status] || ['Status tidak dikenal', ''];
+  $('#regTitle').textContent = t;
+  $('#regText').textContent = s;
+}
+
+(async () => {
+  const user = await App.requireAuth();
+  if (!user) return;
+  profile = await App.getProfile();
+  const name = (profile.full_name || user.email || '').split(' ')[0];
+  $('#greet').textContent = 'Halo, ' + name + ' 👋';
+  $('#greetSub').textContent = 'Semoga harimu menyenangkan! Ayo lanjutkan latihan.';
+
+  children = await App.getChildren();
+  child = App.pickChild(children);
+  if (child) App.setActiveChildId(child.id);
+  renderChildren();
+  await Promise.all([loadProgress(), loadLatsol(), loadRegistration()]);
+})();
+
+$('#btnAddChild').onclick = () => {
+  const f = $('#childForm');
+  f.classList.toggle('hide');
+  if (!f.classList.contains('hide')) $('#chName').focus();
+};
+$('#chCancel').onclick = () => $('#childForm').classList.add('hide');
+
+$('#formChild').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const full_name = $('#chName').value.trim();
+  const school_name = $('#chSchool').value.trim();
+  const category = $('#chCat').value;
+  const birth = $('#chBirth').value || null;
+  if (full_name.length < 3) return toast('Nama anak minimal 3 huruf.', 'err');
+  if (school_name.length < 3) return toast('Nama sekolah wajib diisi.', 'err');
+
+  $('#chSave').disabled = true; $('#chSave').textContent = 'Menyimpan…';
+  const { data, error } = await sb.from('children').insert({
+    parent_id: profile.id,
+    full_name, school_name, category,
+    class_label: CATS[category].label,
+    birth_date: birth,
+    consent_at: new Date().toISOString()
+  }).select().single();
+  $('#chSave').disabled = false; $('#chSave').textContent = 'Simpan';
+  if (error) return toast('Gagal menyimpan: ' + error.message, 'err');
+
+  children.push(data);
+  child = data; App.setActiveChildId(data.id);
+  $('#formChild').reset();
+  $('#childForm').classList.add('hide');
+  renderChildren();
+  toast('Profil anak ditambahkan.');
+  await Promise.all([loadProgress(), loadLatsol(), loadRegistration()]);
+});
+</script>
+</body>
+</html>

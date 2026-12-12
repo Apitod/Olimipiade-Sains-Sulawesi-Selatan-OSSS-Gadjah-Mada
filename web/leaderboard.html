@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papan Skor · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="latsol.html">Latihan Soal</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding:26px 20px 60px">
+  <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
+    <div>
+      <span class="eyebrow">Papan skor latihan</span>
+      <h1 style="font-size:clamp(24px,3.6vw,32px);color:var(--navy);margin-top:10px">Peringkat latihan soal</h1>
+      <p class="small muted">Dihitung dari jawaban benar dan milestone yang diselesaikan. Terpisah dari klasemen olimpiade.</p>
+    </div>
+    <img src="assets/maskot/maskot-lambaian.webp" width="405" height="485" alt="Gama" style="width:96px;height:auto">
+  </div>
+
+  <div class="pill-tabs mt24" id="scopeTabs">
+    <button class="on" data-scope="national">Nasional</button>
+    <button data-scope="school">Sekolah saya</button>
+  </div>
+  <div class="pill-tabs" id="catTabs">
+    <button class="on" data-cat="">Semua kelas</button>
+    <button data-cat="SD1">Kelas 1</button>
+    <button data-cat="SD2">Kelas 2</button>
+    <button data-cat="SD3">Kelas 3</button>
+  </div>
+
+  <div id="schoolNote" class="card hide" style="padding:14px"><p class="small muted" id="schoolNoteText"></p></div>
+
+  <div id="board" class="mt16">
+    <div class="card"><div class="skeleton" style="width:60%"></div><div class="skeleton mt8" style="width:40%"></div></div>
+  </div>
+
+  <p class="footnote mt16">Nama peserta ditampilkan sesuai data pendaftaran. Tidak ada foto yang dipublikasikan.</p>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, CATS } = App;
+let scope = 'national', cat = '', myChildId = null, school = '';
+
+function tabs(sel, onPick) {
+  const box = $(sel);
+  box.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      onPick(b);
+      load();
+    };
+  });
+}
+
+tabs('#scopeTabs', b => { scope = b.dataset.scope; });
+tabs('#catTabs', b => { cat = b.dataset.cat; });
+
+async function load() {
+  const board = $('#board');
+  const note = $('#schoolNote');
+
+  if (scope === 'school' && !school) {
+    note.classList.remove('hide');
+    $('#schoolNoteText').textContent = 'Masuk dan tambahkan profil anak untuk melihat peringkat sekolah.';
+    board.innerHTML = `<div class="card"><p class="small muted">Belum ada data sekolah.</p></div>`;
+    return;
+  }
+  note.classList.toggle('hide', scope !== 'school' || !school);
+  if (scope === 'school') $('#schoolNoteText').textContent = 'Peringkat di lingkungan ' + school + '.';
+
+  board.innerHTML = `<div class="card"><div class="skeleton" style="width:60%"></div><div class="skeleton mt8" style="width:40%"></div></div>`;
+
+  const { data, error } = await sb.rpc('leaderboard', {
+    p_scope: scope,
+    p_school: scope === 'school' ? school : null,
+    p_limit: 100,
+    p_category: cat || null
+  });
+
+  if (error) {
+    board.innerHTML = `<div class="card"><p class="small muted">Gagal memuat: ${esc(error.message)}</p></div>`;
+    return;
+  }
+  if (!data || !data.length) {
+    board.innerHTML = `<div class="card center" style="padding:28px">
+      <div style="font-size:30px">🏁</div>
+      <p class="small muted mt8">Belum ada yang menyelesaikan latihan di kategori ini. Jadilah yang pertama!</p>
+      <a class="btn btn-primary btn-sm mt12" href="latsol.html">Mulai latihan</a>
+    </div>`;
+    return;
+  }
+
+  board.innerHTML = `<table class="lb">
+    <thead><tr>
+      <th style="width:52px">#</th><th>Peserta</th>
+      <th class="hide-sm">Sekolah</th><th>Kelas</th>
+      <th style="text-align:right">Poin</th>
+    </tr></thead>
+    <tbody>
+      ${data.map(r => `<tr class="${r.child_id === myChildId ? 'me' : ''} ${r.rank === 1 ? 'rank-1' : ''}">
+        <td>${r.rank}</td>
+        <td>${esc(r.full_name)}</td>
+        <td class="hide-sm">${esc(r.school_name || '—')}</td>
+        <td>${CATS[r.category] ? CATS[r.category].label : '—'}${r.class_label ? '' : ''}</td>
+        <td style="text-align:right;font-family:'Baloo 2';font-weight:800;color:var(--navy)">${r.points}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  <p class="footnote mt12">Poin = 10 × jawaban benar + 50 × milestone selesai (nilai terbaik per milestone).</p>`;
+}
+
+(async () => {
+  if (window.matchMedia('(max-width:820px)').matches) {
+    document.querySelectorAll('.hide-sm').forEach(e => e.classList.add('hide'));
+  }
+  const user = await App.getUser();
+  if (user) {
+    const kids = await App.getChildren();
+    const c = App.pickChild(kids);
+    if (c) { myChildId = c.id; school = c.school_name || ''; }
+  }
+  await load();
+})();
+</script>
+</body>
+</html>
