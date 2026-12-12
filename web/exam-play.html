@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ujian Berlangsung · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .timer{font-family:'Baloo 2';font-weight:800;font-size:18px;color:var(--navy);
+         background:var(--blue-pale);border:2px solid #CDE9FB;border-radius:12px;padding:8px 14px}
+  .timer.warn{background:var(--red-soft);border-color:#F7C9C9;color:#8E1B1B}
+  .exam-warn{background:var(--gold-soft);border:2px solid #FFE49A;border-radius:14px;padding:10px 14px;
+             font-size:12.5px;font-weight:800;color:#6B4B00}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Ujian Olimpiade<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links"><span class="small" style="font-weight:800" id="whoami"></span></div>
+  </div>
+</nav>
+
+<main class="wrap" style="max-width:780px;padding:20px 20px 80px">
+
+  <div id="loading" class="card center" style="padding:30px">
+    <p class="small muted">Menyiapkan ujian…</p>
+  </div>
+
+  <div id="errorBox" class="card hide">
+    <h3 style="font-size:16px;color:var(--navy)" id="errTitle">Tidak bisa melanjutkan</h3>
+    <p class="small muted mt8" id="errText"></p>
+    <a class="btn btn-ghost btn-sm mt12" href="exam.html">Kembali</a>
+  </div>
+
+  <section id="quiz" class="hide">
+    <div class="quiz-top">
+      <span class="timer" id="timer">--:--</span>
+      <div class="qbar"><i id="qbar" style="width:0%;background:var(--blue)"></i></div>
+      <span class="small" style="font-weight:800;color:var(--muted)" id="qcount">1/20</span>
+    </div>
+
+    <div class="qcard">
+      <div class="between" style="align-items:flex-start;gap:10px">
+        <div class="small" style="font-weight:800;color:var(--blue-dark)" id="qMeta">Soal 1</div>
+        <button class="speak" id="btnSpeak">🔊 Bacakan</button>
+      </div>
+      <div class="qprompt mt12" id="qtext"></div>
+      <div class="opts" id="qopts"></div>
+    </div>
+
+    <div class="flex mt16" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" id="btnPrev" disabled>← Sebelumnya</button>
+      <button class="btn btn-primary" id="btnNext">Lanjut</button>
+    </div>
+
+    <div class="exam-warn mt16">
+      Jawaban tersimpan otomatis. Jangan tutup halaman ini. Waktu berjalan terus sampai habis.
+    </div>
+  </section>
+
+  <section id="done" class="hide">
+    <div class="card center">
+      <div style="font-size:42px" id="doneIcon">✅</div>
+      <h1 style="font-size:24px;color:var(--navy)" id="doneTitle">Jawaban terkirim</h1>
+      <p class="small muted mt8" id="doneText"></p>
+      <div class="stats mt24" id="doneStats" style="display:none">
+        <div class="stat"><b id="dCorrect">—</b><span>Benar</span></div>
+        <div class="stat"><b id="dTotal">—</b><span>Soal</span></div>
+        <div class="stat"><b id="dScore">—</b><span>Nilai</span></div>
+      </div>
+      <div class="flex mt24" style="justify-content:center;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="sertifikat.html?code=" id="btnCert">Sertifikat</a>
+        <a class="btn btn-ghost" href="index.html">Ke halaman utama</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, toast } = App;
+const qs = new URLSearchParams(location.search);
+const code = (qs.get('code') || '').toUpperCase();
+let attemptId = qs.get('attempt');
+let questions = [], answers = {}, cur = 0, total = 0;
+let deadline = 0, tick = null, submitting = false;
+
+function fail(t, s) {
+  $('#loading').classList.add('hide');
+  $('#quiz').classList.add('hide');
+  $('#errTitle').textContent = t;
+  $('#errText').textContent = s;
+  $('#errorBox').classList.remove('hide');
+}
+
+function fmt(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function startTimer() {
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const left = deadline - Date.now();
+    const el = $('#timer');
+    el.textContent = fmt(left);
+    el.classList.toggle('warn', left < 120000);
+    if (left <= 0) {
+      clearInterval(tick);
+      submit(true);
+    }
+  }, 500);
+  $('#timer').textContent = fmt(deadline - Date.now());
+}
+
+function render() {
+  const q = questions[cur];
+  if (!q) return;
+  $('#qMeta').textContent = 'Soal ' + (cur + 1) + ' dari ' + total;
+  $('#qcount').textContent = (cur + 1) + '/' + total;
+  $('#qbar').style.width = Math.round(((cur + 1) / total) * 100) + '%';
+  $('#qtext').textContent = q.prompt;
+  $('#qopts').innerHTML = q.options.map(o => `
+    <button class="opt ${answers[q.id] === o.id ? 'sel' : ''}" data-id="${esc(o.id)}">
+      <span class="k">${esc(o.id)}</span><span>${esc(o.label)}</span>
+    </button>`).join('');
+  $('#qopts').querySelectorAll('.opt').forEach(b => {
+    b.onclick = () => {
+      answers[q.id] = b.dataset.id;
+      $('#qopts').querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+    };
+  });
+  $('#btnPrev').disabled = cur === 0;
+  $('#btnNext').textContent = cur === total - 1 ? 'Kumpulkan' : 'Lanjut';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submit(auto) {
+  if (submitting) return;
+  submitting = true;
+  clearInterval(tick);
+  if (!auto) {
+    const missing = total - Object.keys(answers).length;
+    if (missing > 0 && !confirm('Masih ada ' + missing + ' soal belum dijawab. Kumpulkan sekarang?')) {
+      submitting = false;
+      if (deadline > Date.now()) startTimer();
+      return;
+    }
+  }
+  $('#btnNext').disabled = true;
+  $('#btnNext').textContent = 'Mengirim…';
+
+  const { data, error } = await sb.rpc('exam_submit', { p_attempt: attemptId, p_answers: answers });
+  if (error) {
+    submitting = false;
+    $('#btnNext').disabled = false;
+    $('#btnNext').textContent = 'Kumpulkan';
+    return toast('Gagal mengirim: ' + error.message, 'err');
+  }
+
+  $('#quiz').classList.add('hide');
+  $('#done').classList.remove('hide');
+  $('#btnCert').href = 'sertifikat.html?code=' + encodeURIComponent(code);
+
+  if (data.published && data.correct != null) {
+    $('#doneIcon').textContent = '🎉';
+    $('#doneTitle').textContent = 'Ujian selesai!';
+    $('#doneText').textContent = 'Hasil sudah diumumkan panitia.';
+    $('#doneStats').style.display = '';
+    $('#dCorrect').textContent = data.correct;
+    $('#dTotal').textContent = data.total;
+    $('#dScore').textContent = Math.round((data.correct / Math.max(1, data.total)) * 100);
+  } else {
+    $('#doneTitle').textContent = 'Jawaban terkirim';
+    $('#doneText').textContent = 'Terima kasih sudah mengerjakan. Nilai dan peringkat diumumkan panitia maksimal 2–3 minggu setelah lomba.';
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('#btnNext').onclick = () => {
+  if (cur < total - 1) { cur++; render(); }
+  else submit(false);
+};
+$('#btnPrev').onclick = () => { if (cur > 0) { cur--; render(); } };
+$('#btnSpeak').onclick = () => {
+  const q = questions[cur];
+  if (q && !App.speak(q.audio || q.prompt)) toast('Perangkat ini tidak mendukung suara.', 'err');
+};
+
+window.addEventListener('beforeunload', (e) => {
+  if (attemptId && !$('#quiz').classList.contains('hide')) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+(async () => {
+  if (!code) return fail('Kode tidak ada', 'Masuk lewat halaman ujian.');
+  const cached = attemptId ? sessionStorage.getItem('osss_exam_' + attemptId) : null;
+
+  const { data, error } = await sb.rpc('exam_start', { p_code: code });
+  if (error) {
+    const m = error.message || '';
+    if (m.includes('SUDAH_DIKUMPULKAN')) {
+      $('#loading').classList.add('hide');
+      $('#done').classList.remove('hide');
+      $('#doneTitle').textContent = 'Sudah mengumpulkan';
+      $('#doneText').textContent = 'Kode ini sudah menyelesaikan ujian.';
+      $('#btnCert').href = 'sertifikat.html?code=' + encodeURIComponent(code);
+      $('#doneStats').style.display = 'none';
+      return;
+    }
+    if (m.includes('WAKTU_HABIS')) return fail('Waktu habis', 'Sesi ujian sudah berakhir.');
+    return fail('Tidak bisa memulai', m);
+  }
+
+  attemptId = data.attempt_id;
+  questions = data.questions || [];
+  total = questions.length;
+  if (cached) {
+    try { answers = JSON.parse(cached).answers || {}; } catch (e) {}
+  }
+  deadline = new Date(data.deadline_at).getTime();
+  if (!total) return fail('Soal kosong', 'Paket ujian belum berisi soal.');
+
+  $('#whoami').textContent = data.child_name + ' · ' + (OSSS.categories[data.category] ? OSSS.categories[data.category].label : data.category);
+  $('#loading').classList.add('hide');
+  $('#quiz').classList.remove('hide');
+  render();
+  startTimer();
+})();
+</script>
+</body>
+</html>

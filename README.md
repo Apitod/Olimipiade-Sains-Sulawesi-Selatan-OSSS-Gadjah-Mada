@@ -218,3 +218,14 @@ config.js     konfigurasi Midtrans (client key, api base, harga)
 tools/        generator audio (edge-tts)
 server/       Express + midtrans-client
 ```
+
+## Ujian olimpiade & sertifikat
+
+- Masuk lewat `exam.html` dengan **kode peserta** 6 karakter (wajib login).
+- 20/25/30 soal sesuai kelas, waktu berjalan di server (`deadline_at`), satu percobaan per kode.
+- Jawaban dikirim ke `exam_submit`; nilai **tidak** dikirim ke browser selama `event_config.is_published = false`.
+- Panitia membuka hasil dari panel admin (**Umumkan/Tarik hasil**) → nilai + peringkat + sertifikat aktif.
+- `sertifikat.html?code=…` merender sertifikat A4 landscape (semua peserta; juara 1–3 dapat label juara) dan bisa dicetak/PDF.
+
+Paket ujian dibuat dari panel admin: tombol **Buat paket ujian** menyalin paket latihan menjadi `kind = 'exam'` (draft).
+Ganti soalnya sebelum dipublish — salinan awal isinya sama dengan paket latihan.

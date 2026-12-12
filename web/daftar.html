@@ -39,6 +39,37 @@
     <a class="btn btn-ghost btn-sm mt12" href="dashboard.html">Kembali ke dashboard</a>
   </div>
 
+  <!-- STEP 0: buat profil anak (akun baru) -->
+  <section id="step0" class="hide">
+    <div class="card mt24">
+      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 1 · PROFIL ANAK</div>
+      <p class="small muted mt8">Isi data anak yang akan ikut lomba. Biaya Rp30.000 per anak.</p>
+      <form id="childForm" class="mt12">
+        <div class="field"><label for="chName">Nama lengkap anak</label>
+          <input id="chName" type="text" placeholder="Contoh: Aisyah Putri" required></div>
+        <div class="field"><label for="chSchool">Nama sekolah</label>
+          <input id="chSchool" type="text" placeholder="Contoh: SDN 1 Makassar" required></div>
+        <div class="row2">
+          <div class="field"><label for="chCat">Kelas</label>
+            <select id="chCat">
+              <option value="SD1">Kelas 1</option>
+              <option value="SD2">Kelas 2</option>
+              <option value="SD3">Kelas 3</option>
+            </select></div>
+          <div class="field"><label for="chBirth">Tanggal lahir (opsional)</label>
+            <input id="chBirth" type="date"></div>
+        </div>
+        <div class="field">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-family:'Nunito';font-weight:700;font-size:12.5px;color:var(--body)">
+            <input id="chConsent" type="checkbox" style="width:18px;height:18px;margin-top:2px;flex:none">
+            <span>Saya orang tua/wali anak ini dan menyetujui datanya dipakai untuk lomba.</span>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="chSave">Simpan & lanjut</button>
+      </form>
+    </div>
+  </section>
+
   <!-- STEP 1: anak + sesi -->
   <section id="step1" class="hide">
     <div class="card mt24">
@@ -296,6 +327,33 @@ $('#btnSubmit').onclick = async () => {
   }
 };
 
+$('#childForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const full_name = $('#chName').value.trim();
+  const school_name = $('#chSchool').value.trim();
+  const category = $('#chCat').value;
+  if (full_name.length < 3) return toast('Nama anak minimal 3 huruf.', 'err');
+  if (school_name.length < 3) return toast('Nama sekolah wajib diisi.', 'err');
+  if (!$('#chConsent').checked) return toast('Centang persetujuan orang tua dulu.', 'err');
+
+  $('#chSave').disabled = true; $('#chSave').textContent = 'Menyimpan…';
+  const { data, error } = await sb.from('children').insert({
+    parent_id: user.id, full_name, school_name, category,
+    class_label: CATS[category].label,
+    birth_date: $('#chBirth').value || null,
+    consent_at: new Date().toISOString()
+  }).select().single();
+  $('#chSave').disabled = false; $('#chSave').textContent = 'Simpan & lanjut';
+  if (error) return toast('Gagal: ' + error.message, 'err');
+
+  children = [data];
+  child = data;
+  App.setActiveChildId(data.id);
+  $('#step0').classList.add('hide');
+  await renderChildren();
+  await pickChild();
+});
+
 (async () => {
   user = await App.requireAuth();
   if (!user) return;
@@ -310,7 +368,9 @@ $('#btnSubmit').onclick = async () => {
 
   children = await App.getChildren(user.id);
   if (!children.length) {
-    return fail('Belum ada profil anak', 'Tambahkan nama dan kelas anak di dashboard dulu.');
+    $('#loading').classList.add('hide');
+    $('#step0').classList.remove('hide');
+    return;
   }
   child = App.pickChild(children);
   await renderChildren();

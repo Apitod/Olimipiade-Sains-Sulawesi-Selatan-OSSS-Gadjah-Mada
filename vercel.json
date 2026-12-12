@@ -52,6 +52,18 @@
     {
       "source": "/assets/:path*",
       "destination": "/web/assets/:path*"
+    },
+    {
+      "source": "/exam.html",
+      "destination": "/web/exam.html"
+    },
+    {
+      "source": "/exam-play.html",
+      "destination": "/web/exam-play.html"
+    },
+    {
+      "source": "/sertifikat.html",
+      "destination": "/web/sertifikat.html"
     }
   ],
   "headers": [

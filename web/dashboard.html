@@ -220,8 +220,8 @@ async function loadRegistration() {
     .select('id,status,participant_code,session_id,unique_amount').eq('child_id', child.id).maybeSingle();
 
   if (!data) {
-    $('#regTitle').textContent = 'Belum mendaftar';
-    $('#regText').textContent = 'Biaya Rp30.000 per peserta. Kode peserta terbit setelah panitia verifikasi.';
+    $('#regTitle').textContent = 'Pendaftaran belum selesai';
+    $('#regText').textContent = 'Biaya Rp30.000 per anak. Kode peserta terbit setelah panitia verifikasi.';
     act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html">Daftarkan sekarang</a>';
     return;
   }
@@ -239,6 +239,10 @@ async function loadRegistration() {
     act.innerHTML = `<div style="background:var(--gold-soft);border:2px solid #FFE49A;border-radius:14px;padding:12px;text-align:center">
         <div class="footnote" style="letter-spacing:1px">KODE PESERTA</div>
         <div style="font-family:'Baloo 2';font-weight:800;font-size:26px;letter-spacing:4px;color:var(--navy)">${esc(data.participant_code)}</div>
+      </div>
+      <div class="flex mt12" style="gap:8px;flex-wrap:wrap">
+        <a class="btn btn-primary btn-sm" href="exam.html?code=${encodeURIComponent(data.participant_code)}">Masuk ujian</a>
+        <a class="btn btn-ghost btn-sm" href="sertifikat.html?code=${encodeURIComponent(data.participant_code)}">Sertifikat</a>
       </div>`;
   } else if (data.status === 'pending_payment' || data.status === 'rejected') {
     act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html">Lanjutkan pembayaran</a>';
@@ -254,6 +258,7 @@ async function loadRegistration() {
   $('#greetSub').textContent = 'Semoga harimu menyenangkan! Ayo lanjutkan latihan.';
 
   children = await App.getChildren(profile.id);
+  if (!children.length) { location.replace('daftar.html'); return; }
   child = App.pickChild(children);
   if (child) App.setActiveChildId(child.id);
   renderChildren();

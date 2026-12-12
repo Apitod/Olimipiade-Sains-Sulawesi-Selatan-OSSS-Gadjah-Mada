@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sertifikat · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .cert-wrap{max-width:1000px;margin:0 auto}
+  .cert{
+    background:#fff;border:2px solid #E5E9EE;border-radius:18px;padding:26px 30px;
+    position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(10,61,98,.1);
+  }
+  .cert::before{content:'';position:absolute;inset:0 0 auto;height:8px;
+    background:linear-gradient(90deg,#0A3D62,#1CB0F6,#58CC02,#FFC800)}
+  .cert-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .cert-brand{display:flex;gap:10px;align-items:center}
+  .cert-brand .m{width:46px;height:46px;border-radius:12px;background:#0A3D62;color:#fff;
+    display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:13px}
+  .cert-brand b{font-family:'Baloo 2';font-size:17px;color:#0A3D62;line-height:1.1;display:block}
+  .cert-brand span{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#7C8894}
+  .cert-kicker{margin-top:22px;text-align:center;font-family:'Baloo 2';font-weight:800;
+    font-size:12px;letter-spacing:4px;color:#0B6FC2}
+  .cert-award{text-align:center;font-family:'Baloo 2';font-weight:800;
+    font-size:clamp(26px,4vw,42px);color:#0A3D62;line-height:1.1;margin-top:4px}
+  .cert-rule{width:80px;height:5px;background:#FFC800;border-radius:99px;margin:10px auto 18px}
+  .cert-to{text-align:center;font-size:12.5px;color:#7C8894;font-weight:800;letter-spacing:1px}
+  .cert-name{text-align:center;font-family:'Baloo 2';font-weight:800;
+    font-size:clamp(24px,3.4vw,34px);color:#0A3D62;margin:4px 0 2px}
+  .cert-school{text-align:center;font-size:13px;color:#4A5A68;font-weight:800}
+  .cert-medal{display:block;width:max-content;margin:16px auto 0;background:#FFF6D6;
+    border:2px solid #FFE49A;color:#6B4B00;border-radius:999px;padding:8px 18px;
+    font-family:'Baloo 2';font-weight:800;font-size:14px}
+  .cert-body{text-align:center;font-size:13px;color:#4A5A68;max-width:66ch;margin:16px auto 0;line-height:1.7}
+  .cert-stats{display:flex;justify-content:center;gap:34px;margin-top:18px;flex-wrap:wrap}
+  .cert-stats div{text-align:center}
+  .cert-stats b{display:block;font-family:'Baloo 2';font-size:20px;color:#0A3D62}
+  .cert-stats span{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#7C8894}
+  .cert-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:26px}
+  .sign{text-align:center;min-width:180px}
+  .sign .line{border-top:2px solid #25313B;margin-bottom:6px}
+  .sign b{font-family:'Baloo 2';font-size:13px;color:#0A3D62;display:block}
+  .sign span{font-size:10.5px;color:#7C8894;font-weight:800}
+  .seal{width:82px;height:82px;border-radius:50%;border:3px solid #FFC800;color:#E5A400;
+    display:grid;place-items:center;text-align:center;font-family:'Baloo 2';font-weight:800;
+    font-size:9px;letter-spacing:1px;line-height:1.25;margin:0 auto}
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .cert{box-shadow:none;border:1px solid #ddd;border-radius:0}
+    @page{size:A4 landscape;margin:10mm}
+  }
+</style>
+</head>
+<body style="background:var(--bg)">
+
+<div class="wrap no-print" style="padding:16px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+  <a class="btn btn-ghost btn-sm" href="index.html">← Beranda</a>
+  <div class="flex" style="gap:8px">
+    <a class="btn btn-ghost btn-sm" href="exam.html">Masuk ujian</a>
+    <button class="btn btn-primary btn-sm" id="btnPrint">Cetak / Simpan PDF</button>
+  </div>
+</div>
+
+<main class="wrap cert-wrap" style="padding:0 20px 50px">
+  <div id="loading" class="card"><p class="small muted">Memuat data sertifikat…</p></div>
+
+  <div id="gate" class="card hide no-print">
+    <h1 style="font-size:20px;color:var(--navy)">Cek sertifikat</h1>
+    <p class="small muted mt8">Masukkan kode peserta untuk melihat sertifikat.</p>
+    <form id="formCode" class="mt16">
+      <div class="field"><label for="code">Kode peserta</label>
+        <input id="code" maxlength="6" placeholder="Contoh: K2LFN3"
+               style="text-transform:uppercase;letter-spacing:5px;text-align:center;font-family:'Baloo 2';font-size:20px"></div>
+      <button class="btn btn-primary btn-block" type="submit">Lihat sertifikat</button>
+    </form>
+  </div>
+
+  <div id="empty" class="card hide no-print">
+    <h2 style="font-size:18px;color:var(--navy)" id="emptyTitle">Belum tersedia</h2>
+    <p class="small muted mt8" id="emptyText"></p>
+    <a class="btn btn-ghost btn-sm mt12" href="index.html">Kembali</a>
+  </div>
+
+  <div id="cert" class="cert hide">
+    <div class="cert-head">
+      <div class="cert-brand">
+        <div class="m">OSSS</div>
+        <div><b>Olimpiade Sains<br>Sulawesi Selatan 2027</b><span>DISELENGGARAKAN OLEH GADJAH MADA</span></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;font-weight:800;color:#7C8894" id="cCode">—</div>
+        <img src="assets/maskot/maskot-kepala-256.webp" alt="Gama" width="72" height="60" style="margin-left:auto;margin-top:4px">
+      </div>
+    </div>
+
+    <div class="cert-kicker">SERTIFIKAT PENGHARGAAN</div>
+    <div class="cert-award" id="cAward">PESERTA</div>
+    <div class="cert-rule"></div>
+
+    <div class="cert-to">DIBERIKAN KEPADA</div>
+    <div class="cert-name" id="cName">—</div>
+    <div class="cert-school" id="cSchool">—</div>
+
+    <div class="cert-medal" id="cMedal">🏅 Peserta OSSS 2027</div>
+
+    <p class="cert-body" id="cBody">atas partisipasi dalam Olimpiade Sains Sulawesi Selatan 2027.</p>
+
+    <div class="cert-stats">
+      <div><b id="cScore">—</b><span>NILAI</span></div>
+      <div><b id="cRank">—</b><span>PERINGKAT</span></div>
+      <div><b id="cCorrect">—</b><span>JAWABAN BENAR</span></div>
+      <div><b id="cDate">—</b><span>TANGGAL</span></div>
+    </div>
+
+    <div class="cert-foot">
+      <div class="sign"><div class="line"></div><b>Ketua Panitia OSSS 2027</b><span>Gadjah Mada</span></div>
+      <div class="seal">SERTIFIKAT<br>RESMI<br>OSSS 2027</div>
+      <div class="sign"><div class="line"></div><b>Dewan Juri</b><span>Panitia OSSS</span></div>
+    </div>
+  </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, esc, toast, CATS } = App;
+const qs = new URLSearchParams(location.search);
+
+function empty(title, text) {
+  $('#loading').classList.add('hide');
+  $('#cert').classList.add('hide');
+  $('#emptyTitle').textContent = title;
+  $('#emptyText').textContent = text;
+  $('#empty').classList.remove('hide');
+}
+
+async function load(code) {
+  $('#loading').classList.remove('hide');
+  $('#empty').classList.add('hide');
+  $('#cert').classList.add('hide');
+  $('#gate').classList.add('hide');
+
+  const { data, error } = await sb.rpc('exam_result', { p_code: code });
+  if (error) {
+    $('#loading').classList.add('hide');
+    if (error.message.includes('KODE_TIDAK_VALID')) return empty('Kode tidak ditemukan', 'Periksa kembali kode peserta.');
+    return empty('Gagal memuat', error.message);
+  }
+  $('#loading').classList.add('hide');
+
+  if (!data.submitted) return empty('Ujian belum dikerjakan', 'Sertifikat terbit setelah peserta menyelesaikan ujian.');
+  if (!data.published) return empty('Hasil belum diumumkan', 'Sertifikat bisa diunduh setelah panitia mengumumkan hasil.');
+
+  const cat = CATS[data.category] ? CATS[data.category].label : data.category;
+  $('#cCode').textContent = data.code;
+  $('#cAward').textContent = data.award.toUpperCase();
+  $('#cName').textContent = data.child_name;
+  $('#cSchool').textContent = data.school_name;
+  $('#cMedal').textContent = (data.award === 'Peserta' ? '🏅 Peserta OSSS 2027' : '🏆 ' + data.award + ' · ' + cat);
+  $('#cBody').textContent = 'atas partisipasi dan capaian dalam Olimpiade Sains Sulawesi Selatan 2027, '
+    + 'kategori ' + cat + ', dengan nilai ' + data.score + ' dari 100.';
+  $('#cScore').textContent = data.score;
+  $('#cRank').textContent = '#' + data.rank + ' / ' + data.participants;
+  $('#cCorrect').textContent = data.correct + '/' + data.total;
+  $('#cDate').textContent = data.finished_at
+    ? new Date(data.finished_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+    : '—';
+
+  $('#cert').classList.remove('hide');
+}
+
+$('#formCode').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = $('#code').value.trim().toUpperCase();
+  if (code.length !== 6) return toast('Kode peserta 6 karakter.', 'err');
+  history.replaceState(null, '', '?code=' + code);
+  load(code);
+});
+
+$('#btnPrint').onclick = () => window.print();
+$('#code').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+});
+
+(async () => {
+  const code = (qs.get('code') || '').toUpperCase();
+  if (!code) {
+    $('#loading').classList.add('hide');
+    $('#gate').classList.remove('hide');
+    return;
+  }
+  $('#code').value = code;
+  load(code);
+})();
+</script>
+</body>
+</html>

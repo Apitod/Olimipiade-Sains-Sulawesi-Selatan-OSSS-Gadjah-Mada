@@ -42,8 +42,23 @@
     </div>
 
     <section class="mt24">
+      <div class="card" style="padding:16px">
+        <div class="between" style="flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">Status lomba</div>
+            <div class="small muted" id="evStatus">Memuat…</div>
+          </div>
+          <div class="flex" style="gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="toggleOpen">Buka/Tutup pendaftaran</button>
+            <button class="btn btn-ghost btn-sm" id="togglePublish">Umumkan/Tarik hasil</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt24">
       <div class="between">
-        <h2 style="font-size:16px;color:var(--navy)">Paket soal latihan</h2>
+        <h2 style="font-size:16px;color:var(--navy)">Paket soal</h2>
         <span class="chip" id="packCount">—</span>
       </div>
       <div id="packs" class="mt12" style="display:grid;gap:10px"></div>
@@ -78,7 +93,7 @@ function statusChip(s) {
 
 async function loadPacks() {
   const { data, error } = await sb.from('question_packs')
-    .select('id,title,category,status,published_at,release_interval_days,questions(count)')
+    .select('id,title,category,status,kind,published_at,release_interval_days,questions(count)')
     .order('created_at', { ascending: false });
   const box = $('#packs');
   if (error) { box.innerHTML = `<div class="card"><p class="small muted">${esc(error.message)}</p></div>`; return; }
@@ -93,8 +108,10 @@ async function loadPacks() {
           <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">${esc(p.title)}</div>
           <div class="small muted">${CATS[p.category] ? CATS[p.category].label : p.category} · ${n} soal · rilis tiap ${p.release_interval_days} hari</div>
         </div>
-        <div class="flex" style="gap:8px">
+        <div class="flex" style="gap:8px;flex-wrap:wrap">
+          <span class="chip" style="background:${p.kind === 'exam' ? '#FFF6D6' : 'var(--blue-pale)'};color:${p.kind === 'exam' ? '#6B4B00' : 'var(--blue-dark)'}">${p.kind === 'exam' ? 'Ujian' : 'Latihan'}</span>
           ${statusChip(p.status)}
+          ${p.kind === 'latsol' ? `<button class="btn btn-ghost btn-sm" data-clone="${p.id}">Buat paket ujian</button>` : ''}
           <button class="btn ${active ? 'btn-ghost' : 'btn-primary'} btn-sm" data-toggle="${p.id}" data-status="${p.status}">
             ${active ? 'Tarik' : (p.status === 'archived' ? 'Aktifkan' : 'Publish')}
           </button>
@@ -116,6 +133,17 @@ async function loadPacks() {
       const { error } = await sb.from('question_packs').update(patch).eq('id', id);
       if (error) toast('Gagal: ' + error.message, 'err');
       else toast(next === 'published' ? 'Paket dipublish.' : 'Paket ditarik.');
+      await loadPacks();
+    };
+  });
+
+  box.querySelectorAll('button[data-clone]').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Buat salinan paket ini sebagai paket ujian? Hasilnya draft, bisa diedit dulu.')) return;
+      b.disabled = true; b.textContent = 'Menyalin…';
+      const { error } = await sb.rpc('admin_clone_as_exam', { p_pack: b.dataset.clone });
+      if (error) toast('Gagal: ' + error.message, 'err');
+      else toast('Paket ujian dibuat (draft).');
       await loadPacks();
     };
   });
@@ -180,6 +208,27 @@ async function loadPayments() {
 
 $('#btnReloadPay').onclick = loadPayments;
 
+async function loadEvent() {
+  const { data } = await sb.from('event_config').select('*').eq('id', 1).single();
+  if (!data) return;
+  $('#evStatus').textContent = 'Pendaftaran ' + (data.is_open ? 'dibuka' : 'ditutup') +
+    ' · hasil ' + (data.is_published ? 'sudah diumumkan' : 'belum diumumkan') +
+    ' · biaya Rp' + Number(data.price).toLocaleString('id-ID');
+  $('#toggleOpen').onclick = async () => {
+    const { error } = await sb.from('event_config').update({ is_open: !data.is_open, updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) return toast('Gagal: ' + error.message, 'err');
+    toast('Pendaftaran ' + (!data.is_open ? 'dibuka' : 'ditutup') + '.');
+    loadEvent();
+  };
+  $('#togglePublish').onclick = async () => {
+    if (!confirm('Ubah status pengumuman hasil? Sertifikat peserta ikut terbuka/tertutup.')) return;
+    const { error } = await sb.from('event_config').update({ is_published: !data.is_published, updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) return toast('Gagal: ' + error.message, 'err');
+    toast('Hasil ' + (!data.is_published ? 'diumumkan' : 'ditarik') + '.');
+    loadEvent();
+  };
+}
+
 (async () => {
   const user = await App.requireAuth();
   if (!user) return;
@@ -192,7 +241,7 @@ $('#btnReloadPay').onclick = loadPayments;
     return;
   }
   $('#panel').classList.remove('hide');
-  await Promise.all([loadPacks(), loadPayments()]);
+  await Promise.all([loadEvent(), loadPacks(), loadPayments()]);
 })();
 </script>
 </body>

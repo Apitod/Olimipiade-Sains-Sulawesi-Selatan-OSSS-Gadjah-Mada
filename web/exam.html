@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk Ujian · OSSS 2027</title>
+<link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Ujian Olimpiade<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="dashboard.html">Dashboard</a>
+      <a href="sertifikat.html">Sertifikat</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="max-width:620px;padding:26px 20px 70px">
+  <div class="center">
+    <img src="assets/maskot/maskot-depan.webp" class="maskot-float" width="457" height="482" alt="Gama" style="width:min(220px,60%);height:auto;margin:0 auto 10px">
+    <h1 style="font-size:clamp(22px,3.4vw,30px);color:var(--navy)">Masuk ujian dengan kode peserta</h1>
+    <p class="small muted mt8">Kode 6 karakter diberikan panitia setelah pembayaran diverifikasi.</p>
+  </div>
+
+  <div class="card mt24">
+    <form id="formCode">
+      <div class="field">
+        <label for="code">Kode peserta</label>
+        <input id="code" type="text" maxlength="6" autocomplete="off" spellcheck="false"
+               placeholder="Contoh: K2LFN3" inputmode="text"
+               style="text-transform:uppercase;letter-spacing:6px;font-family:'Baloo 2';font-size:22px;text-align:center">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" id="btnStart">Mulai ujian</button>
+    </form>
+    <p class="footnote mt12">Ujian hanya bisa dikerjakan satu kali. Waktu berjalan di server, tidak bisa dijeda.</p>
+  </div>
+
+  <div id="msg" class="card mt16 hide">
+    <h3 style="font-size:15px;color:var(--navy)" id="msgTitle"></h3>
+    <p class="small muted mt8" id="msgText"></p>
+    <div id="msgAction" class="mt12"></div>
+  </div>
+
+  <div class="grid-2 mt24">
+    <div class="card"><h3 style="font-size:14px;color:var(--navy)">Tata tertib</h3>
+      <ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.8">
+        <li>Kerjakan sendiri, tanpa bantuan orang lain.</li>
+        <li>Tidak membuka aplikasi lain selama ujian.</li>
+        <li>Waktu habis = jawaban otomatis dikumpulkan.</li>
+      </ul></div>
+    <div class="card"><h3 style="font-size:14px;color:var(--navy)">Hasil</h3>
+      <p class="small muted mt8">Nilai dan peringkat hanya muncul setelah panitia mengumumkan hasil.
+        Sertifikat bisa diunduh di halaman sertifikat.</p></div>
+  </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+const { sb, $, toast } = App;
+
+function showMsg(title, text, action) {
+  $('#msgTitle').textContent = title;
+  $('#msgText').textContent = text;
+  $('#msgAction').innerHTML = action || '';
+  $('#msg').classList.remove('hide');
+}
+
+$('#code').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+});
+
+async function needLogin() {
+  const u = await App.getUser();
+  if (!u) {
+    showMsg('Masuk dulu', 'Ujian memakai akun orang tua. Masuk atau buat akun dulu, lalu kembali ke halaman ini.',
+      '<a class="btn btn-primary btn-sm" href="auth.html?next=exam.html">Masuk</a>');
+    $('#btnStart').disabled = true;
+    return false;
+  }
+  return true;
+}
+
+$('#formCode').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const code = $('#code').value.trim();
+  if (code.length !== 6) return toast('Kode peserta 6 karakter.', 'err');
+  if (!(await needLogin())) return;
+
+  $('#btnStart').disabled = true;
+  $('#btnStart').textContent = 'Memeriksa kode…';
+  const { data, error } = await sb.rpc('exam_start', { p_code: code });
+  $('#btnStart').disabled = false;
+  $('#btnStart').textContent = 'Mulai ujian';
+
+  if (error) {
+    const m = error.message || '';
+    if (m.includes('KODE_TIDAK_VALID')) return showMsg('Kode tidak ditemukan', 'Periksa kembali kode peserta atau hubungi panitia.');
+    if (m.includes('UJIAN_BELUM_DIBUKA')) return showMsg('Ujian belum dibuka', 'Panitia belum membuka sesi ujian. Coba lagi sesuai jadwal.');
+    if (m.includes('PAKET_UJIAN_BELUM_SIAP')) return showMsg('Soal belum siap', 'Paket ujian untuk kelas ini belum dipublish panitia.');
+    if (m.includes('SUDAH_DIKUMPULKAN')) return showMsg('Sudah mengumpulkan', 'Kode ini sudah menyelesaikan ujian.', '<a class="btn btn-ghost btn-sm" href="sertifikat.html?code=' + code + '">Lihat hasil / sertifikat</a>');
+    if (m.includes('WAKTU_HABIS')) return showMsg('Waktu habis', 'Sesi ujian untuk kode ini sudah berakhir.', '<a class="btn btn-ghost btn-sm" href="sertifikat.html?code=' + code + '">Lihat hasil</a>');
+    return showMsg('Tidak bisa memulai', m);
+  }
+
+  sessionStorage.setItem('osss_exam_' + data.attempt_id, JSON.stringify({ code, ...data }));
+  location.href = 'exam-play.html?code=' + encodeURIComponent(code) + '&attempt=' + data.attempt_id;
+});
+
+(async () => {
+  const code = new URLSearchParams(location.search).get('code');
+  if (code) { $('#code').value = code; }
+  const u = await App.getUser();
+  if (u) {
+    const kids = await App.getChildren(u.id);
+    if (kids.length) {
+      const { data } = await sb.from('registrations')
+        .select('participant_code,status').eq('child_id', kids[0].id).maybeSingle();
+      if (data && data.status === 'verified' && !code) $('#code').value = data.participant_code;
+    }
+  }
+})();
+</script>
+</body>
+</html>
