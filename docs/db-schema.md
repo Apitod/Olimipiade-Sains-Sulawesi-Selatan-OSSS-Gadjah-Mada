@@ -12,9 +12,26 @@ Semua perubahan skema diterapkan lewat migration, bukan SQL manual di dashboard.
 | 2 | `latsol_engine_tables` | `question_packs`, `questions`, `latsol_assignments`, `latsol_attempts`, `xp_ledger`, `streaks`, `badges`, `child_badges` |
 | 3 | `latsol_engine_functions` | `latsol_milestones`, `latsol_start`, `latsol_submit`, `leaderboard`, `child_progress`, `admin_review_payment`, guard role |
 | 4 | `rls_policies_and_grants` | RLS semua tabel + grant fungsi |
-| 5 | `seed_latsol_draft_packs` | 2 paket draft, 80 soal |
+| 5 | `seed_latsol_draft_packs` | seed awal (arsip: TK + SD1 versi lama) |
 | 6 | `harden_function_privileges` | `search_path` dikunci, cabut grant `anon` yang tidak perlu |
 | 7 | `rls_initplan_optimization` | policy pakai `(select auth.uid())`, index FK |
+| 8 | `category_sd1_sd2_sd3` | tambah kategori `SD2`, `SD3` |
+| 9 | `sessions_and_leaderboard_by_category` | 6 sesi (2 per kelas), leaderboard terima filter kategori |
+| 10 | `seed_kelas_1_2_3` | 3 paket draft, 120 soal (40 per kelas) |
+| 11 | `archive_old_sd1_pack` | paket SD1 versi lama diarsipkan |
+
+Kategori aktif: `SD1` (Kelas 1), `SD2` (Kelas 2), `SD3` (Kelas 3). `TK` disimpan sebagai arsip.
+
+## Sesi ujian
+
+| Sesi | Waktu | Kategori |
+|---|---|---|
+| S1 | 08.00 – 08.20 WITA | Kelas 1 |
+| S2 | 09.00 – 09.25 WITA | Kelas 2 |
+| S3 | 10.00 – 10.30 WITA | Kelas 3 |
+| S4 | 13.00 – 13.20 WITA | Kelas 1 |
+| S5 | 14.00 – 14.25 WITA | Kelas 2 |
+| S6 | 15.00 – 15.30 WITA | Kelas 3 |
 
 ## Aturan main
 
@@ -31,7 +48,7 @@ Semua perubahan skema diterapkan lewat migration, bukan SQL manual di dashboard.
 | `latsol_start(child, pack, idx)` | mulai/lanjutkan milestone → 10 soal acak | pemilik anak |
 | `latsol_submit(attempt, answers)` | kirim jawaban → skor, XP, bintang, pembahasan | pemilik anak |
 | `child_progress(child)` | XP, level, streak, badge | pemilik anak |
-| `leaderboard(scope, school, limit)` | peringkat latsol (`national` / `school`) | publik |
+| `leaderboard(scope, school, limit, category)` | peringkat latsol (`national` / `school`, filter kategori opsional) | publik |
 | `admin_review_payment(payment, approve, reason)` | verifikasi bayar → kode peserta | admin |
 
 ## Publikasi paket soal (dilakukan panitia)
@@ -41,8 +58,9 @@ Paket seed sengaja **draft**. Saat siap:
 ```sql
 update public.question_packs
    set status = 'published', published_at = now()
- where id = '11111111-1111-4111-8111-111111111111';  -- TK/RA
--- SD/MI Kelas 1: 22222222-2222-4222-8222-222222222222
+ where id = '33333333-3333-4333-8333-333333333331';  -- Kelas 1
+-- Kelas 2: 33333333-3333-4333-8333-333333333332
+-- Kelas 3: 33333333-3333-4333-8333-333333333333
 ```
 
 `published_at` + `release_interval_days` (default 7) menentukan kapan milestone 2, 3, 4 terbuka.
