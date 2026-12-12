@@ -177,7 +177,7 @@
   const u = await App.getUser();
   if (!u) return;
   const plain = document.querySelector('.nav-links a[href="auth.html"]:not(.btn)');
-  const cta = document.querySelector('.nav-links a.btn[href="auth.html"]');
+  const cta = document.querySelector('.nav-links a.btn[href^="auth.html"]');
   if (plain) { plain.href = 'dashboard.html'; plain.textContent = 'Dashboard'; }
   if (cta) cta.remove();
 })();
