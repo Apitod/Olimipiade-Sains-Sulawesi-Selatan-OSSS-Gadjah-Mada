@@ -15,8 +15,11 @@
   };
 
   const DEFAULT_EVENT = {
-    open: false,
-    publish: false,
+    // Prototipe: dibuka & diumumkan sejak awal supaya pengunjung baru bisa
+    // mencoba alur penuh (daftar → ujian → hasil → sertifikat) tanpa setup.
+    // Panitia tetap bisa menutup / menarik pengumuman lewat panel admin.
+    open: true,
+    publish: true,
     price: 20000,
     announcement: 'Selamat datang di OSSS 2027. Cek jadwal sesi ujianmu di dashboard.',
     sessions: [
