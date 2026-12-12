@@ -31,6 +31,37 @@ Bisa juga daftar akun baru sendiri — datanya tersimpan di browser (localStorag
 
 ---
 
+## Deploy ke Vercel
+
+Repo sudah disiapkan untuk deploy langsung tanpa build step. File `vercel.json` di root
+mengarahkan semua URL ke folder `prototype/`.
+
+1. Buka [vercel.com/new](https://vercel.com/new) → **Import Git Repository** →
+   pilih `Apitod/Olimipiade-Sains-Sulawesi-Selatan-OSSS-Gadjah-Mada`.
+2. Isi form:
+   - **Framework Preset**: `Other`
+   - **Root Directory**: biarkan **kosong** (jangan diisi `prototype`)
+   - **Build Command**: kosongkan
+   - **Output Directory**: kosongkan
+3. Klik **Deploy**. Selesai — URL `https://<nama-project>.vercel.app` langsung hidup.
+
+Yang perlu diketahui:
+
+- Kamera (foto kehadiran) butuh HTTPS — Vercel sudah menyediakannya otomatis.
+- Kalau **Root Directory** diisi `prototype`, `vercel.json` di root diabaikan. Itu tetap
+  jalan (semua file statis), tapi tanpa rewrite/cache header. Pilih salah satu, jangan dua-duanya.
+- Data prototipe tersimpan di **localStorage masing-masing browser**. Pengunjung baru
+  mulai dari kosong; akun demo di atas tidak otomatis ada di perangkat mereka.
+- Halaman `/prototype/...` otomatis di-redirect ke `/...` supaya tidak ada dua URL untuk file yang sama.
+
+### Alternatif: GitHub Pages
+
+Kalau mau pakai Pages, aktifkan manual di **Settings → Pages → Source: Deploy from a branch
+→ `main` / root**, lalu buka `https://apitod.github.io/Olimipiade-Sains-Sulawesi-Selatan-OSSS-Gadjah-Mada/`.
+Tidak perlu `vercel.json` untuk mode ini.
+
+---
+
 ## Alur yang bisa dicoba
 
 ```
