@@ -1,0 +1,4 @@
+# Root landing file exists for GitHub Pages (repo root has no /web/ rewrite).
+# On Vercel the rewrite "/" -> "/web/index.html" must win, but Vercel serves the
+# filesystem BEFORE rewrites, so the root index.html would shadow the landing.
+/index.html
