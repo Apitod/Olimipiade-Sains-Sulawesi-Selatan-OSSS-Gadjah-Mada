@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sertifikat · OSSS 2027</title>
+<meta name="description" content="Sertifikat digital peserta Olimpiade Sains Sulawesi Selatan 2027 (OSSS 2027) dengan kode peserta.">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 <style>
@@ -15,6 +16,12 @@
   .cert::before{content:'';position:absolute;inset:0 0 auto;height:8px;
     background:linear-gradient(90deg,#0A3D62,#1CB0F6,#58CC02,#FFC800)}
   .cert-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  @media (max-width:560px){
+    .cert{padding:18px 16px}
+    .cert-head{flex-direction:column;gap:10px}
+    .cert-stats{gap:18px}
+    .seal{width:64px;height:64px;font-size:8px}
+  }
   .cert-brand{display:flex;gap:10px;align-items:center}
   .cert-brand .m{width:46px;height:46px;border-radius:12px;background:#0A3D62;color:#fff;
     display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:13px}
@@ -37,8 +44,8 @@
   .cert-stats div{text-align:center}
   .cert-stats b{display:block;font-family:'Baloo 2';font-size:20px;color:#0A3D62}
   .cert-stats span{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#7C8894}
-  .cert-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:26px}
-  .sign{text-align:center;min-width:180px}
+  .cert-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:26px;flex-wrap:wrap}
+  .sign{text-align:center;min-width:0;flex:1 1 150px}
   .sign .line{border-top:2px solid #25313B;margin-bottom:6px}
   .sign b{font-family:'Baloo 2';font-size:13px;color:#0A3D62;display:block}
   .sign span{font-size:10.5px;color:#7C8894;font-weight:800}

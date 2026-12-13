@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ujian Berlangsung · OSSS 2027</title>
+<meta name="description" content="Halaman ujian resmi OSSS 2027.">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 <style>
@@ -12,6 +14,15 @@
   .timer.warn{background:var(--red-soft);border-color:#F7C9C9;color:#8E1B1B}
   .exam-warn{background:var(--gold-soft);border:2px solid #FFE49A;border-radius:14px;padding:10px 14px;
              font-size:12.5px;font-weight:800;color:#6B4B00}
+  .rules{background:var(--blue-pale);border:2px solid #CDE9FB;border-radius:14px;padding:12px 14px;
+         font-size:12.5px;font-weight:700;color:var(--body);line-height:1.8}
+  .rules li{margin:0}
+  .cam{width:100%;max-width:320px;border-radius:16px;border:2px solid var(--line);background:#000;
+       aspect-ratio:3/4;object-fit:cover;display:block}
+  .shot{width:100%;max-width:180px;border-radius:14px;border:2px solid var(--line);display:block}
+  .checkline{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:700;
+            color:var(--ink);line-height:1.5;cursor:pointer}
+  .checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -37,6 +48,67 @@
     <p class="small muted mt8" id="errText"></p>
     <a class="btn btn-ghost btn-sm mt12" href="exam.html">Kembali</a>
   </div>
+
+  <!-- PRA-FLIGHT: tata tertib + foto kehadiran -->
+  <section id="preflight" class="hide">
+    <div class="card">
+      <div class="between" style="align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <h1 style="font-size:21px;color:var(--navy)">Sebelum ujian dimulai</h1>
+          <p class="small muted mt8" id="pfWho">—</p>
+        </div>
+        <span class="chip" id="pfTime">— menit</span>
+      </div>
+
+      <div class="rules mt16">
+        <b style="color:var(--navy)">Tata tertib:</b>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li>Kerjakan sendiri, tanpa bantuan orang lain.</li>
+          <li>Tidak membuka aplikasi lain, kamera, atau mikrofon selama ujian.</li>
+          <li>Waktu berjalan di server, tidak bisa dijeda.</li>
+          <li>Waktu habis = jawaban otomatis dikumpulkan.</li>
+          <li>Ujian hanya bisa dikerjakan satu kali.</li>
+        </ul>
+      </div>
+
+      <div class="mt16">
+        <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy);font-size:14px">Foto kehadiran</div>
+        <p class="small muted mt8">
+          Peserta dan orang tua/wali sebaiknya terlihat jelas. Foto hanya dipakai panitia untuk
+          memverifikasi kehadiran, tidak dipublikasikan.
+        </p>
+
+        <div id="camBox" class="mt12">
+          <video id="cam" class="cam" autoplay playsinline muted></video>
+          <div class="flex mt12" style="gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="btnCamStart">Nyalakan kamera</button>
+            <button class="btn btn-primary btn-sm hide" id="btnCamShot">Ambil foto</button>
+            <button class="btn btn-ghost btn-sm hide" id="btnCamStop">Matikan kamera</button>
+          </div>
+          <p class="footnote mt8" id="camNote">Kamera tidak aktif. Tekan "Nyalakan kamera" di atas.</p>
+        </div>
+
+        <div id="shotBox" class="mt12 hide">
+          <img id="shot" class="shot" alt="Foto kehadiran">
+          <div class="flex mt12" style="gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="btnCamAgain">Ambil ulang</button>
+            <button class="btn btn-ghost btn-sm" id="btnCamRemove">Hapus foto</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="checkline mt16">
+        <input type="checkbox" id="agree">
+        <span>Saya sudah membaca tata tertib di atas dan siap memulai ujian.</span>
+      </label>
+
+      <div class="flex mt16" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-ghost btn-sm" href="exam.html">Batal</a>
+        <button class="btn btn-primary" id="btnBegin" disabled>Mulai ujian</button>
+      </div>
+      <p class="footnote mt12" id="pfNote"></p>
+    </div>
+  </section>
 
   <section id="quiz" class="hide">
     <div class="quiz-top">
@@ -92,9 +164,11 @@ const code = (qs.get('code') || '').toUpperCase();
 let attemptId = qs.get('attempt');
 let questions = [], answers = {}, cur = 0, total = 0;
 let deadline = 0, tick = null, submitting = false;
+let user = null, stream = null, photoBlob = null;
 
 function fail(t, s) {
   $('#loading').classList.add('hide');
+  $('#preflight').classList.add('hide');
   $('#quiz').classList.add('hide');
   $('#errTitle').textContent = t;
   $('#errText').textContent = s;
@@ -121,6 +195,65 @@ function startTimer() {
   $('#timer').textContent = fmt(deadline - Date.now());
 }
 
+/* ---------- kamera: nyalakan, ambil foto, matikan ---------- */
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  const v = $('#cam');
+  if (v) v.srcObject = null;
+}
+
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('#camNote').textContent = 'Perangkat ini tidak mendukung kamera. Lanjut tanpa foto.';
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    $('#cam').srcObject = stream;
+    await $('#cam').play();
+    $('#camNote').textContent = 'Kamera aktif. Pastikan wajah terlihat jelas, lalu tekan "Ambil foto".';
+    $('#btnCamStart').classList.add('hide');
+    $('#btnCamShot').classList.remove('hide');
+    $('#btnCamStop').classList.remove('hide');
+  } catch (e) {
+    stopCamera();
+    $('#camNote').textContent =
+      'Kamera tidak bisa dinyalakan (' + (e && e.name ? e.name : 'error') + '). Lanjut tanpa foto, atau izinkan kamera di browser.';
+  }
+}
+
+function takePhoto() {
+  const v = $('#cam');
+  if (!v || !v.videoWidth) return;
+  const max = 640;
+  const scale = Math.min(1, max / v.videoWidth);
+  const c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * scale);
+  c.height = Math.round(v.videoHeight * scale);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  c.toBlob(blob => {
+    if (!blob) return;
+    photoBlob = blob;
+    stopCamera();
+    $('#shot').src = URL.createObjectURL(blob);
+    $('#shotBox').classList.remove('hide');
+    $('#camBox').classList.add('hide');
+    $('#camNote').textContent = 'Foto tersimpan. Tekan "Ambil ulang" untuk mengulang.';
+    $('#btnCamAgain').focus();
+  }, 'image/jpeg', 0.85);
+}
+
+async function uploadPhoto() {
+  if (!photoBlob) return null;
+  const path = user.id + '/' + code + '-' + Date.now() + '.jpg';
+  const { error } = await sb.storage.from('foto-hadir').upload(path, photoBlob, {
+    upsert: false, contentType: 'image/jpeg'
+  });
+  if (error) throw new Error('Gagal mengunggah foto: ' + error.message);
+  return path;
+}
+
+/* ---------- alur ---------- */
 function render() {
   const q = questions[cur];
   if (!q) return;
@@ -147,6 +280,7 @@ async function submit(auto) {
   if (submitting) return;
   submitting = true;
   clearInterval(tick);
+  stopCamera();
   if (!auto) {
     const missing = total - Object.keys(answers).length;
     if (missing > 0 && !confirm('Masih ada ' + missing + ' soal belum dijawab. Kumpulkan sekarang?')) {
@@ -192,23 +326,106 @@ $('#btnNext').onclick = () => {
 $('#btnPrev').onclick = () => { if (cur > 0) { cur--; render(); } };
 $('#btnSpeak').onclick = () => {
   const q = questions[cur];
-  if (q && !App.speak(q.audio || q.prompt)) toast('Perangkat ini tidak mendukung suara.', 'err');
+  if (!q) return;
+  App.playQuestion(q.id, q.audio || q.prompt);
+};
+
+$('#btnCamStart').onclick = startCamera;
+$('#btnCamShot').onclick = takePhoto;
+$('#btnCamStop').onclick = () => {
+  stopCamera();
+  $('#btnCamStart').classList.remove('hide');
+  $('#btnCamShot').classList.add('hide');
+  $('#btnCamStop').classList.add('hide');
+  $('#camNote').textContent = 'Kamera dimatikan. Tekan "Nyalakan kamera" untuk menyalakan lagi.';
+};
+$('#btnCamAgain').onclick = async () => {
+  photoBlob = null;
+  $('#shotBox').classList.add('hide');
+  $('#camBox').classList.remove('hide');
+  await startCamera();
+};
+$('#btnCamRemove').onclick = () => {
+  photoBlob = null;
+  $('#shotBox').classList.add('hide');
+  $('#camBox').classList.remove('hide');
+  $('#camNote').textContent = 'Foto dihapus. Foto baru bisa diambil dari kamera.';
+};
+
+$('#agree').onchange = () => {
+  $('#btnBegin').disabled = !$('#agree').checked;
+};
+
+$('#btnBegin').onclick = async () => {
+  $('#btnBegin').disabled = true;
+  $('#btnBegin').textContent = 'Menyiapkan…';
+  stopCamera();
+  let photoPath = null;
+  try {
+    if (photoBlob) {
+      try { photoPath = await uploadPhoto(); }
+      catch (e) { toast(e.message, 'err'); photoPath = null; }
+    }
+  } finally {
+    const { data, error } = await sb.rpc('exam_start', { p_code: code, p_photo_path: photoPath });
+    if (error) {
+      $('#btnBegin').disabled = false;
+      $('#btnBegin').textContent = 'Mulai ujian';
+      const m = error.message || '';
+      if (m.includes('SUDAH_DIKUMPULKAN')) {
+        $('#preflight').classList.add('hide');
+        $('#loading').classList.add('hide');
+        $('#done').classList.remove('hide');
+        $('#doneTitle').textContent = 'Sudah mengumpulkan';
+        $('#doneText').textContent = 'Kode ini sudah menyelesaikan ujian.';
+        $('#btnCert').href = 'sertifikat.html?code=' + encodeURIComponent(code);
+        return;
+      }
+      if (m.includes('WAKTU_HABIS')) return fail('Waktu habis', 'Sesi ujian sudah berakhir.');
+      return fail('Tidak bisa memulai', m);
+    }
+    attemptId = data.attempt_id;
+    questions = data.questions || [];
+    total = questions.length;
+    deadline = new Date(data.deadline_at).getTime();
+    if (!total) return fail('Soal kosong', 'Paket ujian belum berisi soal.');
+
+    $('#whoami').textContent = data.child_name + ' · ' +
+      (OSSS.categories[data.category] ? OSSS.categories[data.category].label : data.category);
+    $('#preflight').classList.add('hide');
+    $('#loading').classList.add('hide');
+    $('#quiz').classList.remove('hide');
+    render();
+    startTimer();
+  }
 };
 
 window.addEventListener('beforeunload', (e) => {
+  stopCamera();
   if (attemptId && !$('#quiz').classList.contains('hide')) {
     e.preventDefault();
     e.returnValue = '';
   }
 });
+window.addEventListener('pagehide', stopCamera);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') stopCamera();
+});
 
 (async () => {
   if (!code) return fail('Kode tidak ada', 'Masuk lewat halaman ujian.');
-  const cached = attemptId ? sessionStorage.getItem('osss_exam_' + attemptId) : null;
+  user = await App.requireAuth();
+  if (!user) return;
 
-  const { data, error } = await sb.rpc('exam_start', { p_code: code });
-  if (error) {
-    const m = error.message || '';
+  const cached = attemptId ? sessionStorage.getItem('osss_exam_' + attemptId) : null;
+  if (cached) {
+    try { answers = JSON.parse(cached).answers || {}; } catch (e) {}
+  }
+
+  // validasi kode dulu (tanpa membuat attempt), baru tampilkan pra-flight
+  const { data: chk, error: chkErr } = await sb.rpc('exam_check_code', { p_code: code });
+  if (chkErr) {
+    const m = chkErr.message || '';
     if (m.includes('SUDAH_DIKUMPULKAN')) {
       $('#loading').classList.add('hide');
       $('#done').classList.remove('hide');
@@ -222,20 +439,14 @@ window.addEventListener('beforeunload', (e) => {
     return fail('Tidak bisa memulai', m);
   }
 
-  attemptId = data.attempt_id;
-  questions = data.questions || [];
-  total = questions.length;
-  if (cached) {
-    try { answers = JSON.parse(cached).answers || {}; } catch (e) {}
-  }
-  deadline = new Date(data.deadline_at).getTime();
-  if (!total) return fail('Soal kosong', 'Paket ujian belum berisi soal.');
-
-  $('#whoami').textContent = data.child_name + ' · ' + (OSSS.categories[data.category] ? OSSS.categories[data.category].label : data.category);
+  const catLabel = OSSS.categories[chk.category] ? OSSS.categories[chk.category].label : chk.category;
+  $('#pfWho').textContent = chk.child_name + ' · ' + catLabel;
+  $('#pfTime').textContent = chk.minutes + ' menit';
+  $('#pfNote').textContent = chk.resumed
+    ? 'Ujian ini sudah dimulai sebelumnya dan dilanjutkan. Waktu yang tersisa tetap berjalan di server.'
+    : 'Timer baru mulai setelah tombol "Mulai ujian" ditekan.';
   $('#loading').classList.add('hide');
-  $('#quiz').classList.remove('hide');
-  render();
-  startTimer();
+  $('#preflight').classList.remove('hide');
 })();
 </script>
 </body>

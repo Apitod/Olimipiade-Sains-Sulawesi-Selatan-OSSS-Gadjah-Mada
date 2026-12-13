@@ -5,10 +5,11 @@
 :root{
   --navy:#0A3D62; --navy-deep:#072C47; --navy-soft:#124C77;
   --blue:#1CB0F6; --blue-dark:#0B6FC2; --blue-soft:#DDF4FF; --blue-pale:#F1FAFF;
-  --sky:#8FC7F0; --gold:#FFC800; --gold-dark:#E5A400; --gold-soft:#FFF6D6;
+  --blue-btn:#0B7BB6; --blue-btn-shadow:#095B93;
+  --sky:#8FC7F0; --gold:#FFC800; --gold-dark:#E5A400; --gold-text:#8A6400; --gold-soft:#FFF6D6;
   --green:#58CC02; --green-soft:#E7F8D8;
   --red:#FF4B4B; --red-soft:#FFE8E8;
-  --ink:#25313B; --body:#4A5A68; --muted:#7C8894; --line:#E5E9EE; --bg:#F7FAFF;
+  --ink:#25313B; --body:#4A5A68; --muted:#5A6874; --line:#E5E9EE; --bg:#F7FAFF;
   --shadow:0 10px 30px rgba(10,61,98,.08);
   --shadow-sm:0 4px 14px rgba(10,61,98,.06);
 }
@@ -70,8 +71,8 @@ button{font-family:inherit}
   text-align:center;
 }
 .btn:active{transform:translateY(2px)}
-.btn-primary{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-dark)}
-.btn-primary:active{box-shadow:0 2px 0 var(--blue-dark)}
+.btn-primary{background:var(--blue-btn);color:#fff;box-shadow:0 4px 0 var(--blue-btn-shadow)}
+.btn-primary:active{box-shadow:0 2px 0 var(--blue-btn-shadow)}
 .btn-gold{background:var(--gold);color:#4A3200;box-shadow:0 4px 0 var(--gold-dark)}
 .btn-gold:active{box-shadow:0 2px 0 var(--gold-dark)}
 .btn-ghost{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:0 3px 0 #E3E8EF}
@@ -127,14 +128,15 @@ button{font-family:inherit}
   padding:9px 12px;font-family:'Baloo 2';font-weight:800;font-size:12.5px;color:var(--navy);
   box-shadow:var(--shadow-sm);
 }
-.bubble.tl{top:4%;left:-1%}
-.bubble.br{bottom:4%;right:-1%;color:var(--blue-dark)}
+.bubble{max-width:min(190px,44vw)}
+.bubble.tl{top:4%;left:0}
+.bubble.br{bottom:4%;right:0;color:var(--blue-dark)}
 @media (max-width:820px){
   .hero-grid{grid-template-columns:1fr;gap:6px}
   .hero-art{order:-1;min-height:220px}
   .hero-art img{width:min(280px,72%)}
-  .bubble.tl{left:4%;top:0}
-  .bubble.br{right:2%;bottom:4%}
+  .bubble.tl{left:0;top:0}
+  .bubble.br{right:0;bottom:4%}
 }
 
 /* ---------- grid kategori ---------- */
@@ -155,11 +157,11 @@ button{font-family:inherit}
 }
 .mile.open{cursor:pointer;border-color:#CDE9FB}
 .mile.open:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.mile.locked{background:#F8FAFC;opacity:.85}
+.mile.locked{background:#F8FAFC}
 .mile.done{border-color:#C9EEB2;background:#FBFFF7}
 .mile .t{font-family:'Baloo 2';font-weight:800;font-size:16px;color:var(--navy)}
 .mile .m{font-size:12.5px;color:var(--muted);font-weight:700}
-.mile .st{font-size:15px;letter-spacing:2px;color:var(--gold-dark)}
+.mile .st{font-size:15px;letter-spacing:2px;color:var(--gold-text)}
 .mile .lock{position:absolute;top:14px;right:14px;font-size:14px;color:var(--muted)}
 .mile .go{margin-top:auto;font-family:'Baloo 2';font-weight:800;font-size:13px;color:var(--blue-dark)}
 
@@ -170,6 +172,7 @@ button{font-family:inherit}
 .stat b{font-family:'Baloo 2';font-size:22px;color:var(--navy);line-height:1}
 .stat span{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){ .stats{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px} }
 
 /* ---------- form ---------- */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
@@ -215,9 +218,9 @@ button{font-family:inherit}
   width:28px;height:28px;border-radius:8px;background:#F1F5F9;display:grid;place-items:center;
   font-size:12px;color:var(--body);flex:none;text-transform:uppercase;
 }
-.opt.sel .k{background:var(--blue);color:#fff}
-.opt.ok .k{background:var(--green);color:#fff}
-.opt.bad .k{background:var(--red);color:#fff}
+.opt.sel .k{background:var(--blue);color:var(--navy)}
+.opt.ok .k{background:var(--green);color:var(--navy)}
+.opt.bad .k{background:var(--red);color:var(--navy)}
 .opt:disabled{cursor:default}
 .speak{
   display:inline-flex;align-items:center;gap:8px;background:var(--gold-soft);color:#6B4B00;
@@ -226,13 +229,14 @@ button{font-family:inherit}
 }
 
 /* ---------- tabel papan skor ---------- */
-.lb{width:100%;border-collapse:separate;border-spacing:0 6px}
+.lb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lb{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:420px}
 .lb th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 4px}
 .lb td{background:#fff;padding:12px;font-weight:700;font-size:13.5px;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
 .lb td:first-child{border-left:2px solid var(--line);border-radius:12px 0 0 12px;font-family:'Baloo 2';font-size:15px;color:var(--navy)}
 .lb td:last-child{border-right:2px solid var(--line);border-radius:0 12px 12px 0}
 .lb tr.me td{background:var(--gold-soft);border-color:#FFE49A}
-.rank-1 td:first-child{color:var(--gold-dark)}
+.rank-1 td:first-child{color:var(--gold-text)}
 .pill-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .pill-tabs button{
   border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;

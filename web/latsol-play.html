@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latihan · OSSS 2027</title>
+<meta name="description" content="Halaman latihan soal OSSS 2027.">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -201,7 +203,7 @@ $('#btnNext').onclick = () => {
 $('#btnSpeak').onclick = () => {
   const q = questions[cur];
   if (!q) return;
-  if (!App.speak(q.audio || q.prompt)) toast('Perangkat ini tidak mendukung suara.', 'err');
+  App.playQuestion(q.id, q.audio || q.prompt);
 };
 
 $('#btnClose').onclick = () => {

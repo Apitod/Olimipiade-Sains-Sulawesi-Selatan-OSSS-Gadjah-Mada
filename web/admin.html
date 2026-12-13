@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel Panitia · OSSS 2027</title>
+<meta name="description" content="Panel panitia OSSS 2027: verifikasi pembayaran, kelola paket soal, dan data ujian.">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -70,6 +72,14 @@
         <button class="btn btn-ghost btn-sm" id="btnReloadPay">Muat ulang</button>
       </div>
       <div id="payments" class="mt12" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section class="mt24">
+      <div class="between">
+        <h2 style="font-size:16px;color:var(--navy)">Data ujian &amp; foto kehadiran</h2>
+        <button class="btn btn-ghost btn-sm" id="btnReloadExam">Muat ulang</button>
+      </div>
+      <div id="attempts" class="mt12" style="display:grid;gap:10px"></div>
     </section>
   </div>
 </main>
@@ -208,6 +218,50 @@ async function loadPayments() {
 
 $('#btnReloadPay').onclick = loadPayments;
 
+async function loadAttempts() {
+  const box = $('#attempts');
+  box.innerHTML = `<div class="card"><div class="skeleton" style="width:50%"></div></div>`;
+  const { data, error } = await sb.from('exam_attempts')
+    .select('id,status,correct,total,started_at,finished_at,deadline_at,presence_photo_path,presence_skipped,child_id,children(full_name,school_name,category),registrations(participant_code)')
+    .order('started_at', { ascending: false }).limit(50);
+
+  if (error) { box.innerHTML = `<div class="card"><p class="small muted">${esc(error.message)}</p></div>`; return; }
+  if (!data.length) {
+    box.innerHTML = `<div class="card"><p class="small muted">Belum ada peserta yang memulai ujian.</p></div>`;
+    return;
+  }
+
+  box.innerHTML = data.map(a => {
+    const ch = a.children || {};
+    const reg = a.registrations || {};
+    const statusTxt = a.status === 'submitted'
+      ? `Selesai · nilai ${a.correct}/${a.total}`
+      : (a.status === 'in_progress' ? 'Sedang berjalan' : a.status);
+    return `<div class="card" style="padding:16px">
+      <div class="between" style="flex-wrap:wrap;gap:10px;align-items:flex-start">
+        <div>
+          <div style="font-family:'Baloo 2';font-weight:800;color:var(--navy)">${esc(ch.full_name || 'Peserta')}</div>
+          <div class="small muted">${esc(ch.school_name || '—')} · ${CATS[ch.category] ? CATS[ch.category].label : '—'}${reg.participant_code ? ' · ' + esc(reg.participant_code) : ''}</div>
+          <div class="small muted mt8">${esc(statusTxt)} · mulai ${App.fmtDate(a.started_at)}</div>
+          ${a.presence_skipped ? '<div class="footnote mt8">Foto kehadiran: tidak ada (peserta melewati).</div>' : ''}
+        </div>
+        <div class="flex" style="gap:8px;flex-wrap:wrap">
+          ${a.presence_photo_path ? `<button class="btn btn-ghost btn-sm" data-photo="${esc(a.presence_photo_path)}">Lihat foto</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('button[data-photo]').forEach(b => {
+    b.onclick = async () => {
+      const { data: su, error } = await sb.storage.from('foto-hadir').createSignedUrl(b.dataset.photo, 300);
+      if (error) return toast('Gagal membuka foto: ' + error.message, 'err');
+      window.open(su.signedUrl, '_blank');
+    };
+  });
+}
+$('#btnReloadExam').onclick = loadAttempts;
+
 async function loadEvent() {
   const { data } = await sb.from('event_config').select('*').eq('id', 1).single();
   if (!data) return;
@@ -241,7 +295,7 @@ async function loadEvent() {
     return;
   }
   $('#panel').classList.remove('hide');
-  await Promise.all([loadEvent(), loadPacks(), loadPayments()]);
+  await Promise.all([loadEvent(), loadPacks(), loadPayments(), loadAttempts()]);
 })();
 </script>
 </body>

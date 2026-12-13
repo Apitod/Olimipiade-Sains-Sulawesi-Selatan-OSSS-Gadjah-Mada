@@ -64,6 +64,10 @@
     {
       "source": "/sertifikat.html",
       "destination": "/web/sertifikat.html"
+    },
+    {
+      "source": "/privasi.html",
+      "destination": "/web/privasi.html"
     }
   ],
   "headers": [

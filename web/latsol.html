@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latihan Soal · OSSS 2027</title>
+<meta name="description" content="Latihan soal OSSS 2027 gratis untuk SD/MI kelas 1-3. 40 soal, 4 milestone, XP, level, streak, dan badge.">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -33,7 +34,7 @@
   </div>
 
   <div id="guest" class="card mt24 hide">
-    <h3 style="color:var(--navy);font-size:16px">Masuk dulu untuk mulai latihan</h3>
+    <h2 style="color:var(--navy);font-size:16px">Masuk dulu untuk mulai latihan</h2>
     <p class="small muted mt8">Progres, XP, dan bintang tersimpan di akun orang tua, jadi bisa dilanjutkan kapan saja.</p>
     <div class="flex mt16" style="gap:8px;flex-wrap:wrap">
       <a class="btn btn-primary btn-sm" href="auth.html">Masuk</a>
@@ -46,7 +47,7 @@
   <div id="miles" class="miles mt16"></div>
 
   <div class="card mt24">
-    <h3 style="font-size:14px;color:var(--navy)">Cara kerja</h3>
+    <h2 style="font-size:14px;color:var(--navy)">Cara kerja</h2>
     <ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.9">
       <li>Setiap milestone berisi 10 soal yang diacak khusus untuk anakmu.</li>
       <li>Milestone berikutnya terbuka setelah milestone sebelumnya selesai.</li>
@@ -141,7 +142,7 @@ async function load() {
   if (!child) {
     $('#subtitle').textContent = 'Tambahkan profil anak di dashboard dulu.';
     $('#guest').classList.remove('hide');
-    $('#guest').innerHTML = `<h3 style="color:var(--navy);font-size:16px">Belum ada profil anak</h3>
+    $('#guest').innerHTML = `<h2 style="color:var(--navy);font-size:16px">Belum ada profil anak</h2>
       <p class="small muted mt8">Tambahkan nama dan kelas anak di dashboard, lalu kembali ke sini.</p>
       <a class="btn btn-primary btn-sm mt12" href="dashboard.html">Buka dashboard</a>`;
     return;

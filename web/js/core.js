@@ -103,9 +103,26 @@
     return true;
   }
 
+  // MP3 neural pre-generate (assets/audio/<question_id>.mp3), fallback ke TTS device.
+  let _audio = null;
+  function playQuestion(id, text) {
+    if (id) {
+      try {
+        const a = _audio || (_audio = new Audio());
+        a.pause();
+        a.onerror = () => speak(text);
+        a.src = 'assets/audio/' + id + '.mp3';
+        const p = a.play();
+        if (p && p.catch) p.catch(() => speak(text));
+        return true;
+      } catch (e) { /* fallback TTS */ }
+    }
+    return speak(text);
+  }
+
   window.App = {
     sb, $, $$, esc, toast, getUser, getProfile, requireAuth, signOut, initials,
     levelTitle, getChildren, activeChildId, setActiveChildId, pickChild,
-    publishedPack, stars, fmtDate, speak, CATS: OSSS.categories
+    publishedPack, stars, fmtDate, speak, playQuestion, CATS: OSSS.categories
   };
 })();

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Papan Skor · OSSS 2027</title>
+<meta name="description" content="Papan skor latihan soal OSSS 2027. Peringkat nasional dan sekolah berdasarkan jawaban benar dan milestone selesai.">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -108,7 +109,7 @@ async function load() {
     return;
   }
 
-  board.innerHTML = `<table class="lb">
+  board.innerHTML = `<div class="lb-wrap"><table class="lb">
     <thead><tr>
       <th style="width:52px">#</th><th>Peserta</th>
       <th class="hide-sm">Sekolah</th><th>Kelas</th>
@@ -123,7 +124,7 @@ async function load() {
         <td style="text-align:right;font-family:'Baloo 2';font-weight:800;color:var(--navy)">${r.points}</td>
       </tr>`).join('')}
     </tbody>
-  </table>
+  </table></div>
   <p class="footnote mt12">Poin = 10 × jawaban benar + 50 × milestone selesai (nilai terbaik per milestone).</p>`;
 }
 
