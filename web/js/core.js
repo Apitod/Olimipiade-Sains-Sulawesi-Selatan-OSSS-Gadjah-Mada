@@ -87,6 +87,31 @@
 
   const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 
+  const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+  // ponytail: config di-cache sekali per halaman (harga seldom berubah).
+  // Kalau panitia ubah harga saat halaman terbuka, angka lama masih tampil —
+  // tagihan server tetap pakai event_config terbaru.
+  let _cfg = null;
+  async function eventConfig() {
+    if (!_cfg) {
+      _cfg = sb.from('event_config')
+        .select('price,is_open,is_published,announcement,qris_image_path,cash_contact')
+        .eq('id', 1).maybeSingle()
+        .then(r => r.data || null);
+    }
+    return _cfg;
+  }
+
+  // Isi semua elemen [data-price] dengan nominal resmi dari event_config.
+  async function applyPrice(root) {
+    const cfg = await eventConfig();
+    const els = $$('[data-price]', root);
+    if (!cfg || !cfg.price) { els.forEach(e => { e.textContent = 'Rp—'; }); return cfg; }
+    els.forEach(e => { e.textContent = rupiah(cfg.price); });
+    return cfg;
+  }
+
   function fmtDate(iso) {
     if (!iso) return '—';
     return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -123,6 +148,7 @@
   window.App = {
     sb, $, $$, esc, toast, getUser, getProfile, requireAuth, signOut, initials,
     levelTitle, getChildren, activeChildId, setActiveChildId, pickChild,
-    publishedPack, stars, fmtDate, speak, playQuestion, CATS: OSSS.categories
+    publishedPack, stars, fmtDate, speak, playQuestion,
+    rupiah, eventConfig, applyPrice, CATS: OSSS.categories
   };
 })();

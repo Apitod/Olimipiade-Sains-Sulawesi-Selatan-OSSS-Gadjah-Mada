@@ -41,7 +41,7 @@
         <a class="btn btn-ghost" href="latsol.html">Latihan Soal</a>
       </div>
       <p class="footnote mt12" style="font-size:13px;color:var(--navy);font-weight:800">
-        Rp30.000 per anak · sudah termasuk latihan soal, ujian resmi, dan sertifikat digital
+        <span data-price>Rp—</span> per anak · sudah termasuk latihan soal, ujian resmi, dan sertifikat digital
       </p>
       <div class="flex mt16" style="gap:18px;flex-wrap:wrap">
         <div class="flex" style="gap:6px"><span class="chip">3 kelas</span><span class="footnote">Kelas 1–3</span></div>
@@ -131,7 +131,7 @@
       <div class="grid-2" style="gap:20px;align-items:center">
         <div>
           <span class="eyebrow">Biaya pendaftaran</span>
-          <h2 style="font-size:clamp(26px,3.4vw,36px);margin:12px 0 6px">Rp30.000 <span style="font-size:15px;opacity:.7">/ peserta</span></h2>
+          <h2 style="font-size:clamp(26px,3.4vw,36px);margin:12px 0 6px"><span data-price>Rp—</span> <span style="font-size:15px;opacity:.7">/ peserta</span></h2>
           <p style="color:#C7DCEB">Satu harga untuk semua kelas. Semua peserta mendapat sertifikat digital,
              finalis mendapat sertifikat khusus.</p>
         </div>
@@ -181,6 +181,7 @@
 <script src="js/core.js"></script>
 <script>
 (async () => {
+  await App.applyPrice();
   const u = await App.getUser();
   if (!u) return;
   const plain = document.querySelector('.nav-links a[href="auth.html"]:not(.btn)');

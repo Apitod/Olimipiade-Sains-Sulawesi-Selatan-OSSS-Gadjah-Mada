@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pendaftaran Lomba · OSSS 2027</title>
-<meta name="description" content="Pendaftaran peserta OSSS 2027 per anak. Biaya Rp30.000 per anak, termasuk latihan soal 40 soal, ujian resmi, dan sertifikat digital.">
+<meta name="description" content="Pendaftaran peserta OSSS 2027 per anak. Biaya per anak, termasuk latihan soal 40 soal, ujian resmi, dan sertifikat digital.">
 <link rel="icon" href="assets/maskot/maskot-kepala-256.webp">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -40,11 +40,22 @@
     <a class="btn btn-ghost btn-sm mt12" href="dashboard.html">Kembali ke dashboard</a>
   </div>
 
+  <!-- PEMILIH ANAK (selalu tampil jika sudah ada anak) -->
+  <section id="childSection" class="hide">
+    <div class="card mt24">
+      <div class="between" style="flex-wrap:wrap;gap:8px">
+        <div class="small" style="font-weight:800;color:var(--blue-dark)">PILIH ANAK</div>
+        <button class="btn btn-ghost btn-sm" type="button" id="btnAddChild">+ Tambah anak lain</button>
+      </div>
+      <div id="childList" class="mt12" style="display:grid;gap:8px"></div>
+    </div>
+  </section>
+
   <!-- STEP 0: buat profil anak (akun baru) -->
   <section id="step0" class="hide">
     <div class="card mt24">
       <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 1 · PROFIL ANAK</div>
-      <p class="small muted mt8">Isi data anak yang akan ikut lomba. Biaya <b>Rp30.000</b> per anak, sekali bayar.</p>
+      <p class="small muted mt8">Isi data anak yang akan ikut lomba. Biaya <b data-price>Rp—</b> per anak, sekali bayar.</p>
       <ul class="small mt8" style="margin:8px 0 0;padding-left:18px;color:var(--body);line-height:1.7">
         <li>Latihan soal 40 soal / 4 milestone (diacak per anak)</li>
         <li>XP, level, streak, badge + papan skor</li>
@@ -76,13 +87,8 @@
     </div>
   </section>
 
-  <!-- STEP 1: anak + sesi -->
+  <!-- STEP 1: pilih sesi -->
   <section id="step1" class="hide">
-    <div class="card mt24">
-      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 1 · PESERTA</div>
-      <div id="childList" class="mt12" style="display:grid;gap:8px"></div>
-    </div>
-
     <div class="card mt12">
       <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 2 · SESI UJIAN</div>
       <p class="small muted mt8">Kuota tiap sesi terbatas. Pilih jam yang paling sesuai.</p>
@@ -164,11 +170,16 @@
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script>
-const { sb, $, esc, toast, CATS } = App;
+const { sb, $, esc, toast, CATS, rupiah } = App;
 let user, profile, children = [], child = null, sessions = [], pickedSession = null;
-let method = 'qris', reg = null, price = OSSS.price;
+let method = 'qris', reg = null, regs = {};
 
-const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const STATUS_LABEL = {
+  pending_payment: 'Belum bayar',
+  waiting_verification: 'Menunggu verifikasi',
+  verified: 'Terverifikasi',
+  rejected: 'Ditolak'
+};
 
 function fail(title, text) {
   $('#loading').classList.add('hide');
@@ -183,6 +194,24 @@ async function loadExisting(c) {
   return data || null;
 }
 
+// Ambil status pendaftaran + alasan penolakan untuk semua anak (1 query).
+async function loadRegs() {
+  const ids = children.map(c => c.id);
+  if (!ids.length) return;
+  const { data: rs } = await sb.from('registrations')
+    .select('id,child_id,status,amount,unique_amount,session_id,participant_code')
+    .in('child_id', ids);
+  regs = {};
+  (rs || []).forEach(r => { regs[r.child_id] = r; });
+  const { data: ps } = await sb.from('payments')
+    .select('id,registration_id,status,reject_reason')
+    .in('registration_id', (rs || []).map(r => r.id).length ? (rs || []).map(r => r.id) : ['00000000-0000-0000-0000-000000000000']);
+  (ps || []).forEach(p => {
+    const r = (rs || []).find(x => x.id === p.registration_id);
+    if (r) { r.reject_reason = p.reject_reason; r.payment_status = p.status; }
+  });
+}
+
 async function loadSessions(cat) {
   const { data } = await sb.from('exam_sessions').select('*').eq('category', cat).order('id');
   sessions = data || [];
@@ -190,27 +219,34 @@ async function loadSessions(cat) {
 
 async function renderChildren() {
   const box = $('#childList');
-  box.innerHTML = children.map(c => `
+  box.innerHTML = children.map(c => {
+    const r = regs[c.id];
+    const st = r ? (STATUS_LABEL[r.status] || r.status) : 'Belum terdaftar';
+    const note = r && r.reject_reason ? ' · ' + r.reject_reason : '';
+    return `
     <button class="opt ${child && child.id === c.id ? 'sel' : ''}" data-id="${c.id}">
       <span class="k">${esc(c.full_name.charAt(0))}</span>
-      <span>${esc(c.full_name)}<br><span class="small muted">${esc(c.school_name)} · ${CATS[c.category].label}</span></span>
-    </button>`).join('');
+      <span>${esc(c.full_name)}<br><span class="small muted">${esc(c.school_name)} · ${CATS[c.category].label}</span>
+      <br><span class="small" style="color:var(--blue-dark);font-weight:700">${esc(st)}${esc(note)}</span></span>
+    </button>`;
+  }).join('');
   box.querySelectorAll('button[data-id]').forEach(b => {
     b.onclick = async () => {
       child = children.find(x => x.id === b.dataset.id);
       App.setActiveChildId(child.id);
       await pickChild();
-      renderChildren();
+      await renderChildren();
     };
   });
 }
 
 async function pickChild() {
-  reg = await loadExisting(child);
+  reg = regs[child.id] || await loadExisting(child);
   pickedSession = null;
   await loadSessions(child.category);
   renderSessions();
   if (reg) {
+    const label = sessionLabel(reg.session_id);
     // sudah ada pendaftaran → langsung ke pembayaran bila belum verified
     if (reg.status === 'verified') {
       $('#loading').classList.add('hide');
@@ -219,7 +255,7 @@ async function pickChild() {
       $('#okTitle').textContent = 'Anak ini sudah terdaftar';
       $('#okText').textContent = 'Kode peserta: ' + (reg.participant_code || '—');
       $('#okAmount').textContent = rupiah(reg.unique_amount);
-      $('#okMethod').textContent = 'Pembayaran sudah diverifikasi panitia.';
+      $('#okMethod').textContent = 'Pembayaran sudah diverifikasi panitia' + (label ? ' · Sesi ' + label : '');
       return;
     }
     if (reg.status === 'waiting_verification') {
@@ -229,11 +265,13 @@ async function pickChild() {
       $('#okTitle').textContent = 'Menunggu verifikasi panitia';
       $('#okText').textContent = 'Bukti pembayaran sudah diterima. Kode peserta akan terbit setelah diperiksa.';
       $('#okAmount').textContent = rupiah(reg.unique_amount);
-      $('#okMethod').textContent = 'Sesi: ' + (reg.session_id || '—');
+      $('#okMethod').textContent = (label ? 'Sesi ' + label + ' · ' : '') + 'status: menunggu verifikasi';
       return;
     }
     // pending_payment atau rejected → lanjut ke step 2 dengan nominal yang sudah ada
     $('#amountText').textContent = rupiah(reg.unique_amount);
+    $('#uniqNote').textContent = reg.status === 'rejected' && reg.reject_reason
+      ? 'ditolak: ' + reg.reject_reason : 'nominal unik';
     $('#loading').classList.add('hide');
     $('#step1').classList.add('hide');
     $('#step2').classList.remove('hide');
@@ -243,6 +281,13 @@ async function pickChild() {
   $('#step3').classList.add('hide');
   $('#step2').classList.add('hide');
   $('#step1').classList.remove('hide');
+}
+
+function sessionLabel(id) {
+  if (!id) return '';
+  const s = sessions.find(x => x.id === id);
+  if (!s) return id;
+  return (s.label ? s.label + ' ' : '') + s.time_label;
 }
 
 function renderSessions() {
@@ -276,7 +321,9 @@ $('#btnToPay').onclick = async () => {
     return toast('Gagal: ' + error.message, 'err');
   }
   reg = { id: data.id, unique_amount: data.unique_amount, status: data.status, session_id: pickedSession };
+  regs[child.id] = reg;
   $('#amountText').textContent = rupiah(reg.unique_amount);
+  $('#uniqNote').textContent = 'nominal unik';
   $('#step1').classList.add('hide');
   $('#step2').classList.remove('hide');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -352,22 +399,29 @@ $('#childForm').addEventListener('submit', async (e) => {
   $('#chSave').disabled = false; $('#chSave').textContent = 'Simpan & lanjut';
   if (error) return toast('Gagal: ' + error.message, 'err');
 
-  children = [data];
+  if (!children.some(c => c.id === data.id)) children.push(data);
   child = data;
   App.setActiveChildId(data.id);
   $('#step0').classList.add('hide');
+  $('#childSection').classList.remove('hide');
   await renderChildren();
   await pickChild();
 });
+
+$('#btnAddChild').onclick = () => {
+  $('#step0').classList.remove('hide');
+  $('#childSection').classList.add('hide');
+  $('#chName').focus();
+};
 
 (async () => {
   user = await App.requireAuth();
   if (!user) return;
   profile = await App.getProfile();
 
-  const { data: cfg } = await sb.from('event_config').select('price,is_open').eq('id', 1).single();
+  const cfg = await App.eventConfig();
+  await App.applyPrice();
   if (cfg) {
-    price = cfg.price;
     $('#priceNote').textContent = rupiah(cfg.price) + ' per peserta · ' + (cfg.is_open ? 'pendaftaran dibuka' : 'pendaftaran ditutup');
     if (!cfg.is_open) { $('#loading').classList.add('hide'); $('#step1').classList.add('hide'); return fail('Pendaftaran ditutup', 'Pantau dashboard untuk jadwal gelombang berikutnya.'); }
   }
@@ -378,9 +432,11 @@ $('#childForm').addEventListener('submit', async (e) => {
     $('#step0').classList.remove('hide');
     return;
   }
+  await loadRegs();
   const wanted = new URLSearchParams(location.search).get('child');
   child = (wanted && children.find(c => c.id === wanted)) || App.pickChild(children);
   if (child) App.setActiveChildId(child.id);
+  $('#childSection').classList.remove('hide');
   await renderChildren();
   await pickChild();
 })();

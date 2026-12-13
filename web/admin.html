@@ -76,6 +76,14 @@
 
     <section class="mt24">
       <div class="between">
+        <h2 style="font-size:16px;color:var(--navy)">Riwayat verifikasi pembayaran</h2>
+        <button class="btn btn-ghost btn-sm" id="btnReloadAudit">Muat ulang</button>
+      </div>
+      <div id="auditLog" class="mt12" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section class="mt24">
+      <div class="between">
         <h2 style="font-size:16px;color:var(--navy)">Data ujian &amp; foto kehadiran</h2>
         <button class="btn btn-ghost btn-sm" id="btnReloadExam">Muat ulang</button>
       </div>
@@ -218,6 +226,42 @@ async function loadPayments() {
 
 $('#btnReloadPay').onclick = loadPayments;
 
+async function loadAuditLog() {
+  const box = $('#auditLog');
+  box.innerHTML = `<div class="card"><div class="skeleton" style="width:50%"></div></div>`;
+  const { data, error } = await sb.from('payment_audit_log')
+    .select('id,created_at,action,method,amount,note,reason,actor_role,child_id,children(full_name)')
+    .order('created_at', { ascending: false }).limit(50);
+  if (error) { box.innerHTML = `<div class="card"><p class="small muted">${esc(error.message)}</p></div>`; return; }
+  if (!data.length) {
+    box.innerHTML = `<div class="card"><p class="small muted">Belum ada riwayat verifikasi.</p></div>`;
+    return;
+  }
+  const actMap = {
+    submitted: 'Peserta mengirim bukti',
+    approved: 'Panitia menyetujui',
+    rejected: 'Panitia menolak'
+  };
+  box.innerHTML = data.map(a => {
+    const ch = a.children || {};
+    const tone = a.action === 'reject' || a.action === 'rejected' ? 'var(--gold-soft)' : 'var(--blue-pale)';
+    return `<div class="card" style="padding:14px;background:${tone}">
+      <div class="between" style="flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-weight:800;color:var(--navy)">${esc(actMap[a.action] || a.action)}${ch.full_name ? ' — ' + esc(ch.full_name) : ''}</div>
+          <div class="small muted mt8">${a.method === 'cash' ? 'Tunai' : (a.method === 'qris' ? 'QRIS / Transfer' : '—')}
+            · ${a.amount ? 'Rp' + Number(a.amount).toLocaleString('id-ID') : '—'}
+            · ${App.fmtDate(a.created_at)}</div>
+          ${a.reason ? `<div class="footnote mt8">Alasan: ${esc(a.reason)}</div>` : ''}
+          ${a.note ? `<div class="footnote">Catatan: ${esc(a.note)}</div>` : ''}
+        </div>
+        <span class="chip">${esc(a.actor_role || 'sistem')}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('#btnReloadAudit').onclick = loadAuditLog;
+
 async function loadAttempts() {
   const box = $('#attempts');
   box.innerHTML = `<div class="card"><div class="skeleton" style="width:50%"></div></div>`;
@@ -267,7 +311,7 @@ async function loadEvent() {
   if (!data) return;
   $('#evStatus').textContent = 'Pendaftaran ' + (data.is_open ? 'dibuka' : 'ditutup') +
     ' · hasil ' + (data.is_published ? 'sudah diumumkan' : 'belum diumumkan') +
-    ' · biaya Rp' + Number(data.price).toLocaleString('id-ID');
+    ' · biaya ' + App.rupiah(data.price);
   $('#toggleOpen').onclick = async () => {
     const { error } = await sb.from('event_config').update({ is_open: !data.is_open, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) return toast('Gagal: ' + error.message, 'err');
@@ -295,7 +339,7 @@ async function loadEvent() {
     return;
   }
   $('#panel').classList.remove('hide');
-  await Promise.all([loadEvent(), loadPacks(), loadPayments(), loadAttempts()]);
+  await Promise.all([loadEvent(), loadPacks(), loadPayments(), loadAuditLog(), loadAttempts()]);
 })();
 </script>
 </body>

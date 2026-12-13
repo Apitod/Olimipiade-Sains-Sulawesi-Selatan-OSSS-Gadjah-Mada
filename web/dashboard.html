@@ -125,8 +125,9 @@
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script>
-const { sb, $, esc, toast, stars, CATS } = App;
+const { sb, $, esc, toast, stars, CATS, rupiah } = App;
 let profile = null, children = [], child = null, pack = null;
+let sessionLabels = {};
 
 $('#btnOut').onclick = (e) => { e.preventDefault(); App.signOut(); };
 
@@ -223,19 +224,32 @@ async function loadRegistration() {
 
   if (!data) {
     $('#regTitle').textContent = 'Pendaftaran belum selesai';
-    $('#regText').textContent = 'Biaya Rp30.000 per anak. Kode peserta terbit setelah panitia verifikasi.';
+    $('#regText').textContent = 'Biaya ' + rupiah(await price()) + ' per anak. Kode peserta terbit setelah panitia verifikasi.';
     act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html">Daftarkan sekarang</a>';
     return;
   }
+  // Pembayaran terakhir menentukan status. Penolakancommittee ditahan di
+  // payments.status='rejected' + reject_reason (registration dikembalikan
+  // ke pending_payment), jadi status payment harus ikut dibaca.
+  const pay = await lastPayment(data.id);
+  const rejected = pay && pay.status === 'rejected';
+
   const map = {
     pending_payment: ['Menunggu pembayaran', 'Lanjutkan pembayaran dan unggah bukti.'],
     waiting_verification: ['Menunggu verifikasi', 'Bukti sudah diterima. Panitia sedang memeriksa.'],
-    verified: ['Terdaftar', 'Simpan kode peserta ini untuk masuk ujian.'],
-    rejected: ['Bukti ditolak', 'Periksa catatan panitia, lalu unggah bukti baru.']
+    verified: ['Terdaftar', 'Simpan kode peserta ini untuk masuk ujian.']
   };
-  const [t, s] = map[data.status] || ['Status tidak dikenal', ''];
+  let [t, s] = map[data.status] || ['Status tidak dikenal', ''];
+  if (rejected) { t = 'Bukti ditolak'; s = 'Periksa catatan panitia, lalu unggah bukti baru.'; }
   $('#regTitle').textContent = t;
-  $('#regText').textContent = s;
+
+  let text = s;
+  if (data.session_id) {
+    const lbl = sessionLabels[data.session_id];
+    if (lbl) text += ' Sesi ujian: ' + lbl + '.';
+  }
+  if (rejected && pay.reject_reason) text += ' Catatan panitia: "' + pay.reject_reason + '".';
+  $('#regText').textContent = text;
 
   if (data.status === 'verified' && data.participant_code) {
     act.innerHTML = `<div style="background:var(--gold-soft);border:2px solid #FFE49A;border-radius:14px;padding:12px;text-align:center">
@@ -246,9 +260,22 @@ async function loadRegistration() {
         <a class="btn btn-primary btn-sm" href="exam.html?code=${encodeURIComponent(data.participant_code)}">Masuk ujian</a>
         <a class="btn btn-ghost btn-sm" href="sertifikat.html?code=${encodeURIComponent(data.participant_code)}">Sertifikat</a>
       </div>`;
-  } else if (data.status === 'pending_payment' || data.status === 'rejected') {
-    act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html">Lanjutkan pembayaran</a>';
+  } else if (data.status === 'pending_payment' || data.status === 'rejected' || rejected) {
+    act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html?child=' + encodeURIComponent(child.id) + '">Lanjutkan pembayaran</a>';
   }
+}
+
+async function price() {
+  const cfg = await App.eventConfig();
+  return cfg && cfg.price ? cfg.price : 0;
+}
+
+async function lastPayment(regId) {
+  const { data } = await sb.from('payments')
+    .select('id,status,reject_reason,method,amount,submitted_at')
+    .eq('registration_id', regId)
+    .order('submitted_at', { ascending: false }).limit(1);
+  return (data && data[0]) || null;
 }
 
 (async () => {
@@ -259,27 +286,44 @@ async function loadRegistration() {
   $('#greet').textContent = 'Halo, ' + name + ' 👋';
   $('#greetSub').textContent = 'Semoga harimu menyenangkan! Ayo lanjutkan latihan.';
 
+  const { data: ss } = await sb.from('exam_sessions').select('id,label,time_label');
+  sessionLabels = {};
+  (ss || []).forEach(s => { sessionLabels[s.id] = (s.label ? s.label + ' ' : '') + s.time_label; });
+
   children = await App.getChildren(profile.id);
   if (!children.length) { location.replace('daftar.html'); return; }
   child = App.pickChild(children);
   if (child) App.setActiveChildId(child.id);
   renderChildren();
   await Promise.all([loadProgress(), loadLatsol(), loadRegistration()]);
+
+  // F-03: status pembayaran berubah setelah panitia verifikasi → polling ringan.
+  setInterval(() => {
+    if (document.hidden) return;
+    loadRegistration();
+  }, 15000);
+  window.addEventListener('focus', () => loadRegistration());
 })();
 
 async function hasUnpaidChild() {
-  if (!children.length) return false;
+  if (!children.length) return null;
   const ids = children.map(c => c.id);
   const { data } = await sb.from('registrations')
-    .select('child_id').in('child_id', ids).eq('status', 'verified');
-  const paid = new Set((data || []).map(r => r.child_id));
-  return children.some(c => !paid.has(c.id));
+    .select('child_id,status').in('child_id', ids);
+  const verified = new Set((data || []).filter(r => r.status === 'verified').map(r => r.child_id));
+  return children.find(c => !verified.has(c.id)) || null;
 }
 
 $('#btnAddChild').onclick = async () => {
-  if (await hasUnpaidChild()) {
-    toast('Selesaikan pembayaran anak sebelumnya dulu.', 'err');
-    location.href = 'daftar.html';
+  const unpaid = await hasUnpaidChild();
+  if (unpaid) {
+    // Jangan lempar user ke halaman lain tanpa konteks — beri arah yang jelas.
+    toast('Selesaikan pembayaran untuk ' + unpaid.full_name + ' dulu.', 'err');
+    const act = $('#regAction');
+    act.innerHTML = '<a class="btn btn-primary btn-sm" href="daftar.html?child=' + encodeURIComponent(unpaid.id) + '">Bayar ' + esc(unpaid.full_name) + '</a>';
+    $('#regTitle').textContent = 'Pembayaran ' + unpaid.full_name + ' belum selesai';
+    $('#regText').textContent = 'Tambah anak baru setelah pembayaran ' + unpaid.full_name + ' selesai.';
+    $('#regAction').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
   const f = $('#childForm');
@@ -312,7 +356,7 @@ $('#formChild').addEventListener('submit', async (e) => {
   child = data; App.setActiveChildId(data.id);
   $('#formChild').reset();
   $('#childForm').classList.add('hide');
-  toast('Profil dibuat. Lanjut pembayaran Rp30.000.');
+  toast('Profil dibuat. Lanjut pembayaran.');
   location.href = 'daftar.html?child=' + encodeURIComponent(data.id);
 });
 </script>
