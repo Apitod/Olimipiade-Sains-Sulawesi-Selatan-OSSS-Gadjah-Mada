@@ -430,6 +430,7 @@ $('#btnAddChild').onclick = () => {
   user = await App.requireAuth();
   if (!user) return;
   profile = await App.getProfile();
+  App.applyRoleNav();
 
   const cfg = await App.eventConfig();
   await App.applyPrice();

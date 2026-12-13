@@ -282,6 +282,7 @@ async function lastPayment(regId) {
   const user = await App.requireAuth();
   if (!user) return;
   profile = await App.getProfile();
+  App.applyRoleNav();
   const name = (profile.full_name || user.email || '').split(' ')[0];
   $('#greet').textContent = 'Halo, ' + name + ' 👋';
   $('#greetSub').textContent = 'Semoga harimu menyenangkan! Ayo lanjutkan latihan.';
@@ -291,7 +292,11 @@ async function lastPayment(regId) {
   (ss || []).forEach(s => { sessionLabels[s.id] = (s.label ? s.label + ' ' : '') + s.time_label; });
 
   children = await App.getChildren(profile.id);
-  if (!children.length) { location.replace('daftar.html'); return; }
+  // Panitia tidak mendaftarkan anak; jangan dipaksa ke halaman pendaftaran.
+  if (!children.length) {
+    if (profile.role === 'admin') { location.replace('admin.html'); return; }
+    location.replace('daftar.html'); return;
+  }
   child = App.pickChild(children);
   if (child) App.setActiveChildId(child.id);
   renderChildren();

@@ -52,6 +52,19 @@
     return ((parts[0] || '?')[0] + (parts[1] || '')[0] || '').toUpperCase();
   }
 
+  // Panitia yang login butuh jalan pintas ke panelnya dari nav mana pun.
+  async function applyRoleNav() {
+    const prof = await getProfile();
+    if (!prof || prof.role !== 'admin') return;
+    const links = document.querySelector('.nav-links');
+    if (!links || links.querySelector('a[href="admin.html"]')) return;
+    const a = document.createElement('a');
+    a.href = 'admin.html';
+    a.textContent = 'Panel panitia';
+    a.style.fontWeight = '800';
+    links.insertBefore(a, links.firstChild);
+  }
+
   function levelTitle(level) {
     if (level >= 12) return 'Ilmuwan Cilik';
     if (level >= 9) return 'Peneliti Muda';
@@ -154,6 +167,7 @@
 
   window.App = {
     sb, $, $$, esc, toast, getUser, getProfile, requireAuth, signOut, initials,
+    applyRoleNav,
     levelTitle, getChildren, activeChildId, setActiveChildId, pickChild,
     publishedPack, stars, fmtDate, speak, playQuestion,
     rupiah, eventConfig, applyPrice, assetUrl, CATS: OSSS.categories
