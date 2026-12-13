@@ -96,11 +96,18 @@
   async function eventConfig() {
     if (!_cfg) {
       _cfg = sb.from('event_config')
-        .select('price,is_open,is_published,announcement,qris_image_path,cash_contact')
+        .select('price,is_open,is_published,announcement,qris_image_path,cash_contact,exam_date')
         .eq('id', 1).maybeSingle()
         .then(r => r.data || null);
     }
     return _cfg;
+  }
+
+  // URL aset publik (bucket `publik`). Path absolut http(s) dipakai apa adanya.
+  function assetUrl(path) {
+    if (!path) return '';
+    if (/^https?:\/\//i.test(path)) return path;
+    return OSSS.supabaseUrl + '/storage/v1/object/public/publik/' + String(path).replace(/^\//, '');
   }
 
   // Isi semua elemen [data-price] dengan nominal resmi dari event_config.
@@ -149,6 +156,6 @@
     sb, $, $$, esc, toast, getUser, getProfile, requireAuth, signOut, initials,
     levelTitle, getChildren, activeChildId, setActiveChildId, pickChild,
     publishedPack, stars, fmtDate, speak, playQuestion,
-    rupiah, eventConfig, applyPrice, CATS: OSSS.categories
+    rupiah, eventConfig, applyPrice, assetUrl, CATS: OSSS.categories
   };
 })();

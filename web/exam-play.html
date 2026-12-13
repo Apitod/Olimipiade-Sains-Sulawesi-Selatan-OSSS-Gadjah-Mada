@@ -382,6 +382,8 @@ $('#btnBegin').onclick = async () => {
         return;
       }
       if (m.includes('WAKTU_HABIS')) return fail('Waktu habis', 'Sesi ujian sudah berakhir.');
+      if (m.includes('SESI_BELUM_WAKTU')) return fail('Sesi belum dimulai', 'Ujian hanya bisa dimulai pada jam sesi yang terdaftar. Coba lagi sesuai jadwal sesi.');
+      if (m.includes('SESI_SUDAH_LEWAT')) return fail('Sesi sudah lewat', 'Jam sesi ujian ini sudah berakhir. Hubungi panitia OSSS untuk informasi lebih lanjut.');
       return fail('Tidak bisa memulai', m);
     }
     attemptId = data.attempt_id;
@@ -436,12 +438,16 @@ document.addEventListener('visibilitychange', () => {
       return;
     }
     if (m.includes('WAKTU_HABIS')) return fail('Waktu habis', 'Sesi ujian sudah berakhir.');
+    if (m.includes('SESI_BELUM_WAKTU')) return fail('Sesi belum dimulai', 'Ujian hanya bisa dimulai pada jam sesi yang terdaftar. Coba lagi sesuai jadwal sesi.');
+    if (m.includes('SESI_SUDAH_LEWAT')) return fail('Sesi sudah lewat', 'Jam sesi ujian ini sudah berakhir. Hubungi panitia OSSS untuk informasi lebih lanjut.');
     return fail('Tidak bisa memulai', m);
   }
 
   const catLabel = OSSS.categories[chk.category] ? OSSS.categories[chk.category].label : chk.category;
   $('#pfWho').textContent = chk.child_name + ' · ' + catLabel;
-  $('#pfTime').textContent = chk.minutes + ' menit';
+  // F-07: tampilkan jam sesi (dari server), bukan cuma menit
+  const sess = (chk.session_label || '').trim();
+  $('#pfTime').textContent = sess ? sess + ' · ' + chk.minutes + ' menit' : chk.minutes + ' menit';
   $('#pfNote').textContent = chk.resumed
     ? 'Ujian ini sudah dimulai sebelumnya dan dilanjutkan. Waktu yang tersisa tetap berjalan di server.'
     : 'Timer baru mulai setelah tombol "Mulai ujian" ditekan.';

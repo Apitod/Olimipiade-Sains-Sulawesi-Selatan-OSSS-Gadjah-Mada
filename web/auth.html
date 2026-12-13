@@ -9,6 +9,22 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="mark">OSSS</span>
+      <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
+    </a>
+    <div class="nav-links">
+      <a class="hide-sm" href="latsol.html">Latihan Soal</a>
+      <a class="hide-sm" href="leaderboard.html">Papan Skor</a>
+      <a href="index.html">Beranda</a>
+      <a href="#" id="navAuth" class="btn btn-primary btn-sm">Masuk</a>
+    </div>
+  </div>
+</nav>
+
 <div class="auth-wrap">
   <div class="auth-card">
     <div class="center" style="margin-bottom:16px">
@@ -20,7 +36,7 @@
     <div class="card">
       <div class="tabs">
         <button id="tabLogin" class="on" type="button">Masuk</button>
-        <button id="tabReg" type="button">Daftar</button>
+        <button id="tabReg" type="button">Buat akun</button>
       </div>
 
       <form id="formLogin" novalidate>
@@ -69,7 +85,7 @@
       </form>
 
       <div class="center mt16">
-        <a class="small" href="index.html" style="color:var(--blue-dark);font-weight:800">← Kembali ke halaman utama</a>
+        <p class="small muted">Buat akun orang tua dulu, lalu isi data anak dan bayar per anak.</p>
       </div>
     </div>
     <p class="footnote center mt16">Data disimpan aman. Kode peserta baru terbit setelah pembayaran diverifikasi panitia.</p>
@@ -92,11 +108,16 @@ function showTab(reg) {
   $('#authSub').textContent = reg
     ? 'Satu akun untuk orang tua. Setelah daftar, lanjut isi data anak dan bayar per anak.'
     : 'Masuk untuk melanjutkan latihan dan melihat progres anak.';
+  // Nav ikut berubah: state "daftar" → tawarkan masuk; state login → tawarkan buat akun.
+  $('#navAuth').textContent = reg ? 'Masuk' : 'Buat akun';
+  $('#navAuth').href = reg ? '#masuk' : '#daftar';
   if (reg) history.replaceState(null, '', '#daftar');
+  else if (location.hash === '#daftar') history.replaceState(null, '', '#masuk');
 }
 $('#tabLogin').onclick = () => showTab(false);
 $('#tabReg').onclick = () => showTab(true);
 if (location.hash === '#daftar') showTab(true);
+else showTab(false);
 
 $('#btnForgot').onclick = () => {
   toast('Reset sandi dibantu panitia. Hubungi WhatsApp panitia OSSS 2027.');

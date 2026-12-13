@@ -17,6 +17,8 @@
       <span>Olimpiade Sains<small>SULAWESI SELATAN 2027</small></span>
     </a>
     <div class="nav-links">
+      <a class="hide-sm" href="latsol.html">Latihan Soal</a>
+      <a class="hide-sm" href="leaderboard.html">Papan Skor</a>
       <a href="dashboard.html">Dashboard</a>
     </div>
   </div>
@@ -25,11 +27,16 @@
 <main class="wrap" style="max-width:680px;padding:24px 20px 70px">
   <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:10px">
     <div>
-      <span class="eyebrow">Pendaftaran lomba</span>
+      <span class="eyebrow">Pendaftaran peserta</span>
       <h1 style="font-size:clamp(22px,3.4vw,30px);color:var(--navy);margin-top:10px">Daftarkan anak</h1>
       <p class="small muted" id="priceNote">Memuat biaya…</p>
     </div>
     <img src="assets/maskot/maskot-lambaian.webp" class="maskot-float" width="405" height="485" alt="Gama" style="width:92px;height:auto">
+  </div>
+
+  <div class="card mt24 hide" id="announceBoxWrap" style="background:var(--blue-pale);border-color:#CDE9FB;padding:14px">
+    <div class="small" style="font-weight:800;color:var(--blue-dark)">PENGUMUMAN PANITIA</div>
+    <div class="small mt8" id="announceBox"></div>
   </div>
 
   <div id="loading" class="card mt24"><p class="small muted">Menyiapkan…</p></div>
@@ -90,7 +97,7 @@
   <!-- STEP 1: pilih sesi -->
   <section id="step1" class="hide">
     <div class="card mt12">
-      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 2 · SESI UJIAN</div>
+      <div class="small" style="font-weight:800;color:var(--blue-dark)">LANGKAH 2 · PESERTA &amp; SESI</div>
       <p class="small muted mt8">Kuota tiap sesi terbatas. Pilih jam yang paling sesuai.</p>
       <div id="sessionList" class="mt12" style="display:grid;gap:8px"></div>
     </div>
@@ -120,7 +127,8 @@
 
       <div id="paneQris">
         <div class="center mt8">
-          <img src="assets/qris-placeholder.svg" alt="Contoh QRIS" width="280" height="360" style="width:min(240px,70%);height:auto;margin:0 auto">
+          <img id="qrisImg" src="assets/qris-placeholder.svg" alt="Kode QRIS pembayaran" width="280" height="360" style="width:min(240px,70%);height:auto;margin:0 auto">
+          <div class="footnote mt8" id="qrisNote">Pindai QRIS ini lalu transfer sesuai nominal unik di atas.</div>
         </div>
         <div class="field mt12">
           <label for="proof">Unggah bukti pembayaran</label>
@@ -136,6 +144,10 @@
       <div id="paneCash" class="hide">
         <p class="small" style="color:var(--body)">Bayar tunai ke panitia OSSS, lalu tunjukkan halaman ini.
            Panitia akan memverifikasi dan kode peserta terbit otomatis.</p>
+        <div class="card mt12" id="cashCard" style="background:var(--blue-pale);border-color:#CDE9FB;padding:12px">
+          <div class="small" style="font-weight:800;color:var(--blue-dark)">KONTAK PANITIA</div>
+          <div class="small mt8" id="cashContact">Belum diisi panitia.</div>
+        </div>
         <div class="field mt12">
           <label for="noteCash">Catatan untuk panitia (opsional)</label>
           <input id="noteCash" type="text" placeholder="Contoh: dibayar di sekolah, 13 Desember">
@@ -423,6 +435,20 @@ $('#btnAddChild').onclick = () => {
   await App.applyPrice();
   if (cfg) {
     $('#priceNote').textContent = rupiah(cfg.price) + ' per peserta · ' + (cfg.is_open ? 'pendaftaran dibuka' : 'pendaftaran ditutup');
+    // F-14: QRIS dinamis + kontak cash + pengumuman dari event_config
+    if (cfg.qris_image_path) {
+      $('#qrisImg').src = App.assetUrl(cfg.qris_image_path);
+      $('#qrisImg').alt = 'Kode QRIS pembayaran OSSS';
+      $('#qrisNote').textContent = 'Pindai QRIS ini lalu transfer sesuai nominal unik di atas.';
+    } else {
+      $('#qrisImg').src = 'assets/qris-placeholder.svg';
+      $('#qrisNote').textContent = 'QRIS resmi akan dipasang panitia sebelum pendaftaran dibuka. Sementara ini transfer manual, nominal uniqueness tetap berlaku.';
+    }
+    $('#cashContact').textContent = cfg.cash_contact || 'Belum diisi panitia —hubungi panitia OSSS untuk lokasi pembayaran tunai.';
+    if (cfg.announcement) {
+      $('#announceBox').textContent = cfg.announcement;
+      $('#announceBoxWrap').classList.remove('hide');
+    }
     if (!cfg.is_open) { $('#loading').classList.add('hide'); $('#step1').classList.add('hide'); return fail('Pendaftaran ditutup', 'Pantau dashboard untuk jadwal gelombang berikutnya.'); }
   }
 

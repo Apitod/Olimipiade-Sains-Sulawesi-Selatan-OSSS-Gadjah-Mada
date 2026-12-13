@@ -58,7 +58,7 @@
 <script src="js/core.js"></script>
 <script>
 const { sb, $, esc, CATS } = App;
-let scope = 'national', cat = '', myChildId = null, school = '';
+let scope = 'national', cat = '', myChildId = null, school = '', guest = true;
 
 function tabs(sel, onPick) {
   const box = $(sel);
@@ -80,7 +80,10 @@ async function load() {
 
   if (scope === 'school' && !school) {
     note.classList.remove('hide');
-    $('#schoolNoteText').textContent = 'Masuk dan tambahkan profil anak untuk melihat peringkat sekolah.';
+    // F-09: jangan dead-end — tunjuk jalan keluar (masuk / isi profil anak).
+    $('#schoolNoteText').innerHTML = guest
+      ? 'Peringkat sekolah hanya untuk peserta yang sudah masuk. <a href="auth.html?next=leaderboard.html">Masuk</a> atau <a href="auth.html#daftar">buat akun</a> dulu.'
+      : 'Profil anakmu belum punya nama sekolah. <a href="dashboard.html">Tambah profil anak</a> untuk melihat peringkat sekolah.';
     board.innerHTML = `<div class="card"><p class="small muted">Belum ada data sekolah.</p></div>`;
     return;
   }
@@ -133,6 +136,7 @@ async function load() {
     document.querySelectorAll('.hide-sm').forEach(e => e.classList.add('hide'));
   }
   const user = await App.getUser();
+  guest = !user;
   if (user) {
     const kids = await App.getChildren(user.id);
     const c = App.pickChild(kids);

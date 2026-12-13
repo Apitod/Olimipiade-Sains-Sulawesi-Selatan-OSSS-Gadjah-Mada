@@ -59,6 +59,40 @@
     </section>
 
     <section class="mt24">
+      <div class="between" style="flex-wrap:wrap;gap:8px">
+        <h2 style="font-size:16px;color:var(--navy)">Info pembayaran &amp; pengumuman</h2>
+        <span class="chip" id="evSaved">—</span>
+      </div>
+      <div class="card mt12" style="padding:16px">
+        <div class="field">
+          <label for="evAnnounce">Pengumuman (tampil di halaman pendaftaran)</label>
+          <textarea id="evAnnounce" placeholder="Contoh: Gelombang 2 dibuka 1 Januari 2027."></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="evCash">Kontak pembayaran tunai</label>
+            <input id="evCash" type="text" placeholder="Nama/nomor panitia, lokasi, jam">
+          </div>
+          <div class="field">
+            <label for="evDate">Tanggal ujian</label>
+            <input id="evDate" type="date">
+            <span class="hint">Dipakai untuk memblokir mulai ujian di luar jam sesi.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="evQrisFile">Gambar QRIS</label>
+          <input id="evQrisFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+          <span class="hint">PNG/JPG/SVG maks. 5 MB. Diunggah ke bucket publik <code>publik</code>.</span>
+        </div>
+        <div id="evQrisCurrent" class="small muted">Belum ada QRIS.</div>
+        <div class="flex mt12" style="gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" id="evSave">Simpan perubahan</button>
+          <a class="btn btn-ghost btn-sm" id="evQrisLink" href="#" target="_blank" rel="noopener">Lihat QRIS aktif</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt24">
       <div class="between">
         <h2 style="font-size:16px;color:var(--navy)">Paket soal</h2>
         <span class="chip" id="packCount">—</span>
@@ -312,6 +346,22 @@ async function loadEvent() {
   $('#evStatus').textContent = 'Pendaftaran ' + (data.is_open ? 'dibuka' : 'ditutup') +
     ' · hasil ' + (data.is_published ? 'sudah diumumkan' : 'belum diumumkan') +
     ' · biaya ' + App.rupiah(data.price);
+
+  // F-14: isi form info pembayaran + pengumuman
+  $('#evAnnounce').value = data.announcement || '';
+  $('#evCash').value = data.cash_contact || '';
+  $('#evDate').value = data.exam_date || '';
+  const qris = $('#evQrisCurrent'), link = $('#evQrisLink');
+  if (data.qris_image_path) {
+    const url = App.assetUrl(data.qris_image_path);
+    qris.innerHTML = 'QRIS aktif: <code>' + esc(data.qris_image_path) + '</code>';
+    link.href = url;
+    link.classList.remove('hide');
+  } else {
+    qris.textContent = 'Belum ada QRIS — halaman pendaftaran memakai QRIS contoh.';
+    link.classList.add('hide');
+  }
+  $('#evSaved').textContent = 'terakhir diubah ' + (data.updated_at ? new Date(data.updated_at).toLocaleString('id-ID') : '-');
   $('#toggleOpen').onclick = async () => {
     const { error } = await sb.from('event_config').update({ is_open: !data.is_open, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) return toast('Gagal: ' + error.message, 'err');
@@ -326,6 +376,41 @@ async function loadEvent() {
     loadEvent();
   };
 }
+
+// F-14: simpan pengumuman / kontak tunai / tanggal ujian (+ unggah QRIS)
+$('#evSave').onclick = async () => {
+  const btn = $('#evSave');
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan…';
+  try {
+    const patch = {
+      announcement: $('#evAnnounce').value.trim() || null,
+      cash_contact: $('#evCash').value.trim() || null,
+      exam_date: $('#evDate').value || null,
+      updated_at: new Date().toISOString()
+    };
+
+    const file = $('#evQrisFile').files && $('#evQrisFile').files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Gambar QRIS maksimal 5 MB.');
+      const path = 'qris/' + Date.now() + '-' + file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+      const up = await sb.storage.from('publik').upload(path, file, { cacheControl: '3600', upsert: false });
+      if (up.error) throw new Error('Unggah QRIS gagal: ' + up.error.message);
+      patch.qris_image_path = path;
+    }
+
+    const { error } = await sb.from('event_config').update(patch).eq('id', 1);
+    if (error) throw new Error(error.message);
+    toast('Tersimpan.');
+    $('#evQrisFile').value = '';
+    loadEvent();
+  } catch (e) {
+    toast(e.message || 'Gagal menyimpan.', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simpan perubahan';
+  }
+};
 
 (async () => {
   const user = await App.requireAuth();
