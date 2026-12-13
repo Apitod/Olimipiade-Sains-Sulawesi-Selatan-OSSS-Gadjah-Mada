@@ -13,22 +13,25 @@ Legend severity:
 
 ## Ringkasan
 
-| # | Severity | Temuan | Halaman |
-|---|----------|--------|---------|
-| F-01 | P1 | Nominal transaksi bocor ke response server, tidak konsisten antar halaman | multi |
-| F-02 | P1 | Alasan penolakan bukti bayar tidak pernah sampai ke orang tua | dashboard |
-| F-03 | P1 | Status pembayaran tidak pernah ter-update tanpa reload manual | dashboard, daftar |
-| F-04 | P1 | "Daftar" punya 2 arti berbeda (buat akun vs daftar anak) | index, auth, daftar |
-| F-05 | P1 |-density: "Tambah anak" terkunci tapi tidak ada cara ganti anak di halaman daftar | daftar, dashboard |
-| F-06 | P2 | Dua label "LANGKAH 1" berbeda di halaman yang sama | daftar |
-| F-07 | P2 | Sesi ujian yang dipilih tidak pernah ditampilkan lagi setelah bayar | daftar, dashboard, exam |
-| F-08 | P2 | Kode peserta di-`exam.html` pre-fill dari anak pertama, bukan anak aktif | exam |
-| F-09 | P2 | Papan skor sekolah: satu-satunya petunjuk adalah teks, tanpa CTA | leaderboard |
-| F-10 | P2 | Picker anak di latsol hilang saat hanya 1 anak | latsol |
-| F-11 | P2 | Halaman sertifikat untuk tamu tidak punya jalan keluar | sertifikat |
-| F-12 | P2 | `auth.html` tidak punya nav/brand, hanya link teks "kembali" | auth |
-| F-13 | P3 | Jam sesi ujian tidak pernah dicek (hanya `is_open` global) | exam |
-| F-14 | P3 | Placeholder QRIS &ESSION announcement statis | daftar, index |
+| # | Severity | Temuan | Halaman | Status |
+|---|----------|--------|---------|--------|
+| F-01 | P1 | Nominal transaksi bocor ke response server, tidak konsisten antar halaman | multi | ✅ fixed |
+| F-02 | P1 | Alasan penolakan bukti bayar tidak pernah sampai ke orang tua | dashboard | ✅ fixed |
+| F-03 | P1 | Status pembayaran tidak pernah ter-update tanpa reload manual | dashboard, daftar | ✅ fixed |
+| F-04 | P1 | "Daftar" punya 2 arti berbeda (buat akun vs daftar anak) | index, auth, daftar | ✅ fixed |
+| F-05 | P1 | "Tambah anak" terkunci tapi tidak ada cara ganti anak di halaman daftar | daftar, dashboard | ✅ fixed |
+| F-06 | P2 | Dua label "LANGKAH 1" berbeda di halaman yang sama | daftar | ✅ fixed |
+| F-07 | P2 | Sesi ujian yang dipilih tidak pernah ditampilkan lagi setelah bayar | daftar, dashboard, exam | ✅ fixed |
+| F-08 | P2 | Kode peserta di-`exam.html` pre-fill dari anak pertama, bukan anak aktif | exam | ✅ fixed |
+| F-09 | P2 | Papan skor sekolah: satu-satunya petunjuk adalah teks, tanpa CTA | leaderboard | ✅ fixed |
+| F-10 | P2 | Picker anak di latsol hilang saat hanya 1 anak | latsol | ✅ fixed |
+| F-11 | P2 | Halaman sertifikat untuk tamu tidak punya jalan keluar | sertifikat | ✅ fixed |
+| F-12 | P2 | `auth.html` tidak punya nav/brand, hanya link teks "kembali" | auth | ✅ fixed |
+| F-13 | P3 | Jam sesi ujian tidak pernah dicek (hanya `is_open` global) | exam | ✅ fixed (server-side) |
+| F-14 | P3 | Placeholder QRIS & announcement statis | daftar, admin | ✅ fixed (isi nyata proyek) |
+
+Semua perbaikan masuk di commit `aacbb47` + `edffcfb` dan ter-deploy ke produksi
+(`dpl_2VhnfDSZMZmgnTtfm8Bt1qSgMm8B`).
 
 ---
 
