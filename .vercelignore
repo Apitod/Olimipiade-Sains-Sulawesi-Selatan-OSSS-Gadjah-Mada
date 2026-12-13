@@ -2,3 +2,10 @@
 # On Vercel the rewrite "/" -> "/web/index.html" must win, but Vercel serves the
 # filesystem BEFORE rewrites, so the root index.html would shadow the landing.
 /index.html
+
+# Dokumen internal & prototipe tidak boleh ikut ter-deploy (tadinya /docs/*.md
+# bisa diakses publik di domain produksi).
+/docs
+/prototype
+/scripts
+/README.md
